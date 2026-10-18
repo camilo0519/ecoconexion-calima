@@ -4,13 +4,54 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Aventura y Agua en Lago Calima | Conexión Eco Calima</title>
+    <title>Aventura Náutica en Lago Calima | Kayak, Kitesurf y Jetski | Conexión Eco</title>
     <link rel="icon" type="image/webp" href="assets/LOGO.webp">
-    <meta name="description" content="Explora experiencias de aventura y agua en Lago Calima: kitesurf, windsurf, kayak y paddle con Conexión Eco Calima.">
+    <meta name="description" content="Vive la adrenalina en el Lago Calima: alquiler de kayak, stand-up paddle, clases de kitesurf y windsurf, motos acuáticas jetski y recorridos en lancha.">
+    <meta name="keywords" content="kayak lago calima, paddle board calima, kitesurf calima, windsurf lago calima, jetski calima, deportes nauticos calima, aventura lago calima">
+    <meta name="robots" content="index, follow">
+    <link rel="canonical" href="https://conexioneco.com/aventura.html">
+
+    <!-- Open Graph / Redes Sociales -->
+    <meta property="og:title" content="Aventura Náutica en Lago Calima | Kayak, Kitesurf y Deportes">
+    <meta property="og:description" content="Alquiler de kayak, paddle board, clases de kitesurf y motos acuáticas en el Lago Calima. Equipos certificados y guías locales.">
+    <meta property="og:image" content="https://conexioneco.com/uploads/img_1788528783_7003.webp">
+    <meta property="og:url" content="https://conexioneco.com/aventura.html">
+    <meta property="og:type" content="website">
+    <meta property="og:locale" content="es_CO">
+    <meta property="og:site_name" content="Conexión Eco Calima">
+
+    <!-- Twitter Cards -->
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="Deportes y Aventura en Lago Calima">
+    <meta name="twitter:description" content="Kayak, stand-up paddle, kitesurf y motos acuáticas en el Lago Calima.">
+    <meta name="twitter:image" content="https://conexioneco.com/uploads/img_1788528783_7003.webp">
+
+    <!-- Schema.org BreadcrumbList -->
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "Inicio",
+          "item": "https://conexioneco.com/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "Aventura y Deportes",
+          "item": "https://conexioneco.com/aventura.html"
+        }
+      ]
+    }
+    </script>
+
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;800&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="assets/css/styles.css?v=3.2">
+    <link rel="stylesheet" href="assets/css/styles.css?v=4.5">
 </head>
 
 <body class="catalog-page" data-catalog-category="deportes">
@@ -79,17 +120,20 @@
                     <form id="airbnb-search-bar" class="search-bar-container">
                         <div class="search-col"><label for="search-input">¿Qué buscas?</label><input type="text" id="search-input" placeholder="Ej: Kayak, windsurf, atardecer" autocomplete="off"></div>
                         <div class="search-col"><label for="search-date">Fecha de viaje</label><input type="date" id="search-date"></div>
-                        <div class="search-col"><label for="search-guests">Personas</label><select id="search-guests"><option value="1">1 Persona</option><option value="2" selected>2 Personas</option><option value="4">4 Personas</option><option value="6">6 Personas</option><option value="10">10+ Personas</option></select></div>
+                        <div class="search-col"><label for="search-guests">Personas</label><select id="search-guests"><option value="1">1 Persona</option><option value="0" selected>Cualquier grupo</option><option value="2">2 Personas</option><option value="4">4 Personas</option><option value="6">6 Personas</option><option value="10">10+ Personas</option></select></div>
                         <button type="submit" class="search-submit-btn" aria-label="Buscar aventura"><svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg><span>Buscar</span></button>
                     </form>
                 </div>
             </div>
         </section>
 
-        <section id="explorar" class="explorer-section">
+        <section id="explorar" class="explorer-section airbnb-luxe">
             <div class="container">
-                <h2 class="section-title">Toda la aventura y agua</h2>
-                <p class="section-subtitle" style="text-align: center; color: var(--text-light); margin-top: -15px; margin-bottom: 40px; font-size: 1.1rem;">Encuentra actividades acuáticas y deportivas con el lago como protagonista.</p>
+                <div class="explorer-header-luxe">
+                    <span class="explorer-tagline">DEPORTES &amp; NÁUTICA</span>
+                    <h2 class="explorer-title-luxe">Toda la Aventura y Agua</h2>
+                    <p class="explorer-subtitle-luxe">Encuentra actividades acuáticas y deportivas con el lago como protagonista.</p>
+                </div>
                 <div class="explorer-grid" id="explorer-grid-container"></div>
                 <div id="no-results-msg" class="no-results hidden"><div class="no-results-icon">🔍</div><h3>No se encontraron resultados</h3><p>Prueba con otra búsqueda o cambia los filtros.</p></div>
             </div>

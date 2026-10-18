@@ -16,6 +16,13 @@ $options = [
 
 try {
     $pdo = new PDO($dsn, $user, $pass, $options);
+    
+    // Auto-migración silenciosa: asegurar que subtitle sea TEXT para no recortar descripciones largas
+    try {
+        $pdo->exec("ALTER TABLE products MODIFY subtitle TEXT NOT NULL");
+    } catch (\Throwable $e) {
+        // Ignorar si la tabla no existe aún o ya es TEXT
+    }
 } catch (\PDOException $e) {
     // Retornar un error JSON HTTP 500 y terminar en caso de falla de conexión
     header('Content-Type: application/json', true, 500);

@@ -1,0 +1,7 @@
+User-agent: *
+Allow: /
+Disallow: /backend/
+Disallow: /database/
+Disallow: /admin.html
+
+Sitemap: https://conexioneco.com/sitemap.xml

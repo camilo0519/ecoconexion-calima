@@ -36,42 +36,84 @@
     <script type="application/ld+json">
     {
       "@context": "https://schema.org",
-      "@type": "TravelAgency",
-      "name": "Conexión Eco Calima",
-      "image": "https://conexioneco.com/assets/LOGO.webp",
-      "@id": "https://conexioneco.com/",
-      "url": "https://conexioneco.com/",
-      "telephone": "+573168251303",
-      "priceRange": "$$",
-      "address": {
-        "@type": "PostalAddress",
-        "streetAddress": "Carrera 7 # 8-20, Segundo Piso, Calima el Darién",
-        "addressLocality": "Calima el Darién",
-        "addressRegion": "Valle del Cauca",
-        "addressCountry": "CO"
-      },
-      "geo": {
-        "@type": "GeoCoordinates",
-        "latitude": 3.8967,
-        "longitude": -76.4881
-      },
-      "openingHoursSpecification": {
-        "@type": "OpeningHoursSpecification",
-        "dayOfWeek": [
-          "Monday",
-          "Tuesday",
-          "Wednesday",
-          "Thursday",
-          "Friday",
-          "Saturday",
-          "Sunday"
-        ],
-        "opens": "08:00",
-        "closes": "20:00"
-      },
-      "sameAs": [
-        "https://www.facebook.com/conexionecocalima",
-        "https://www.instagram.com/conexionecocalima"
+      "@graph": [
+        {
+          "@type": "TravelAgency",
+          "name": "Conexión Eco Calima",
+          "image": "https://conexioneco.com/assets/LOGO.webp",
+          "@id": "https://conexioneco.com/#agency",
+          "url": "https://conexioneco.com/",
+          "telephone": "+573168251303",
+          "priceRange": "$$",
+          "address": {
+            "@type": "PostalAddress",
+            "streetAddress": "Carrera 7 # 8-20, Segundo Piso, Calima el Darién",
+            "addressLocality": "Calima el Darién",
+            "addressRegion": "Valle del Cauca",
+            "addressCountry": "CO"
+          },
+          "geo": {
+            "@type": "GeoCoordinates",
+            "latitude": 3.8967,
+            "longitude": -76.4881
+          },
+          "openingHoursSpecification": {
+            "@type": "OpeningHoursSpecification",
+            "dayOfWeek": [
+              "Monday",
+              "Tuesday",
+              "Wednesday",
+              "Thursday",
+              "Friday",
+              "Saturday",
+              "Sunday"
+            ],
+            "opens": "08:00",
+            "closes": "20:00"
+          },
+          "sameAs": [
+            "https://www.facebook.com/conexionecocalima",
+            "https://www.instagram.com/conexionecocalima"
+          ]
+        },
+        {
+          "@type": "FAQPage",
+          "@id": "https://conexioneco.com/#faq",
+          "mainEntity": [
+            {
+              "@type": "Question",
+              "name": "¿Cuál es el nivel de exigencia física de las caminatas?",
+              "acceptedAnswer": {
+                "@type": "Answer",
+                "text": "Nuestros planes varían desde exigencia baja a moderada. Los senderos de las cascadas tienen algunas pendientes cortas pero se realizan a un ritmo lento y consciente (Slow Adventure), apto para personas de todas las edades con movilidad básica."
+              }
+            },
+            {
+              "@type": "Question",
+              "name": "¿Qué equipamiento o ropa debo llevar?",
+              "acceptedAnswer": {
+                "@type": "Answer",
+                "text": "Recomendamos llevar ropa cómoda de secado rápido, calzado cerrado con buen agarre (tenis o botas de senderismo), protector solar, repelente de mosquitos, gorra, impermeable liviano y una muda de ropa adicional para cambiarte al finalizar las actividades acuáticas."
+              }
+            },
+            {
+              "@type": "Question",
+              "name": "¿Qué sucede en caso de lluvia?",
+              "acceptedAnswer": {
+                "@type": "Answer",
+                "text": "Las actividades al aire libre se disfrutan incluso con lluvia leve. En caso de tormentas eléctricas o alertas climáticas que comprometan la seguridad en el agua o los senderos, reprogramaremos las actividades o adaptaremos el itinerario priorizando siempre tu bienestar."
+              }
+            },
+            {
+              "@type": "Question",
+              "name": "¿Cómo realizo una reserva y cuáles son los métodos de pago?",
+              "acceptedAnswer": {
+                "@type": "Answer",
+                "text": "Puedes reservar completando el formulario de contacto o directamente por WhatsApp. Aceptamos transferencias bancarias (Bancolombia, Nequi, Daviplata), tarjetas de crédito y pagos PSE."
+              }
+            }
+          ]
+        }
       ]
     }
     </script>
@@ -163,7 +205,9 @@
 
     <!-- Hero Section -->
     <section id="inicio" class="hero-section">
-        <video class="hero-video" autoplay loop muted playsinline>
+        <video class="hero-video" autoplay loop muted playsinline poster="assets/PAISAJE-LAGO-CALIMA.webp"
+            preload="auto">
+            <source src="assets/calima_paraiso.webm" type="video/webm">
             <source src="assets/calima_paraiso.mp4" type="video/mp4">
             Tu navegador no soporta el tag de video.
         </video>
@@ -249,8 +293,9 @@
                         Personas
                     </label>
                     <select id="search-guests">
+                        <option value="0" selected>Cualquier grupo</option>
                         <option value="1">1 Persona</option>
-                        <option value="2" selected>2 Personas</option>
+                        <option value="2">2 Personas</option>
                         <option value="4">4 Personas</option>
                         <option value="6">6 Personas</option>
                         <option value="10">10+ Personas</option>
@@ -272,11 +317,15 @@
     <!-- Sección Pilares (¿Por qué elegirnos?) -->
     <section id="pilares" class="pilares-section">
         <div class="container">
-            <h2 class="section-title">¿Por qué conectar con nosotros?</h2>
+            <div class="pilares-header-luxe">
+                <span class="pilares-tagline">VALOR &amp; CONFIANZA</span>
+                <h2 class="pilares-title-luxe">¿Por qué conectar con nosotros?</h2>
+                <p class="pilares-subtitle-luxe">Seguridad certificada, guías locales nativos y turismo consciente para
+                    vivir el Lago Calima con absoluta tranquilidad.</p>
+            </div>
             <div class="grid-3-cols">
                 <div class="pilar-card">
-                    <div class="pilar-card-bg"
-                        style="background-image: url('https://images.unsplash.com/photo-1501555088652-021faa106b9b?q=80&w=1200&auto=format&fit=crop');">
+                    <div class="pilar-card-bg" style="background-image: url('uploads/img_1787589242_4321.webp');">
                     </div>
                     <div class="pilar-card-overlay"></div>
                     <div class="pilar-card-content">
@@ -293,8 +342,7 @@
                     </div>
                 </div>
                 <div class="pilar-card">
-                    <div class="pilar-card-bg"
-                        style="background-image: url('https://images.unsplash.com/photo-1473448912268-2022ce9509d8?q=80&w=1200&auto=format&fit=crop');">
+                    <div class="pilar-card-bg" style="background-image: url('uploads/img_1788282695_9363.webp');">
                     </div>
                     <div class="pilar-card-overlay"></div>
                     <div class="pilar-card-content">
@@ -313,8 +361,7 @@
                     </div>
                 </div>
                 <div class="pilar-card">
-                    <div class="pilar-card-bg"
-                        style="background-image: url('https://images.unsplash.com/photo-1506126613408-eca07ce68773?q=80&w=1200&auto=format&fit=crop');">
+                    <div class="pilar-card-bg" style="background-image: url('uploads/img_1787589328_7092.webp');">
                     </div>
                     <div class="pilar-card-overlay"></div>
                     <div class="pilar-card-content">
@@ -341,7 +388,7 @@
             <div class="grid-3-cols">
                 <!-- Tarjeta Pasadías -->
                 <div class="servicio-card">
-                    <img src="https://images.unsplash.com/photo-1433086966358-54859d0ed716?q=80&w=1200&auto=format&fit=crop"
+                    <img src="uploads/img_1788529641_6406.webp"
                         alt="Pasadías de aventura y ecoturismo en el Lago Calima" class="servicio-bg">
                     <div class="servicio-overlay"></div>
                     <div class="servicio-brand-badge">
@@ -354,8 +401,8 @@
                 </div>
                 <!-- Tarjeta Alojamiento -->
                 <div class="servicio-card">
-                    <img src="https://images.unsplash.com/photo-1566073771259-6a8506099945?q=80&w=1200&auto=format&fit=crop"
-                        alt="Hoteles y opciones de alojamiento en Calima Darién" class="servicio-bg">
+                    <img src="uploads/img_1788312738_3459.webp" alt="Hoteles y opciones de alojamiento en Calima Darién"
+                        class="servicio-bg">
                     <div class="servicio-overlay"></div>
                     <div class="servicio-brand-badge">
                         <img src="assets/LOGO.webp" alt="Conexión Eco Calima" class="brand-badge-logo-img">
@@ -367,7 +414,7 @@
                 </div>
                 <!-- Tarjeta Paquetes -->
                 <div class="servicio-card">
-                    <img src="https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?q=80&w=1200&auto=format&fit=crop"
+                    <img src="uploads/img_1787589328_7092.webp"
                         alt="Paquetes turísticos con todo incluido en el Lago Calima" class="servicio-bg">
                     <div class="servicio-overlay"></div>
                     <div class="servicio-brand-badge">
@@ -380,8 +427,8 @@
                 </div>
                 <!-- Tarjeta Aventura -->
                 <div class="servicio-card">
-                    <img src="https://images.unsplash.com/photo-1507525428034-b723cf961d3e?q=80&w=1200&auto=format&fit=crop"
-                        alt="Experiencias de aventura y agua en el Lago Calima" class="servicio-bg">
+                    <img src="uploads/img_1788528783_7003.webp" alt="Experiencias de aventura y agua en el Lago Calima"
+                        class="servicio-bg">
                     <div class="servicio-overlay"></div>
                     <div class="servicio-brand-badge">
                         <img src="assets/LOGO.webp" alt="Conexión Eco Calima" class="brand-badge-logo-img">
@@ -395,74 +442,188 @@
         </div>
     </section>
 
-    <!-- Sección Destinos Populares -->
-    <section id="destinos-populares" class="popular-section">
+    <!-- Sección Destinos Populares (Estilo Airbnb Premium integrado a Eco Calima) -->
+    <section id="destinos-populares" class="popular-section airbnb-luxe">
         <div class="container popular-container">
             <div class="popular-info">
                 <span class="popular-tagline">EXPLORA LO MEJOR</span>
-                <h2 class="popular-title">Destinos<br>Destacados</h2>
+                <h2 class="popular-title">Pasadías<br>Destacados</h2>
                 <p class="popular-desc">
-                    Descubre las experiencias más queridas por nuestros viajeros en el Lago Calima. Desde aventura y
-                    deportes extremos hasta desconexión total.
+                    Experiencias curadas de un día con anfitriones certificados. Navegación en pontón privado, senderos
+                    a cascadas y miradores icónicos del Lago Calima.
                 </p>
-                <a href="#explorar" class="popular-view-all">
-                    Ver todos los planes
-                    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none"
+                <div class="popular-trust-bar">
+                    <div class="popular-stars-row">
+                        <svg class="star-gold" width="13" height="13" viewBox="0 0 24 24" fill="#dfa135">
+                            <polygon
+                                points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2" />
+                        </svg>
+                        <strong>4.97</strong>
+                        <span class="trust-count">(+350 reseñas)</span>
+                    </div>
+                    <span class="trust-divider">•</span>
+                    <span class="trust-pill">Anfitriones Pro</span>
+                </div>
+                <a href="pasadias.html" class="popular-view-all">
+                    <span>Ver todos los pasadías</span>
+                    <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none"
                         stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
                         <line x1="5" y1="12" x2="19" y2="12"></line>
                         <polyline points="12 5 19 12 12 19"></polyline>
                     </svg>
                 </a>
             </div>
-            <div class="popular-grid">
-                <!-- Tarjeta 1: Cascadas del Duende -->
-                <a href="pasadias.html" class="popular-card"
-                    style="background-image: url('https://images.unsplash.com/photo-1433086966358-54859d0ed716?q=80&w=600&auto=format&fit=crop');"
-                    aria-label="Ver pasadía Cascadas del Duende">
-                    <div class="popular-card-overlay"></div>
-                    <div class="popular-card-content">
-                        <h3 class="popular-card-name">Cascadas del Duende</h3>
-                        <p class="popular-card-price">Desde $85.000 / pers</p>
-                    </div>
-                </a>
-                <!-- Tarjeta 2: Glamping Altavista -->
-                <a href="alojamientos.html" class="popular-card"
-                    style="background-image: url('https://images.unsplash.com/photo-1506744038136-46273834b3fb?q=80&w=600&auto=format&fit=crop');"
-                    aria-label="Ver Glamping Altavista">
-                    <div class="popular-card-overlay"></div>
-                    <div class="popular-card-content">
-                        <h3 class="popular-card-name">Glamping Altavista</h3>
-                        <p class="popular-card-price">Desde $290.000 / noche</p>
-                    </div>
-                </a>
-                <!-- Tarjeta 3: Paddle al Amanecer -->
-                <a href="aventura.html" class="popular-card"
-                    style="background-image: url('https://images.unsplash.com/photo-1500375592092-40eb2168fd21?q=80&w=600&auto=format&fit=crop');"
-                    aria-label="Ver Tour de Paddle Board">
-                    <div class="popular-card-overlay"></div>
-                    <div class="popular-card-content">
-                        <h3 class="popular-card-name">Paddle Board al Amanecer</h3>
-                        <p class="popular-card-price">Desde $75.000 / pers</p>
-                    </div>
-                </a>
+            <div class="popular-grid-wrapper">
+                <div class="popular-swipe-hint" aria-hidden="true">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none"
+                        stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                        <polyline points="15 18 9 12 15 6"></polyline>
+                    </svg>
+                    <span>Desliza para explorar</span>
+                    <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none"
+                        stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                        <polyline points="9 18 15 12 9 6"></polyline>
+                    </svg>
+                </div>
+                <div class="popular-grid">
+                    <!-- Tarjeta 1: Pasadía Paraíso Lago Calima -->
+                    <a href="booking.html?product=pasadia-paraiso-lago-calima" class="popular-card"
+                        aria-label="Ver Pasadía Paraíso Lago Calima">
+                        <div class="popular-card-media"
+                            style="background-image: url('uploads/img_1788529009_2435.webp');"></div>
+                        <div class="popular-card-overlay"></div>
+
+                        <div class="popular-card-content">
+                            <div class="popular-card-meta">
+                                <span class="popular-card-rating">
+                                    <svg width="11" height="11" viewBox="0 0 24 24" fill="#dfa135">
+                                        <polygon
+                                            points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2" />
+                                    </svg>
+                                    <strong>4.98</strong>
+                                    <span class="rating-reviews">(94)</span>
+                                </span>
+                                <span class="meta-dot">·</span>
+                                <span class="popular-card-duration">8 hrs</span>
+                            </div>
+                            <h3 class="popular-card-name">Pasadía Paraíso</h3>
+                            <p class="popular-card-highlights">Pontón privado · Club Campestre · Almuerzo</p>
+                            <div class="popular-card-footer">
+                                <div class="popular-price-box">
+                                    <span class="price-from">Desde</span>
+                                    <div class="price-figures">
+                                        <span class="price-val">$97.000</span>
+                                        <span class="price-curr">COP</span>
+                                    </div>
+                                    <span class="price-unit">/ persona</span>
+                                </div>
+                                <span class="popular-arrow-btn" aria-hidden="true">
+                                    <svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24"
+                                        fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"
+                                        stroke-linejoin="round">
+                                        <polyline points="9 18 15 12 9 6"></polyline>
+                                    </svg>
+                                </span>
+                            </div>
+                        </div>
+                    </a>
+
+                    <!-- Tarjeta 2: Pasadía 10 Cascadas -->
+                    <a href="booking.html?product=custom-1788529455244" class="popular-card"
+                        aria-label="Ver Pasadía 10 Cascadas">
+                        <div class="popular-card-media"
+                            style="background-image: url('uploads/img_1788529641_6406.webp');"></div>
+                        <div class="popular-card-overlay"></div>
+
+                        <div class="popular-card-content">
+                            <div class="popular-card-meta">
+                                <span class="popular-card-rating">
+                                    <svg width="11" height="11" viewBox="0 0 24 24" fill="#dfa135">
+                                        <polygon
+                                            points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2" />
+                                    </svg>
+                                    <strong>4.96</strong>
+                                    <span class="rating-reviews">(128)</span>
+                                </span>
+                                <span class="meta-dot">·</span>
+                                <span class="popular-card-duration">6 hrs</span>
+                            </div>
+                            <h3 class="popular-card-name">Pasadía 10 Cascadas</h3>
+                            <p class="popular-card-highlights">Senderismo · Pozos Naturales · Guía</p>
+                            <div class="popular-card-footer">
+                                <div class="popular-price-box">
+                                    <span class="price-from">Desde</span>
+                                    <div class="price-figures">
+                                        <span class="price-val">$140.000</span>
+                                        <span class="price-curr">COP</span>
+                                    </div>
+                                    <span class="price-unit">/ persona</span>
+                                </div>
+                                <span class="popular-arrow-btn" aria-hidden="true">
+                                    <svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24"
+                                        fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"
+                                        stroke-linejoin="round">
+                                        <polyline points="9 18 15 12 9 6"></polyline>
+                                    </svg>
+                                </span>
+                            </div>
+                        </div>
+                    </a>
+
+                    <!-- Tarjeta 3: Pasadía Explorer -->
+                    <a href="booking.html?product=custom-1788529028806" class="popular-card"
+                        aria-label="Ver Pasadía Explorer">
+                        <div class="popular-card-media"
+                            style="background-image: url('uploads/img_1788530579_7563.webp');"></div>
+                        <div class="popular-card-overlay"></div>
+
+                        <div class="popular-card-content">
+                            <div class="popular-card-meta">
+                                <span class="popular-card-rating">
+                                    <svg width="11" height="11" viewBox="0 0 24 24" fill="#dfa135">
+                                        <polygon
+                                            points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2" />
+                                    </svg>
+                                    <strong>4.95</strong>
+                                    <span class="rating-reviews">(87)</span>
+                                </span>
+                                <span class="meta-dot">·</span>
+                                <span class="popular-card-duration">7 hrs</span>
+                            </div>
+                            <h3 class="popular-card-name">Pasadía Explorer</h3>
+                            <p class="popular-card-highlights">Deportes Náuticos · Mirador 360°</p>
+                            <div class="popular-card-footer">
+                                <div class="popular-price-box">
+                                    <span class="price-from">Desde</span>
+                                    <div class="price-figures">
+                                        <span class="price-val">$126.000</span>
+                                        <span class="price-curr">COP</span>
+                                    </div>
+                                    <span class="price-unit">/ persona</span>
+                                </div>
+                                <span class="popular-arrow-btn" aria-hidden="true">
+                                    <svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24"
+                                        fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"
+                                        stroke-linejoin="round">
+                                        <polyline points="9 18 15 12 9 6"></polyline>
+                                    </svg>
+                                </span>
+                            </div>
+                        </div>
+                    </a>
+                </div>
             </div>
         </div>
     </section>
 
-    <!-- Sección Catálogo Explorer Estilo Booking/Airbnb -->
-    <section id="explorar" class="explorer-section">
+    <!-- Sección Catálogo Explorer Estilo Airbnb Luxe -->
+    <section id="explorar" class="explorer-section airbnb-luxe">
         <div class="container">
-            <h2 class="section-title">Experiencias destacadas para empezar</h2>
-            <p class="section-subtitle"
-                style="text-align: center; color: var(--text-light); margin-top: -15px; margin-bottom: 40px; font-size: 1.1rem;">
-                La home funciona como vitrina. Aquí ves una selección curada y desde cada categoría puedes explorar el
-                catálogo completo.
-            </p>
-            <div class="home-catalog-links">
-                <a href="alojamientos.html" class="home-catalog-link">Ver todos los alojamientos</a>
-                <a href="pasadias.html" class="home-catalog-link">Ver todos los pasadías</a>
-                <a href="aventura.html" class="home-catalog-link">Ver toda la aventura y agua</a>
-                <a href="paquetes.html" class="home-catalog-link">Ver todos los paquetes</a>
+            <div class="explorer-header-luxe">
+                <span class="explorer-tagline">CATÁLOGO EXCLUSIVO</span>
+                <h2 class="explorer-title-luxe">Experiencias Destacadas</h2>
+                <p class="explorer-subtitle-luxe">Explora nuestra selección curada de alojamientos, pasadías y aventuras
+                    en el Lago Calima</p>
             </div>
 
             <!-- Filtros de Categoría Rápidos -->
@@ -483,71 +644,158 @@
                 <h3>No se encontraron resultados</h3>
                 <p>Intenta cambiar los términos de búsqueda o selecciona otra categoría.</p>
             </div>
-
-            <div class="home-catalog-footer">
-                <a href="alojamientos.html" class="btn-outline">Explorar alojamientos</a>
-                <a href="pasadias.html" class="btn-outline">Explorar pasadías</a>
-                <a href="aventura.html" class="btn-outline">Explorar aventura y agua</a>
-                <a href="paquetes.html" class="btn-outline">Explorar paquetes</a>
-            </div>
         </div>
     </section>
 
-    <!-- Sección Galería de Experiencias -->
-    <section id="galeria" class="gallery-section">
+    <!-- Sección Galería de Experiencias (Estilo Airbnb Luxe) -->
+    <section id="galeria" class="gallery-section airbnb-luxe">
         <div class="container">
-            <h2 class="section-title">Galería de Experiencias</h2>
+            <div class="gallery-header-luxe">
+                <span class="gallery-tagline">INSPIRACIÓN VISUAL</span>
+                <h2 class="gallery-title-luxe">Galería de Experiencias</h2>
+                <p class="gallery-subtitle-luxe">Descubre los rincones más mágicos del Valle del Cauca a través de los
+                    ojos de nuestros viajeros</p>
+            </div>
             <div class="gallery-grid">
-                <div class="gallery-item">
-                    <img src="https://images.unsplash.com/photo-1501785888041-af3ef285b470?q=80&w=900&auto=format&fit=crop"
-                        alt="Hermoso paisaje natural de las montañas y agua del Lago Calima">
+                <a href="pasadias.html" class="gallery-item" aria-label="Explorar Lago Calima">
+                    <img src="uploads/img_1788530579_7563.webp"
+                        alt="Hermoso paisaje natural de las montañas y agua del Lago Calima" loading="lazy">
                     <div class="gallery-overlay">
-                        <span>Lago Calima</span>
+                        <div class="gallery-card-content">
+                            <span class="gallery-pill">Destino Icónico</span>
+                            <h3 class="gallery-card-title">Lago Calima</h3>
+                            <p class="gallery-card-desc">Vistas panorámicas y brisa fresca de montaña</p>
+                        </div>
+                        <div class="gallery-card-cta">
+                            <span class="gallery-arrow-btn" aria-hidden="true">
+                                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                    stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                                    <path d="M5 12h14M12 5l7 7-7 7" />
+                                </svg>
+                            </span>
+                        </div>
                     </div>
-                </div>
-                <div class="gallery-item">
-                    <img src="https://images.unsplash.com/photo-1441974231531-c6227db76b6e?q=80&w=900&auto=format&fit=crop"
-                        alt="Senderismo guiado y baños de bosque Shinrin-Yoku en Calima">
+                </a>
+                <a href="aventura.html" class="gallery-item" aria-label="Explorar Senderos Verdes">
+                    <img src="uploads/img_1788282695_9363.webp"
+                        alt="Senderismo guiado y baños de bosque Shinrin-Yoku en Calima" loading="lazy">
                     <div class="gallery-overlay">
-                        <span>Senderos Verdes</span>
+                        <div class="gallery-card-content">
+                            <span class="gallery-pill">Ecoturismo</span>
+                            <h3 class="gallery-card-title">Senderos Verdes</h3>
+                            <p class="gallery-card-desc">Baños de bosque nuboso y conexión botánica</p>
+                        </div>
+                        <div class="gallery-card-cta">
+                            <span class="gallery-arrow-btn" aria-hidden="true">
+                                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                    stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                                    <path d="M5 12h14M12 5l7 7-7 7" />
+                                </svg>
+                            </span>
+                        </div>
                     </div>
-                </div>
-                <div class="gallery-item">
-                    <img src="https://images.unsplash.com/photo-1433086966358-54859d0ed716?q=80&w=900&auto=format&fit=crop"
-                        alt="Turista disfrutando de una cascada oculta en la naturaleza">
+                </a>
+                <a href="pasadias.html" class="gallery-item" aria-label="Explorar Cascadas Sagradas">
+                    <img src="uploads/img_1788529641_6406.webp"
+                        alt="Turista disfrutando de una cascada oculta en la naturaleza" loading="lazy">
                     <div class="gallery-overlay">
-                        <span>Cascadas Sagradas</span>
+                        <div class="gallery-card-content">
+                            <span class="gallery-pill">Aventura Natural</span>
+                            <h3 class="gallery-card-title">Cascadas Sagradas</h3>
+                            <p class="gallery-card-desc">Pozos de agua cristalina y senderos escondidos</p>
+                        </div>
+                        <div class="gallery-card-cta">
+                            <span class="gallery-arrow-btn" aria-hidden="true">
+                                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                    stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                                    <path d="M5 12h14M12 5l7 7-7 7" />
+                                </svg>
+                            </span>
+                        </div>
                     </div>
-                </div>
-                <div class="gallery-item">
-                    <img src="https://images.unsplash.com/photo-1507525428034-b723cf961d3e?q=80&w=900&auto=format&fit=crop"
-                        alt="Actividad de paddle board stand up en el Lago Calima">
+                </a>
+                <a href="aventura.html" class="gallery-item" aria-label="Explorar Paddle Board">
+                    <img src="uploads/img_1788528783_7003.webp"
+                        alt="Actividad de paddle board stand up en el Lago Calima" loading="lazy">
                     <div class="gallery-overlay">
-                        <span>Paddle Board</span>
+                        <div class="gallery-card-content">
+                            <span class="gallery-pill">Deportes Náuticos</span>
+                            <h3 class="gallery-card-title">Paddle Board</h3>
+                            <p class="gallery-card-desc">Travesías serenas matutinas con guía local</p>
+                        </div>
+                        <div class="gallery-card-cta">
+                            <span class="gallery-arrow-btn" aria-hidden="true">
+                                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                    stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                                    <path d="M5 12h14M12 5l7 7-7 7" />
+                                </svg>
+                            </span>
+                        </div>
                     </div>
-                </div>
-                <div class="gallery-item">
-                    <img src="https://images.unsplash.com/photo-1516483638261-f4dbaf036963?q=80&w=900&auto=format&fit=crop"
-                        alt="Turistas navegando en kayak deportivo sobre el lago">
+                </a>
+                <a href="aventura.html" class="gallery-item" aria-label="Explorar Kayak Aventura">
+                    <img src="uploads/img_1787589302_4799.webp"
+                        alt="Turistas navegando en kayak deportivo sobre el lago" loading="lazy">
                     <div class="gallery-overlay">
-                        <span>Kayak Aventura</span>
+                        <div class="gallery-card-content">
+                            <span class="gallery-pill">Aventura Acuática</span>
+                            <h3 class="gallery-card-title">Kayak Aventura</h3>
+                            <p class="gallery-card-desc">Exploración de bahías e islas sobre el agua</p>
+                        </div>
+                        <div class="gallery-card-cta">
+                            <span class="gallery-arrow-btn" aria-hidden="true">
+                                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                    stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                                    <path d="M5 12h14M12 5l7 7-7 7" />
+                                </svg>
+                            </span>
+                        </div>
                     </div>
-                </div>
-                <div class="gallery-item">
-                    <img src="https://images.unsplash.com/photo-1500375592092-40eb2168fd21?q=80&w=900&auto=format&fit=crop"
-                        alt="Bote navegando en el Lago Calima Darién durante el atardecer">
+                </a>
+                <a href="pasadias.html" class="gallery-item" aria-label="Explorar Atardecer Mágico">
+                    <img src="uploads/img_1787589328_7092.webp"
+                        alt="Bote navegando en el Lago Calima Darién durante el atardecer" loading="lazy">
                     <div class="gallery-overlay">
-                        <span>Atardecer Mágico</span>
+                        <div class="gallery-card-content">
+                            <span class="gallery-pill">Navegación Premium</span>
+                            <h3 class="gallery-card-title">Atardecer Mágico</h3>
+                            <p class="gallery-card-desc">Paseos en pontón de lujo con música y brindis</p>
+                        </div>
+                        <div class="gallery-card-cta">
+                            <span class="gallery-arrow-btn" aria-hidden="true">
+                                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                    stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                                    <path d="M5 12h14M12 5l7 7-7 7" />
+                                </svg>
+                            </span>
+                        </div>
                     </div>
-                </div>
+                </a>
             </div>
         </div>
     </section>
 
-    <!-- Sección Testimonios -->
-    <section id="testimonios" class="testimonios-section">
+    <!-- Sección Testimonios (Estilo Airbnb Luxe) -->
+    <section id="testimonios" class="testimonios-section airbnb-luxe">
         <div class="container">
-            <h2 class="section-title">Lo que dicen nuestros viajeros</h2>
+            <div class="testimonios-header-luxe">
+                <span class="testimonios-tagline">RESEÑAS VERIFICADAS</span>
+                <h2 class="testimonios-title-luxe">Historias de Nuestros Exploradores</h2>
+                <div class="testimonios-trust-badge">
+                    <div class="trust-stars-cluster">
+                        <svg width="15" height="15" viewBox="0 0 24 24" fill="#dfa135">
+                            <polygon
+                                points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2" />
+                        </svg>
+                        <strong>4.97</strong>
+                        <span class="trust-rating-max">/ 5</span>
+                    </div>
+                    <span class="trust-sep">•</span>
+                    <span class="trust-count-text">+350 opiniones en Calima</span>
+                    <span class="trust-sep">•</span>
+                    <span class="trust-pill-luxe">✓ Huéspedes Reales</span>
+                </div>
+            </div>
             <div class="slider-controls">
                 <button class="slider-arrow prev-testimonios" aria-label="Reseñas anteriores">◀</button>
                 <div class="scroll-hint">Desliza o toca</div>
@@ -555,57 +803,136 @@
             </div>
             <div class="grid-3-cols" id="testimonios-slider">
                 <div class="testimonial-card">
-                    <div class="rating">⭐⭐⭐⭐⭐</div>
-                    <p class="comment">"Una experiencia inolvidable. El Baño de Bosque y la caminata por las cascadas me
-                        renovaron por completo. Los guías explican la historia local con mucha pasión."</p>
-                    <div class="user-info">
+                    <span class="testimonial-watermark-quote" aria-hidden="true">“</span>
+                    <div class="testimonial-user-row">
                         <img src="https://images.unsplash.com/photo-1494790108377-be9c29b29330?q=80&w=150&auto=format&fit=crop"
-                            alt="Sandra Milena" class="avatar">
-                        <div>
+                            alt="Sandra Milena Ramos" class="avatar" loading="lazy">
+                        <div class="user-meta">
                             <h4 class="name">Sandra Milena Ramos</h4>
-                            <span class="location">Cali, Colombia</span>
+                            <span class="location">Cali, Colombia · Hace 2 semanas</span>
+                        </div>
+                        <div class="rating-stars-clean">
+                            <span class="star-gold">★</span><span class="star-gold">★</span><span
+                                class="star-gold">★</span><span class="star-gold">★</span><span
+                                class="star-gold">★</span>
                         </div>
                     </div>
+                    <div class="testimonial-plan-badge">
+                        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                            stroke-width="2.5">
+                            <path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z" />
+                            <circle cx="12" cy="10" r="3" />
+                        </svg>
+                        <span>Reservó: Pasadía 10 Cascadas y Shinrin-Yoku</span>
+                    </div>
+                    <p class="comment">"Una experiencia inolvidable. El baño de bosque y la caminata por las cascadas me
+                        renovaron por completo. Los guías explican la historia local con muchísima pasión y el almuerzo
+                        tradicional fue un 10/10."</p>
+                    <div class="testimonial-verified-badge">
+                        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#66bb6a" stroke-width="2.5"
+                            stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
+                            <path d="m9 12 2 2 4-4" />
+                        </svg>
+                        <span>Estadía y reserva verificada</span>
+                    </div>
                 </div>
+
                 <div class="testimonial-card">
-                    <div class="rating">⭐⭐⭐⭐⭐</div>
-                    <p class="comment">"Hicimos el pasadía 3 con paddle y pontón en familia. Todo estuvo súper
-                        organizado y la seguridad fue excelente. ¡Los almuerzos tradicionales son deliciosos!"</p>
-                    <div class="user-info">
+                    <span class="testimonial-watermark-quote" aria-hidden="true">“</span>
+                    <div class="testimonial-user-row">
                         <img src="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?q=80&w=150&auto=format&fit=crop"
-                            alt="Carlos Andrés" class="avatar">
-                        <div>
+                            alt="Carlos Andrés Tobón" class="avatar" loading="lazy">
+                        <div class="user-meta">
                             <h4 class="name">Carlos Andrés Tobón</h4>
-                            <span class="location">Medellín, Colombia</span>
+                            <span class="location">Medellín, Colombia · Hace 1 mes</span>
+                        </div>
+                        <div class="rating-stars-clean">
+                            <span class="star-gold">★</span><span class="star-gold">★</span><span
+                                class="star-gold">★</span><span class="star-gold">★</span><span
+                                class="star-gold">★</span>
                         </div>
                     </div>
+                    <div class="testimonial-plan-badge">
+                        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                            stroke-width="2.5">
+                            <path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z" />
+                            <circle cx="12" cy="10" r="3" />
+                        </svg>
+                        <span>Reservó: Pasadía Explorer en Pontón Privado</span>
+                    </div>
+                    <p class="comment">"Hicimos el recorrido náutico con paddle y pontón en familia. La puntualidad y
+                        las medidas de seguridad fueron impecables. Mis hijos disfrutaron cada minuto navegando el
+                        lago."</p>
+                    <div class="testimonial-verified-badge">
+                        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#66bb6a" stroke-width="2.5"
+                            stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
+                            <path d="m9 12 2 2 4-4" />
+                        </svg>
+                        <span>Estadía y reserva verificada</span>
+                    </div>
                 </div>
+
                 <div class="testimonial-card">
-                    <div class="rating">⭐⭐⭐⭐⭐</div>
-                    <p class="comment">"El paquete de 2 días de Lago y Río Bravo superó mis expectativas. Conectar con
-                        el bosque, el sonido de la cascada y el paddle al amanecer fue mágico."</p>
-                    <div class="user-info">
+                    <span class="testimonial-watermark-quote" aria-hidden="true">“</span>
+                    <div class="testimonial-user-row">
                         <img src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?q=80&w=150&auto=format&fit=crop"
-                            alt="Maria Fernanda" class="avatar">
-                        <div>
+                            alt="María Fernanda Gómez" class="avatar" loading="lazy">
+                        <div class="user-meta">
                             <h4 class="name">María Fernanda Gómez</h4>
-                            <span class="location">Bogotá, Colombia</span>
+                            <span class="location">Bogotá, Colombia · Hace 3 semanas</span>
                         </div>
+                        <div class="rating-stars-clean">
+                            <span class="star-gold">★</span><span class="star-gold">★</span><span
+                                class="star-gold">★</span><span class="star-gold">★</span><span
+                                class="star-gold">★</span>
+                        </div>
+                    </div>
+                    <div class="testimonial-plan-badge">
+                        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                            stroke-width="2.5">
+                            <path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z" />
+                            <circle cx="12" cy="10" r="3" />
+                        </svg>
+                        <span>Reservó: Paquete 2 Días Lago & Río Bravo</span>
+                    </div>
+                    <p class="comment">"Superó todas nuestras expectativas. Dormir con el sonido del bosque y despertar
+                        para remar en el lago al amanecer fue mágico. La atención del equipo de Conexión Eco es de
+                        primer nivel."</p>
+                    <div class="testimonial-verified-badge">
+                        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#66bb6a" stroke-width="2.5"
+                            stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
+                            <path d="m9 12 2 2 4-4" />
+                        </svg>
+                        <span>Estadía y reserva verificada</span>
                     </div>
                 </div>
             </div>
         </div>
     </section>
 
-    <!-- Sección FAQs (Preguntas Frecuentes) -->
-    <section id="faqs" class="faq-section">
+    <!-- Sección FAQs (Estilo Airbnb Luxe) -->
+    <section id="faqs" class="faq-section airbnb-luxe">
         <div class="container">
-            <h2 class="section-title">Preguntas Frecuentes</h2>
-            <p class="faq-tip">*(Toca cualquier pregunta para ver la respuesta)*</p>
+            <div class="faq-header-luxe">
+                <span class="faq-tagline">RESOLVEMOS TUS DUDAS</span>
+                <h2 class="faq-title-luxe">Preguntas Frecuentes</h2>
+                <p class="faq-subtitle-luxe">Todo lo que necesitas saber sobre logística, clima y reservas en el Lago
+                    Calima</p>
+            </div>
             <div class="faq-accordion">
                 <div class="faq-item">
-                    <button class="faq-question">¿Cuál es el nivel de exigencia física de las caminatas? <span
-                            class="faq-icon">+</span></button>
+                    <button class="faq-question">
+                        <span class="faq-question-text">¿Cuál es el nivel de exigencia física de las caminatas?</span>
+                        <span class="faq-icon" aria-hidden="true">
+                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="m6 9 6 6 6-6" />
+                            </svg>
+                        </span>
+                    </button>
                     <div class="faq-answer">
                         <p>Nuestros planes varían desde exigencia baja a moderada. Los senderos de las cascadas tienen
                             algunas pendientes cortas pero se realizan a un ritmo lento y consciente (Slow Adventure),
@@ -613,8 +940,15 @@
                     </div>
                 </div>
                 <div class="faq-item">
-                    <button class="faq-question">¿Qué equipamiento o ropa debo llevar? <span
-                            class="faq-icon">+</span></button>
+                    <button class="faq-question">
+                        <span class="faq-question-text">¿Qué equipamiento o ropa debo llevar?</span>
+                        <span class="faq-icon" aria-hidden="true">
+                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="m6 9 6 6 6-6" />
+                            </svg>
+                        </span>
+                    </button>
                     <div class="faq-answer">
                         <p>Recomendamos llevar ropa cómoda de secado rápido, calzado cerrado con buen agarre (tenis o
                             botas de senderismo), protector solar, repelente de mosquitos, gorra, impermeable liviano y
@@ -622,7 +956,15 @@
                     </div>
                 </div>
                 <div class="faq-item">
-                    <button class="faq-question">¿Qué sucede en caso de lluvia? <span class="faq-icon">+</span></button>
+                    <button class="faq-question">
+                        <span class="faq-question-text">¿Qué sucede en caso de lluvia?</span>
+                        <span class="faq-icon" aria-hidden="true">
+                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="m6 9 6 6 6-6" />
+                            </svg>
+                        </span>
+                    </button>
                     <div class="faq-answer">
                         <p>Las actividades al aire libre se disfrutan incluso con lluvia leve. En caso de tormentas
                             eléctricas o alertas climáticas que comprometan la seguridad en el agua o los senderos,
@@ -631,145 +973,566 @@
                     </div>
                 </div>
                 <div class="faq-item">
-                    <button class="faq-question">¿Cómo realizo una reserva y cuáles son los métodos de pago? <span
-                            class="faq-icon">+</span></button>
+                    <button class="faq-question">
+                        <span class="faq-question-text">¿Cómo realizo una reserva y cuáles son los métodos de
+                            pago?</span>
+                        <span class="faq-icon" aria-hidden="true">
+                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="m6 9 6 6 6-6" />
+                            </svg>
+                        </span>
+                    </button>
                     <div class="faq-answer">
-                        <p>Puedes reservar completando el formulario de contacto de abajo o haciendo clic en el enlace
-                            de WhatsApp. Aceptamos transferencias bancarias (Bancolombia, Nequi, Daviplata), tarjetas de
-                            crédito y pagos PSE.</p>
+                        <p>Puedes reservar de forma inmediata explorando nuestro catálogo de experiencias o
+                            contactándonos directamente vía WhatsApp. Aceptamos transferencias bancarias (Bancolombia,
+                            Nequi, Daviplata), tarjetas de crédito y pagos PSE con confirmación oficial.</p>
                     </div>
                 </div>
+            </div>
+
+            <!-- Tarjeta de Asistencia Directa / Conversión Airbnb -->
+            <div class="faq-support-card">
+                <div class="faq-support-info">
+                    <div class="faq-support-icon">
+                        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                            stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                            <path
+                                d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z" />
+                        </svg>
+                    </div>
+                    <div>
+                        <h4 class="faq-support-title">¿Tienes una duda específica o viajas en grupo?</h4>
+                        <p class="faq-support-desc">Nuestro equipo de anfitriones locales en Calima te asesora en
+                            minutos con información personalizada.</p>
+                    </div>
+                </div>
+                <a href="https://wa.me/573167440939?text=Hola%20Eco%20Calima,%20tengo%20una%20pregunta%20sobre%20los%20planes"
+                    class="faq-whatsapp-btn" target="_blank" rel="noopener noreferrer">
+                    <span>Hablar por WhatsApp</span>
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"
+                        stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M5 12h14M12 5l7 7-7 7" />
+                    </svg>
+                </a>
             </div>
         </div>
     </section>
 
-    <!-- Sección Formulario de Reserva/Contacto -->
-    <section id="contacto" class="contact-section">
+    <!-- Sección Formulario de Reserva/Contacto (Estilo Airbnb Luxe) -->
+    <section id="contacto" class="contact-section airbnb-luxe">
         <div class="container">
             <div class="contact-grid">
-                <div class="contact-info">
-                    <h2>¿Listo para vivir la aventura?</h2>
-                    <p class="contact-lead">Reserva tu pasadía o paquete personalizado. Escríbenos y diseñamos tu
-                        itinerario de conexión natural a la medida.</p>
-                    <div class="contact-details">
-                        <div class="detail-item">
-                            <span class="detail-icon">
-                                <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24"
-                                    fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
-                                    stroke-linejoin="round">
+
+                <!-- Columna Izquierda: Anfitrión Local & Confianza Airbnb -->
+                <div class="contact-info-luxe">
+                    <span class="contact-eyebrow">ATENCIÓN DIRECTA Y PERSONALIZADA</span>
+                    <h2 class="contact-title">¿Listo para vivir la aventura?</h2>
+                    <p class="contact-lead">Diseñamos tu itinerario o pasadía ideal con anfitriones nativos del Lago
+                        Calima. Sin intermediarios ni comisiones ocultas.</p>
+
+                    <!-- Tarjeta de Anfitrión Local Calima Verificado -->
+                    <div class="host-badge-card">
+                        <div class="host-status-row">
+                            <span class="host-online-dot"></span>
+                            <span class="host-status-text">Anfitriones en línea · Respuesta promedio en 15 min</span>
+                        </div>
+                        <div class="host-profile">
+                            <div class="host-avatar-box">
+                                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                    stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                    <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" />
+                                    <circle cx="12" cy="7" r="4" />
+                                </svg>
+                                <span class="host-check-badge">✓</span>
+                            </div>
+                            <div class="host-details">
+                                <h4 class="host-name">Equipo Conexión Eco Calima</h4>
+                                <p class="host-role">Anfitriones Locales & Guías Nativos del Darién</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Canales de Atención Directa con 1 Clic -->
+                    <div class="contact-channels">
+                        <a href="https://wa.me/573158191414?text=Hola%20Eco%20Calima,%20deseo%20asesoria%20comercial%20para%20un%20plan"
+                            target="_blank" rel="noopener noreferrer" class="channel-card">
+                            <div class="channel-icon-box wa-icon">
+                                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                    stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                                    <path
+                                        d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z" />
+                                </svg>
+                            </div>
+                            <div class="channel-info">
+                                <span class="channel-label">Asesoría Comercial & Reservas</span>
+                                <span class="channel-value">+57 315 819 1414</span>
+                            </div>
+                            <span class="channel-arrow">
+                                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                    stroke-width="2.5">
+                                    <path d="M5 12h14M12 5l7 7-7 7" />
+                                </svg>
+                            </span>
+                        </a>
+
+                        <a href="https://wa.me/573183508602?text=Hola%20Eco%20Calima,%20deseo%20informacion%20para%20un%20grupo%20o%20empresa"
+                            target="_blank" rel="noopener noreferrer" class="channel-card">
+                            <div class="channel-icon-box corp-icon">
+                                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                    stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                                    <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2" />
+                                    <circle cx="9" cy="7" r="4" />
+                                    <path d="M23 21v-2a4 4 0 0 0-3-3.87" />
+                                    <path d="M16 3.13a4 4 0 0 1 0 7.75" />
+                                </svg>
+                            </div>
+                            <div class="channel-info">
+                                <span class="channel-label">Grupos Grandes & Corporativo</span>
+                                <span class="channel-value">+57 318 350 8602</span>
+                            </div>
+                            <span class="channel-arrow">
+                                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                    stroke-width="2.5">
+                                    <path d="M5 12h14M12 5l7 7-7 7" />
+                                </svg>
+                            </span>
+                        </a>
+
+                        <div class="channel-location-card">
+                            <div class="channel-icon-box loc-icon">
+                                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                    stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                                     <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z" />
                                     <circle cx="12" cy="10" r="3" />
                                 </svg>
-                            </span>
-                            <p><strong>Ubicación:</strong> Carrera 7 # 8-20, Segundo Piso, Calima el Darién, Valle del
-                                Cauca, Colombia</p>
+                            </div>
+                            <div class="channel-info">
+                                <span class="channel-label">Punto de Encuentro & Oficina Local</span>
+                                <span class="channel-location-text">Carrera 7 # 8-20, Piso 2, Calima el Darién,
+                                    Valle</span>
+                            </div>
                         </div>
-                        <div class="detail-item">
-                            <span class="detail-icon">
-                                <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24"
-                                    fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
-                                    stroke-linejoin="round">
-                                    <rect x="5" y="2" width="14" height="20" rx="2" ry="2" />
-                                    <line x1="12" y1="18" x2="12.01" y2="18" />
-                                </svg>
-                            </span>
-                            <p><strong>WhatsApp / Tel:</strong> Comercial: +57 315 819 1414 | Corp: +57 318 350 8602</p>
+                    </div>
+
+                    <!-- Trust Chips Airbnb -->
+                    <div class="contact-trust-row">
+                        <div class="trust-chip-item">
+                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                stroke-width="2.5">
+                                <polyline points="20 6 9 17 4 12" />
+                            </svg>
+                            <span>Guías Certificados</span>
                         </div>
-                        <div class="detail-item">
-                            <span class="detail-icon">
-                                <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24"
-                                    fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
-                                    stroke-linejoin="round">
-                                    <path
-                                        d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z" />
-                                    <polyline points="22,6 12,13 2,6" />
-                                </svg>
-                            </span>
-                            <p><strong>Correo:</strong> reservas@conexioneco.com</p>
+                        <div class="trust-chip-item">
+                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                stroke-width="2.5">
+                                <polyline points="20 6 9 17 4 12" />
+                            </svg>
+                            <span>Reprogramación Flexible</span>
+                        </div>
+                        <div class="trust-chip-item">
+                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                stroke-width="2.5">
+                                <polyline points="20 6 9 17 4 12" />
+                            </svg>
+                            <span>Pagos PSE / Tarjeta</span>
                         </div>
                     </div>
                 </div>
-                <div class="contact-form-container">
-                    <form id="booking-form" class="contact-form">
-                        <div class="form-group">
-                            <label for="form-name">Nombre Completo</label>
-                            <input type="text" id="form-name" required placeholder="Ej: Juan Pérez">
+
+                <!-- Columna Derecha: Tarjeta de Cotización / Módulo de Reserva Airbnb Luxe -->
+                <div class="contact-form-container-luxe">
+                    <div class="booking-card-header">
+                        <div>
+                            <span class="booking-card-eyebrow">COTIZADOR RÁPIDO</span>
+                            <h3 class="booking-card-title">Reserva tu Experiencia</h3>
                         </div>
-                        <div class="form-group">
-                            <label for="form-email">Correo Electrónico</label>
-                            <input type="email" id="form-email" required placeholder="Ej: juan.perez@gmail.com">
+                        <div class="booking-card-badge">
+                            <span class="badge-star">★ 4.96</span>
+                            <span class="badge-sub">Luxe Calima</span>
                         </div>
-                        <div class="form-group">
-                            <label for="form-plan">Plan de Interés</label>
-                            <select id="form-plan" required>
-                                <option value="" disabled selected>Selecciona una opción</option>
-                                <option value="pasadia-1">Pasadía 1: Museo y Pontón</option>
-                                <option value="pasadia-2">Pasadía 2: Centro Campestre</option>
-                                <option value="pasadia-3">Pasadía 3: Paddle y Pontón</option>
-                                <option value="pasadia-4">Pasadía 4: Kayak y Jetsky</option>
-                                <option value="paquete-lago-rio">Paquete Lago y Río Bravo (2 Días)</option>
-                                <option value="paquete-cascadas">Paquete 12 Cascadas del Duende (2 Días)</option>
-                                <option value="paquete-calima">Paquete Calima Premium (3 Días)</option>
-                                <option value="personalizado">Plan Personalizado / Otro</option>
-                            </select>
+                    </div>
+
+                    <form id="booking-form" class="contact-form-luxe">
+                        <div class="form-row-2col">
+                            <div class="form-group-luxe">
+                                <label for="form-name">Nombre Completo</label>
+                                <input type="text" id="form-name" required placeholder="Ej: Juan Pérez">
+                            </div>
+                            <div class="form-group-luxe">
+                                <label for="form-phone">WhatsApp / Celular</label>
+                                <input type="tel" id="form-phone" required placeholder="Ej: 312 345 6789">
+                            </div>
                         </div>
-                        <div class="form-group">
-                            <label for="form-message">Mensaje / Requerimientos Especiales</label>
-                            <textarea id="form-message" rows="4"
-                                placeholder="Ej: Viajamos mi pareja, mi hijo de 6 años y yo. Queremos ir el próximo sábado. ¿Tienen disponibilidad?"></textarea>
+
+                        <div class="form-row-2col">
+                            <div class="form-group-luxe">
+                                <label for="form-email">Correo Electrónico</label>
+                                <input type="email" id="form-email" required placeholder="Ej: juan.perez@gmail.com">
+                            </div>
+                            <div class="form-group-luxe">
+                                <label for="form-plan">Plan o Experiencia</label>
+                                <select id="form-plan" required>
+                                    <option value="" disabled selected>Selecciona tu plan preferido</option>
+                                    <optgroup label="Pasadías Más Populares">
+                                        <option value="Pasadía Paraíso Lago Calima ($97.000 COP)">Pasadía Paraíso Lago
+                                            Calima ($97.000 COP)</option>
+                                        <option value="Pasadía Explorer ($126.000 COP)">Pasadía Explorer ($126.000 COP)
+                                        </option>
+                                        <option value="Pasadía Conexión ($185.000 COP)">Pasadía Conexión ($185.000 COP)
+                                        </option>
+                                        <option value="Pasadía 10 Cascadas (Desde $140.000 COP)">Pasadía 10 Cascadas
+                                            (Desde $140.000 COP)</option>
+                                        <option value="Pasadía Cascadas el Encanto (Desde $130.000 COP)">Pasadía
+                                            Cascadas el Encanto (Desde $130.000 COP)</option>
+                                        <option value="Pasadía Mirador Tribunas (Desde $106.000 COP)">Pasadía Mirador
+                                            Tribunas (Desde $106.000 COP)</option>
+                                    </optgroup>
+                                    <optgroup label="Paquetes con Alojamiento">
+                                        <option value="Paquete Relax ($234.000 COP / pers)">Paquete Relax ($234.000 COP
+                                            / pers)</option>
+                                        <option value="Paquete Aventura ($305.900 COP / pers)">Paquete Aventura
+                                            ($305.900 COP / pers)</option>
+                                        <option value="Paquete Adrenalina ($689.000 COP Pareja)">Paquete Adrenalina
+                                            ($689.000 COP Pareja)</option>
+                                        <option value="Paquete Encanto Calima ($963.900 COP / pers)">Paquete Encanto
+                                            Calima ($963.900 COP / pers)</option>
+                                        <option value="Paquete 12 Cascadas del Duende ($1.106.900 COP / pers)">Paquete
+                                            12 Cascadas del Duende ($1.106.900 COP / pers)</option>
+                                    </optgroup>
+                                    <optgroup label="Opciones Especiales">
+                                        <option value="Plan a la Medida / Evento Empresarial">Plan a la Medida / Evento
+                                            Empresarial</option>
+                                    </optgroup>
+                                </select>
+                            </div>
                         </div>
-                        <button type="submit" class="cta-button" style="width: 100%;">Enviar Solicitud de
-                            Reserva</button>
+
+                        <!-- Selector Inteligente: Viajeros y Fecha -->
+                        <div class="form-row-2col">
+                            <div class="form-group-luxe">
+                                <label for="form-guests">Número de Viajeros</label>
+                                <select id="form-guests">
+                                    <option value="1 persona">1 Viajero</option>
+                                    <option value="2 personas (Pareja)" selected>2 Personas (Pareja)</option>
+                                    <option value="3 a 5 personas">Grupo pequeño (3 a 5 personas)</option>
+                                    <option value="6 a 10 personas">Grupo mediano (6 a 10 personas)</option>
+                                    <option value="Más de 10 personas">Grupo grande / Empresa (+10)</option>
+                                </select>
+                            </div>
+                            <div class="form-group-luxe">
+                                <label for="form-date">Fecha Estimada</label>
+                                <input type="date" id="form-date">
+                            </div>
+                        </div>
+
+                        <div class="form-group-luxe">
+                            <label for="form-message">Requerimientos o Preguntas Especiales <span
+                                    class="optional-label">(Opcional)</span></label>
+                            <textarea id="form-message" rows="2"
+                                placeholder="Ej: Viajamos con niños, ¿incluye almuerzo vegetariano?"></textarea>
+                        </div>
+
+                        <div class="form-action-area">
+                            <button type="submit" class="booking-submit-btn" id="btn-submit-booking">
+                                <span>Solicitar Cotización y Disponibilidad</span>
+                                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                    stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                                    <path d="M5 12h14M12 5l7 7-7 7" />
+                                </svg>
+                            </button>
+                            <p class="booking-micro-trust">
+                                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                    stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                                    <rect x="3" y="11" width="18" height="11" rx="2" ry="2" />
+                                    <path d="M7 11V7a5 5 0 0 1 10 0v4" />
+                                </svg>
+                                <span>Sin cobros inmediatos · Asesoría gratuita directa con anfitrión local</span>
+                            </p>
+                        </div>
                     </form>
-                    <div id="form-feedback" class="form-feedback hidden">
-                        <div class="success-icon">✓</div>
-                        <h3>¡Solicitud Recibida!</h3>
-                        <p>Tu solicitud ha sido enviada con éxito. Nos pondremos en contacto contigo por correo o
-                            WhatsApp en menos de 24 horas.</p>
+
+                    <div id="form-feedback" class="form-feedback-luxe hidden">
+                        <div class="success-icon-luxe">✓</div>
+                        <h4 class="feedback-title">¡Solicitud Preparada con Éxito!</h4>
+                        <p class="feedback-desc">Hemos armado el resumen de tu viaje. Te invitamos a continuar por
+                            WhatsApp para recibir fotos de las cabañas, itinerario al detalle y confirmar
+                            disponibilidad:</p>
+                        <a id="feedback-whatsapp-link" href="#" target="_blank" rel="noopener noreferrer"
+                            class="feedback-whatsapp-btn">
+                            <span>Continuar en WhatsApp con Asesor</span>
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                stroke-width="2.5">
+                                <path d="M5 12h14M12 5l7 7-7 7" />
+                            </svg>
+                        </a>
+                        <button type="button" id="btn-reset-form" class="feedback-reset-btn">Modificar datos o enviar
+                            otra consulta</button>
                     </div>
                 </div>
+
             </div>
         </div>
     </section>
 
-    <!-- Información para el Viajero -->
-    <section class="info-section" id="recomendaciones">
+    <!-- Información para el Viajero (Estilo Airbnb Luxe) -->
+    <section class="info-section airbnb-luxe" id="recomendaciones">
         <div class="container">
-            <div class="info-grid">
-                <div class="info-box">
-                    <div class="icon">
-                        <svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 24 24" fill="none"
-                            stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
-                            class="icon-svg danger">
-                            <circle cx="12" cy="12" r="10" />
-                            <line x1="15" y1="9" x2="9" y2="15" />
-                        </svg>
+            <div class="info-header-luxe">
+                <span class="info-tagline">PREPARACIÓN Y TRANSPARENCIA</span>
+                <h2 class="info-title-luxe">Todo lo que debes saber para tu viaje</h2>
+                <p class="info-subtitle-luxe">Detalles esenciales sobre equipaje, bienestar y logística para que
+                    disfrutes tu aventura en el Lago Calima sin contratiempos.</p>
+            </div>
+
+            <div class="info-grid-luxe">
+                <!-- Tarjeta 1: Equipaje -->
+                <div class="info-card-luxe">
+                    <div class="info-card-header">
+                        <div class="info-card-icon">
+                            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M6 20h12a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2z" />
+                                <path d="M9 6V4a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v2" />
+                                <path d="M10 12h4" />
+                                <path d="M12 10v4" />
+                            </svg>
+                        </div>
+                        <div>
+                            <span class="info-card-category">INDUMENTARIA</span>
+                            <h3 class="info-card-title">Qué llevar en tu mochila</h3>
+                        </div>
                     </div>
-                    <h3>No incluye</h3>
-                    <ul>
-                        <li>Transporte de llegada al destino</li>
-                        <li>Gastos no especificados en el plan</li>
-                        <li>Consumos personales adicionales</li>
+                    <ul class="info-item-list">
+                        <li class="info-item">
+                            <span class="info-item-bullet">
+                                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                    stroke-width="2.5">
+                                    <polyline points="20 6 9 17 4 12" />
+                                </svg>
+                            </span>
+                            <div class="info-item-content">
+                                <strong class="info-item-title">Calzado con buen agarre:</strong>
+                                <span class="info-item-desc">Tenis deportivos o botas de senderismo; los senderos hacia
+                                    las cascadas tienen tramos húmedos.</span>
+                            </div>
+                        </li>
+                        <li class="info-item">
+                            <span class="info-item-bullet">
+                                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                    stroke-width="2.5">
+                                    <polyline points="20 6 9 17 4 12" />
+                                </svg>
+                            </span>
+                            <div class="info-item-content">
+                                <strong class="info-item-title">Ropa de secado rápido:</strong>
+                                <span class="info-item-desc">Prendas livianas y transpirables para las caminatas bajo el
+                                    sol del Darién.</span>
+                            </div>
+                        </li>
+                        <li class="info-item">
+                            <span class="info-item-bullet">
+                                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                    stroke-width="2.5">
+                                    <polyline points="20 6 9 17 4 12" />
+                                </svg>
+                            </span>
+                            <div class="info-item-content">
+                                <strong class="info-item-title">Muda de cambio completa:</strong>
+                                <span class="info-item-desc">Ropa y calzado seco para cambiarte al finalizar las
+                                    actividades acuáticas o el baño en cascadas.</span>
+                            </div>
+                        </li>
+                        <li class="info-item">
+                            <span class="info-item-bullet">
+                                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                    stroke-width="2.5">
+                                    <polyline points="20 6 9 17 4 12" />
+                                </svg>
+                            </span>
+                            <div class="info-item-content">
+                                <strong class="info-item-title">Impermeable o chaqueta liviana:</strong>
+                                <span class="info-item-desc">Calima suele tener brisas frescas al caer la tarde y
+                                    lloviznas esporádicas de montaña.</span>
+                            </div>
+                        </li>
                     </ul>
                 </div>
-                <div class="info-box">
-                    <div class="icon">
-                        <svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 24 24" fill="none"
-                            stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
-                            class="icon-svg success">
-                            <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14" />
-                            <polyline points="22 4 12 14.01 9 11.01" />
-                        </svg>
+
+                <!-- Tarjeta 2: Bienestar y Cuidado -->
+                <div class="info-card-luxe">
+                    <div class="info-card-header">
+                        <div class="info-card-icon">
+                            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                                <circle cx="12" cy="12" r="4" />
+                                <path d="M12 2v2" />
+                                <path d="M12 20v2" />
+                                <path d="m4.93 4.93 1.41 1.41" />
+                                <path d="m17.66 17.66 1.41 1.41" />
+                                <path d="M2 12h2" />
+                                <path d="M20 12h2" />
+                                <path d="m6.34 17.66-1.41 1.41" />
+                                <path d="m19.07 4.93-1.41 1.41" />
+                            </svg>
+                        </div>
+                        <div>
+                            <span class="info-card-category">SOSTENIBILIDAD</span>
+                            <h3 class="info-card-title">Bienestar y Cuidado Personal</h3>
+                        </div>
                     </div>
-                    <h3>Recomendaciones</h3>
-                    <ul>
-                        <li>Ropa cómoda de secado rápido</li>
-                        <li>Tenis o calzado de senderismo</li>
-                        <li>Protector solar y sombrero</li>
-                        <li>Repelente para mosquitos</li>
-                        <li>Muda de ropa adicional</li>
+                    <ul class="info-item-list">
+                        <li class="info-item">
+                            <span class="info-item-bullet">
+                                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                    stroke-width="2.5">
+                                    <polyline points="20 6 9 17 4 12" />
+                                </svg>
+                            </span>
+                            <div class="info-item-content">
+                                <strong class="info-item-title">Protección solar y sombrero:</strong>
+                                <span class="info-item-desc">Usa bloqueador resistente al agua y gorra o sombrero de ala
+                                    para cuidarte de la radiación.</span>
+                            </div>
+                        </li>
+                        <li class="info-item">
+                            <span class="info-item-bullet">
+                                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                    stroke-width="2.5">
+                                    <polyline points="20 6 9 17 4 12" />
+                                </svg>
+                            </span>
+                            <div class="info-item-content">
+                                <strong class="info-item-title">Repelente de mosquitos:</strong>
+                                <span class="info-item-desc">Preferiblemente biodegradable para no alterar las fuentes
+                                    hídricas de las reservas naturales.</span>
+                            </div>
+                        </li>
+                        <li class="info-item">
+                            <span class="info-item-bullet">
+                                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                    stroke-width="2.5">
+                                    <polyline points="20 6 9 17 4 12" />
+                                </svg>
+                            </span>
+                            <div class="info-item-content">
+                                <strong class="info-item-title">Termo de agua reutilizable:</strong>
+                                <span class="info-item-desc">Mantenemos política de Cero Residuos; te ayudamos a
+                                    recargar agua durante las pausas del recorrido.</span>
+                            </div>
+                        </li>
+                        <li class="info-item">
+                            <span class="info-item-bullet">
+                                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                    stroke-width="2.5">
+                                    <polyline points="20 6 9 17 4 12" />
+                                </svg>
+                            </span>
+                            <div class="info-item-content">
+                                <strong class="info-item-title">Funda estanca o protector de móvil:</strong>
+                                <span class="info-item-desc">Mantén tus dispositivos a salvo de salpicaduras durante la
+                                    navegación en el lago.</span>
+                            </div>
+                        </li>
                     </ul>
                 </div>
+
+                <!-- Tarjeta 3: Logística y Transparencia -->
+                <div class="info-card-luxe">
+                    <div class="info-card-header">
+                        <div class="info-card-icon">
+                            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                                <circle cx="12" cy="12" r="10" />
+                                <path d="m4.93 4.93 4.24 4.24" />
+                                <path d="m14.83 9.17 4.24-4.24" />
+                                <path d="m14.83 14.83 4.24 4.24" />
+                                <path d="m9.17 14.83-4.24 4.24" />
+                                <circle cx="12" cy="12" r="4" />
+                            </svg>
+                        </div>
+                        <div>
+                            <span class="info-card-category">CONDICIONES</span>
+                            <h3 class="info-card-title">Logística y Claridad Total</h3>
+                        </div>
+                    </div>
+                    <ul class="info-item-list">
+                        <li class="info-item">
+                            <span class="info-item-bullet info-bullet-neutral">
+                                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                    stroke-width="2.5">
+                                    <circle cx="12" cy="12" r="4" />
+                                </svg>
+                            </span>
+                            <div class="info-item-content">
+                                <strong class="info-item-title">Llegada al punto de encuentro:</strong>
+                                <span class="info-item-desc">El traslado de ida y vuelta desde tu ciudad corre por
+                                    cuenta propia (te enviamos guía de parqueaderos seguros).</span>
+                            </div>
+                        </li>
+                        <li class="info-item">
+                            <span class="info-item-bullet info-bullet-neutral">
+                                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                    stroke-width="2.5">
+                                    <circle cx="12" cy="12" r="4" />
+                                </svg>
+                            </span>
+                            <div class="info-item-content">
+                                <strong class="info-item-title">Consumos y gastos personales:</strong>
+                                <span class="info-item-desc">Bebidas o consumos no incluidos en el menú acordado de tu
+                                    pasadía o paquete se cancelan aparte.</span>
+                            </div>
+                        </li>
+                        <li class="info-item">
+                            <span class="info-item-bullet info-bullet-neutral">
+                                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                    stroke-width="2.5">
+                                    <circle cx="12" cy="12" r="4" />
+                                </svg>
+                            </span>
+                            <div class="info-item-content">
+                                <strong class="info-item-title">Puntualidad de salida:</strong>
+                                <span class="info-item-desc">Recomendamos llegar 15 minutos antes de la hora fijada para
+                                    el registro y la entrega de chalecos.</span>
+                            </div>
+                        </li>
+                        <li class="info-item">
+                            <span class="info-item-bullet info-bullet-neutral">
+                                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                    stroke-width="2.5">
+                                    <circle cx="12" cy="12" r="4" />
+                                </svg>
+                            </span>
+                            <div class="info-item-content">
+                                <strong class="info-item-title">Mascotas en la reserva:</strong>
+                                <span class="info-item-desc">Varios planes son 100% Pet Friendly. Infórmanos previamente
+                                    para asignar los senderos y cabañas autorizadas.</span>
+                            </div>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+
+            <!-- Banner de Asistencia Directa / Necesidades Especiales -->
+            <div class="info-support-banner">
+                <div class="info-support-text">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                        stroke-width="2.2">
+                        <path
+                            d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z" />
+                    </svg>
+                    <span>¿Viajas con niños pequeños, adultos mayores o requieres alimentación especial? <strong>Podemos
+                            personalizar la ruta a tu ritmo.</strong></span>
+                </div>
+                <a href="https://wa.me/573158191414?text=Hola%20Eco%20Calima,%20tengo%20un%20requerimiento%20especial%20para%20el%20viaje"
+                    target="_blank" rel="noopener noreferrer" class="info-support-link">
+                    <span>Consultar con un Anfitrión</span>
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                        stroke-width="2.5">
+                        <path d="M5 12h14M12 5l7 7-7 7" />
+                    </svg>
+                </a>
             </div>
         </div>
     </section>
@@ -822,7 +1585,8 @@
             </div>
         </div>
         <div class="footer-bottom">
-            <p>&copy; 2026 Conexión Eco. Todos los derechos reservados. <a href="#" class="footer-legal-link">Términos, Privacidad y Sostenibilidad</a></p>
+            <p>&copy; 2026 Conexión Eco. Todos los derechos reservados. <a href="#" class="footer-legal-link">Términos,
+                    Privacidad y Sostenibilidad</a></p>
         </div>
     </footer>
 
@@ -850,13 +1614,26 @@
                 </div>
                 <div class="legal-tab-content active" id="legal-clausula">
                     <h3>Cláusula de Responsabilidad (Ley 300 de 1996)</h3>
-                    <p><strong>Conexión Eco Calima</strong> (con registro RNT 193764), en calidad de Agencia de Viajes Operadora, se acoge al régimen de responsabilidad establecido por la Ley 300 de 1996, el Decreto 2438 de 2010 y demás normas que las modifiquen o adicionen.</p>
-                    <p>Nos hacemos responsables de la total prestación de los servicios contratados por nuestros clientes, de conformidad con las condiciones ofrecidas y acordadas en los vouchers de servicio correspondientes. Sin embargo, no asumimos responsabilidad alguna por retrasos, cancelaciones, variaciones del servicio o accidentes ocurridos debido a casos fortuitos o fuerza mayor, tales como condiciones climáticas desfavorables, cierres viales, huelgas, desastres naturales o decisiones gubernamentales.</p>
+                    <p><strong>Conexión Eco Calima</strong> (con registro RNT 193764), en calidad de Agencia de Viajes
+                        Operadora, se acoge al régimen de responsabilidad establecido por la Ley 300 de 1996, el Decreto
+                        2438 de 2010 y demás normas que las modifiquen o adicionen.</p>
+                    <p>Nos hacemos responsables de la total prestación de los servicios contratados por nuestros
+                        clientes, de conformidad con las condiciones ofrecidas y acordadas en los vouchers de servicio
+                        correspondientes. Sin embargo, no asumimos responsabilidad alguna por retrasos, cancelaciones,
+                        variaciones del servicio o accidentes ocurridos debido a casos fortuitos o fuerza mayor, tales
+                        como condiciones climáticas desfavorables, cierres viales, huelgas, desastres naturales o
+                        decisiones gubernamentales.</p>
                 </div>
                 <div class="legal-tab-content" id="legal-menores">
                     <h3>Protección de Menores contra la Explotación Sexual (Ley 679 de 2001)</h3>
-                    <p class="warning-box">⚠️ <strong>ADVERTENCIA OBLIGATORIA:</strong> En desarrollo de lo dispuesto en el artículo 17 de la Ley 679 de 2001 y la Ley 1336 de 2009, Conexión Eco Calima advierte al turista que la explotación y el abuso sexual de niños, niñas y adolescentes en el territorio nacional son sancionados penal y administrativamente, conforme a las leyes vigentes.</p>
-                    <p>Como prestadores de servicios turísticos comprometidos con el desarrollo ético y social de nuestra región, rechazamos categóricamente cualquier práctica que vulnere los derechos de los menores de edad. En caso de detectar o sospechar cualquier situación de riesgo o abuso, procedemos con la denuncia inmediata ante las autoridades competentes:</p>
+                    <p class="warning-box">⚠️ <strong>ADVERTENCIA OBLIGATORIA:</strong> En desarrollo de lo dispuesto en
+                        el artículo 17 de la Ley 679 de 2001 y la Ley 1336 de 2009, Conexión Eco Calima advierte al
+                        turista que la explotación y el abuso sexual de niños, niñas y adolescentes en el territorio
+                        nacional son sancionados penal y administrativamente, conforme a las leyes vigentes.</p>
+                    <p>Como prestadores de servicios turísticos comprometidos con el desarrollo ético y social de
+                        nuestra región, rechazamos categóricamente cualquier práctica que vulnere los derechos de los
+                        menores de edad. En caso de detectar o sospechar cualquier situación de riesgo o abuso,
+                        procedemos con la denuncia inmediata ante las autoridades competentes:</p>
                     <ul>
                         <li><strong>Línea Gratuita Nacional ICBF:</strong> 141 o 018000 918080</li>
                         <li><strong>Policía Nacional de Turismo:</strong> 123 o al celular del cuadrante local.</li>
@@ -865,18 +1642,34 @@
                 </div>
                 <div class="legal-tab-content" id="legal-datos">
                     <h3>Tratamiento de Datos Personales (Habeas Data - Ley 1581 de 2012)</h3>
-                    <p>En cumplimiento de la Ley 1581 de 2012 (Ley de Protección de Datos Personales) y el Decreto 1377 de 2013, <strong>Conexión Eco Calima</strong> declara que los datos personales (nombre, identificación, teléfono, correo electrónico) recolectados a través de nuestros canales de venta y formularios de reserva serán tratados de manera confidencial y segura.</p>
-                    <p>La finalidad de la recolección de sus datos es gestionar de forma efectiva sus reservas de pasadías, alojamientos o actividades, coordinar la logística con nuestros aliados locales, enviar las confirmaciones de pago, procesar facturación y contactarlo para ofrecerle asistencia personalizada o enviarle promociones sobre nuestros servicios (previa autorización de su parte).</p>
-                    <p>Como titular de los datos, usted tiene derecho a conocer, actualizar, rectificar o solicitar la supresión de sus datos personales en cualquier momento. Para ejercer estos derechos, puede comunicarse con nosotros al correo <strong>reservas@conexioneco.com</strong>.</p>
+                    <p>En cumplimiento de la Ley 1581 de 2012 (Ley de Protección de Datos Personales) y el Decreto 1377
+                        de 2013, <strong>Conexión Eco Calima</strong> declara que los datos personales (nombre,
+                        identificación, teléfono, correo electrónico) recolectados a través de nuestros canales de venta
+                        y formularios de reserva serán tratados de manera confidencial y segura.</p>
+                    <p>La finalidad de la recolección de sus datos es gestionar de forma efectiva sus reservas de
+                        pasadías, alojamientos o actividades, coordinar la logística con nuestros aliados locales,
+                        enviar las confirmaciones de pago, procesar facturación y contactarlo para ofrecerle asistencia
+                        personalizada o enviarle promociones sobre nuestros servicios (previa autorización de su parte).
+                    </p>
+                    <p>Como titular de los datos, usted tiene derecho a conocer, actualizar, rectificar o solicitar la
+                        supresión de sus datos personales en cualquier momento. Para ejercer estos derechos, puede
+                        comunicarse con nosotros al correo <strong>reservas@conexioneco.com</strong>.</p>
                 </div>
                 <div class="legal-tab-content" id="legal-sostenibilidad">
                     <h3>Política de Sostenibilidad Ambiental y Código de Conducta</h3>
-                    <p>En <strong>Conexión Eco Calima</strong> estamos comprometidos con la conservación de la biodiversidad, el recurso hídrico del Lago Calima y el desarrollo socioeconómico de la comunidad de Calima el Darién. Por ello, exigimos a nuestros visitantes adoptar el siguiente código de conducta ecológica durante sus viajes:</p>
+                    <p>En <strong>Conexión Eco Calima</strong> estamos comprometidos con la conservación de la
+                        biodiversidad, el recurso hídrico del Lago Calima y el desarrollo socioeconómico de la comunidad
+                        de Calima el Darién. Por ello, exigimos a nuestros visitantes adoptar el siguiente código de
+                        conducta ecológica durante sus viajes:</p>
                     <ul>
-                        <li><strong>Cero Residuos:</strong> No deje basura en los senderos, ríos, playas o bosques. Todo residuo debe ser depositado en los puntos ecológicos correspondientes.</li>
-                        <li><strong>Respeto por la Flora y Fauna:</strong> Está prohibido recolectar especímenes de plantas, molestar, alimentar o capturar animales silvestres.</li>
-                        <li><strong>Uso Consciente del Agua y Energía:</strong> Ahorre agua en las duchas y apague las luces y aire acondicionado cuando salga de su habitación en los alojamientos aliados.</li>
-                        <li><strong>Apoyo Local:</strong> Promueva el comercio justo comprando artesanías, productos agrícolas y contratando guías o servicios locales de Darién.</li>
+                        <li><strong>Cero Residuos:</strong> No deje basura en los senderos, ríos, playas o bosques. Todo
+                            residuo debe ser depositado en los puntos ecológicos correspondientes.</li>
+                        <li><strong>Respeto por la Flora y Fauna:</strong> Está prohibido recolectar especímenes de
+                            plantas, molestar, alimentar o capturar animales silvestres.</li>
+                        <li><strong>Uso Consciente del Agua y Energía:</strong> Ahorre agua en las duchas y apague las
+                            luces y aire acondicionado cuando salga de su habitación en los alojamientos aliados.</li>
+                        <li><strong>Apoyo Local:</strong> Promueva el comercio justo comprando artesanías, productos
+                            agrícolas y contratando guías o servicios locales de Darién.</li>
                     </ul>
                 </div>
             </div>

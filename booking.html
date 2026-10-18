@@ -4,17 +4,479 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Reserva | Eco Conexión Calima</title>
+    <title>Reserva tu Experiencia | Conexión Eco Calima</title>
     <link rel="icon" type="image/webp" href="assets/LOGO.webp">
-    <meta name="description"
-        content="Completa tu reserva en Eco Conexión Calima desde una vista dedicada, clara y segura.">
+    <meta name="description" id="page-meta-desc"
+        content="Reserva de forma segura pasadías, alojamientos y paquetes turísticos en el Lago Calima. Confirmación inmediata y atención personalizada.">
+    <meta name="keywords"
+        content="reserva lago calima, reservar pasadia calima, reserva glamping calima, reservar tour calima">
+    <meta name="robots" content="index, follow">
+    <link rel="canonical" href="https://conexioneco.com/booking.html">
+
+    <!-- Open Graph / Redes Sociales -->
+    <meta property="og:title" id="og-title" content="Reserva tu Experiencia en Lago Calima | Conexión Eco Calima">
+    <meta property="og:description" id="og-desc"
+        content="Pasadías, alojamientos y deportes náuticos en Lago Calima con garantía oficial.">
+    <meta property="og:image" id="og-image" content="https://conexioneco.com/assets/LOGO.webp">
+    <meta property="og:url" content="https://conexioneco.com/booking.html">
+    <meta property="og:type" content="product">
+    <meta property="og:locale" content="es_CO">
+    <meta property="og:site_name" content="Conexión Eco Calima">
+
+    <!-- Twitter Cards -->
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" id="tw-title" content="Reserva tu Experiencia | Conexión Eco Calima">
+    <meta name="twitter:description" id="tw-desc"
+        content="Reserva segura en el Lago Calima con confirmación inmediata.">
+    <meta name="twitter:image" id="tw-image" content="https://conexioneco.com/assets/LOGO.webp">
+
+    <!-- Google Rich Snippets / Schema Dinámico -->
+    <script type="application/ld+json" id="product-schema-jsonld"></script>
+
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&display=swap"
         rel="stylesheet">
-    <link rel="stylesheet" href="assets/css/styles.css?v=4.0">
-    <link rel="stylesheet" href="assets/css/journey-stories.css?v=4.0">
+    <link rel="stylesheet" href="assets/css/styles.css?v=8.2">
+    <link rel="stylesheet" href="assets/css/journey-stories.css?v=8.2">
     <style>
+        /* === ADAPTABILIDAD TOTAL FLUIDA (A PRUEBA DE CACHÉ) === */
+        .header-container,
+        .booking-page #main-header .container,
+        .booking-page #main-header .header-container {
+            width: 100% !important;
+            max-width: 1360px !important;
+            margin: 0 auto !important;
+            padding: 0 clamp(16px, 3.5vw, 48px) !important;
+            box-sizing: border-box !important;
+        }
+
+        .booking-page-shell,
+        .booking-page .booking-page-shell {
+            width: 100% !important;
+            max-width: 100% !important;
+            margin: 0 !important;
+            padding: 0 !important;
+            padding-top: 110px !important;
+            box-sizing: border-box !important;
+        }
+
+        .airbnb-detail-container,
+        .booking-page .airbnb-detail-container {
+            width: 100% !important;
+            max-width: 1360px !important;
+            margin: 0 auto 50px !important;
+            padding: 0 clamp(16px, 3.5vw, 48px) !important;
+            box-sizing: border-box !important;
+        }
+
+        .airbnb-photo-grid {
+            display: grid !important;
+            grid-template-columns: 2fr 1fr 1fr !important;
+            grid-template-rows: 1fr 1fr !important;
+            gap: clamp(8px, 1vw, 12px) !important;
+            height: clamp(360px, 34vw, 500px) !important;
+            border-radius: clamp(14px, 1.5vw, 22px) !important;
+            overflow: hidden !important;
+            width: 100% !important;
+        }
+
+        .airbnb-columns-layout {
+            display: grid !important;
+            grid-template-columns: minmax(0, 1fr) clamp(290px, 24vw, 345px) !important;
+            gap: clamp(20px, 2.8vw, 44px) !important;
+            align-items: start !important;
+            width: 100% !important;
+            margin-top: 32px !important;
+        }
+
+        .airbnb-left-col {
+            width: 100% !important;
+            min-width: 0 !important;
+        }
+
+        .airbnb-right-col {
+            width: 100% !important;
+            position: -webkit-sticky !important;
+            position: sticky !important;
+            top: 96px !important;
+            align-self: start !important;
+            height: -moz-fit-content !important;
+            height: fit-content !important;
+            z-index: 25 !important;
+        }
+
+        /* === TARJETA COMPACTA Y LIMPIA (CON LOS COLORES DE LA PÁGINA) === */
+        .airbnb-booking-card.clean-compact-card {
+            width: 100% !important;
+            background: linear-gradient(168deg, rgba(16, 38, 25, 0.94) 0%, rgba(8, 20, 13, 0.98) 100%) !important;
+            backdrop-filter: blur(22px) !important;
+            -webkit-backdrop-filter: blur(22px) !important;
+            border: 1px solid rgba(223, 161, 53, 0.22) !important;
+            border-radius: 20px !important;
+            padding: 18px 18px !important;
+            box-shadow: 
+                0 16px 36px rgba(0, 0, 0, 0.5),
+                0 0 0 1px rgba(255, 255, 255, 0.05) !important;
+            display: flex !important;
+            flex-direction: column !important;
+            gap: 12px !important;
+            box-sizing: border-box !important;
+            color: #ffffff !important;
+        }
+
+        .compact-top-row {
+            display: flex !important;
+            justify-content: space-between !important;
+            align-items: center !important;
+            margin-bottom: -2px !important;
+        }
+
+        .compact-top-label {
+            font-size: 0.68rem !important;
+            font-weight: 700 !important;
+            text-transform: uppercase !important;
+            letter-spacing: 0.6px !important;
+            color: var(--text-light) !important;
+            opacity: 0.85;
+        }
+
+        .compact-top-badge {
+            background: rgba(223, 161, 53, 0.12) !important;
+            border: 1px solid rgba(223, 161, 53, 0.3) !important;
+            color: var(--accent-gold) !important;
+            font-size: 0.66rem !important;
+            font-weight: 800 !important;
+            text-transform: uppercase !important;
+            letter-spacing: 0.4px !important;
+            padding: 3px 8px !important;
+            border-radius: 12px !important;
+        }
+
+        .compact-price-box {
+            display: flex !important;
+            flex-direction: column !important;
+            gap: 2px !important;
+        }
+
+        .compact-price-main {
+            display: flex !important;
+            align-items: baseline !important;
+            gap: 5px !important;
+            flex-wrap: wrap !important;
+        }
+
+        .compact-price-main strong,
+        .compact-price-main #card-price-amount {
+            color: #ffffff !important;
+            font-size: 1.55rem !important;
+            font-weight: 800 !important;
+            font-family: 'Outfit', sans-serif !important;
+            letter-spacing: -0.01em !important;
+            line-height: 1.1 !important;
+        }
+
+        .compact-price-main span.price-unit,
+        .compact-price-main #card-price-unit {
+            color: var(--text-light) !important;
+            font-size: 0.82rem !important;
+            font-weight: 500 !important;
+        }
+
+        .compact-price-sub {
+            font-size: 0.76rem !important;
+            color: rgba(255, 255, 255, 0.65) !important;
+            line-height: 1.3 !important;
+        }
+
+        .compact-divider {
+            border-top: 1px solid rgba(255, 255, 255, 0.08) !important;
+            margin: 1px 0 !important;
+        }
+
+        /* Selector de campos compacto */
+        .compact-fields-stack {
+            display: flex !important;
+            flex-direction: column !important;
+            gap: 9px !important;
+        }
+
+        .compact-field-group {
+            display: flex !important;
+            flex-direction: column !important;
+            gap: 4px !important;
+        }
+
+        .compact-field-label {
+            font-size: 0.68rem !important;
+            font-weight: 700 !important;
+            color: var(--text-light) !important;
+            text-transform: uppercase !important;
+            letter-spacing: 0.5px !important;
+            display: flex !important;
+            align-items: center !important;
+            gap: 5px !important;
+            margin: 0 !important;
+            cursor: pointer !important;
+        }
+
+        .compact-field-label svg {
+            color: var(--accent-gold) !important;
+            flex-shrink: 0 !important;
+        }
+
+        .compact-input-box {
+            background: rgba(0, 0, 0, 0.35) !important;
+            border: 1px solid rgba(255, 255, 255, 0.12) !important;
+            border-radius: 10px !important;
+            padding: 8px 11px !important;
+            transition: border-color 0.2s ease, box-shadow 0.2s ease !important;
+            display: flex !important;
+            align-items: center !important;
+        }
+
+        .compact-input-box:focus-within {
+            border-color: var(--accent-gold) !important;
+            box-shadow: 0 0 0 2px rgba(223, 161, 53, 0.2) !important;
+        }
+
+        .compact-input-box input,
+        .compact-input-box select {
+            background: transparent !important;
+            border: none !important;
+            outline: none !important;
+            width: 100% !important;
+            color: #ffffff !important;
+            font-family: inherit !important;
+            font-size: 0.86rem !important;
+            font-weight: 600 !important;
+            cursor: pointer !important;
+            padding: 0 !important;
+            color-scheme: dark !important;
+        }
+
+        .compact-input-box select option {
+            background: #0b1e13 !important;
+            color: #ffffff !important;
+            padding: 8px !important;
+        }
+
+        /* Caja de Desglose Compacta */
+        /* Caja de Desglose Compacta y Elegante */
+        .compact-breakdown-card {
+            background: linear-gradient(165deg, rgba(255, 255, 255, 0.04) 0%, rgba(0, 0, 0, 0.38) 100%) !important;
+            border: 1px solid rgba(223, 161, 53, 0.22) !important;
+            border-radius: 14px !important;
+            padding: 12px 14px !important;
+            display: flex !important;
+            flex-direction: column !important;
+            gap: 8px !important;
+            box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05), 0 6px 18px rgba(0, 0, 0, 0.25) !important;
+        }
+
+        .compact-breakdown-card .breakdown-row {
+            display: flex !important;
+            justify-content: space-between !important;
+            align-items: center !important;
+            gap: 10px !important;
+            font-size: 0.8rem !important;
+            color: var(--text-light) !important;
+            line-height: 1.25 !important;
+        }
+
+        .breakdown-col-left {
+            display: flex !important;
+            flex-direction: column !important;
+            gap: 2px !important;
+            flex: 1 !important;
+            min-width: 0 !important;
+        }
+
+        .breakdown-label-title {
+            font-size: 0.78rem !important;
+            font-weight: 600 !important;
+            color: #ffffff !important;
+            white-space: nowrap !important;
+            overflow: hidden !important;
+            text-overflow: ellipsis !important;
+        }
+
+        .breakdown-label-sub {
+            font-size: 0.7rem !important;
+            color: var(--text-light) !important;
+            opacity: 0.85 !important;
+            white-space: nowrap !important;
+            overflow: hidden !important;
+            text-overflow: ellipsis !important;
+        }
+
+        .breakdown-col-val {
+            font-weight: 700 !important;
+            font-size: 0.84rem !important;
+            color: #ffffff !important;
+            white-space: nowrap !important;
+            text-align: right !important;
+            font-variant-numeric: tabular-nums !important;
+        }
+
+        .discount-green {
+            color: #34d399 !important;
+        }
+
+        .breakdown-badge-included {
+            background: rgba(16, 185, 129, 0.15) !important;
+            border: 1px solid rgba(52, 211, 153, 0.3) !important;
+            color: #34d399 !important;
+            font-size: 0.68rem !important;
+            font-weight: 700 !important;
+            padding: 3px 8px !important;
+            border-radius: 12px !important;
+            display: inline-flex !important;
+            align-items: center !important;
+            gap: 4px !important;
+            white-space: nowrap !important;
+        }
+
+        .compact-breakdown-divider {
+            height: 1px !important;
+            background: linear-gradient(90deg, rgba(255, 255, 255, 0.02) 0%, rgba(223, 161, 53, 0.32) 50%, rgba(255, 255, 255, 0.02) 100%) !important;
+            border: none !important;
+            margin: 3px 0 !important;
+        }
+
+        .compact-breakdown-card .total-row {
+            padding-top: 3px !important;
+        }
+
+        .breakdown-total-title {
+            font-size: 0.78rem !important;
+            font-weight: 800 !important;
+            text-transform: uppercase !important;
+            letter-spacing: 0.6px !important;
+            color: #ffffff !important;
+        }
+
+        .breakdown-total-sub {
+            font-size: 0.65rem !important;
+            color: var(--text-light) !important;
+            opacity: 0.75 !important;
+        }
+
+        .breakdown-total-amount {
+            font-size: 1.3rem !important;
+            font-weight: 800 !important;
+            font-family: 'Outfit', sans-serif !important;
+            letter-spacing: -0.01em !important;
+            white-space: nowrap !important;
+            color: var(--accent-gold) !important;
+            text-shadow: 0 0 16px rgba(223, 161, 53, 0.35) !important;
+            font-variant-numeric: tabular-nums !important;
+        }
+
+        /* Botón CTA Mejorado y Pulido */
+        .compact-btn-cta {
+            background: linear-gradient(135deg, #f7c948 0%, #dfa135 45%, #b47214 100%) !important;
+            color: #081a10 !important;
+            border: 1px solid rgba(255, 255, 255, 0.3) !important;
+            border-radius: 14px !important;
+            padding: 12px 16px !important;
+            font-weight: 800 !important;
+            font-size: 0.92rem !important;
+            letter-spacing: 0.3px !important;
+            cursor: pointer !important;
+            transition: all 0.22s cubic-bezier(0.2, 0.8, 0.2, 1) !important;
+            text-align: center !important;
+            width: 100% !important;
+            display: flex !important;
+            align-items: center !important;
+            justify-content: center !important;
+            gap: 8px !important;
+            box-shadow: 
+                0 6px 18px rgba(223, 161, 53, 0.38),
+                inset 0 1px 0 rgba(255, 255, 255, 0.45) !important;
+            text-decoration: none !important;
+            box-sizing: border-box !important;
+            text-transform: none !important;
+        }
+
+        .compact-btn-cta:hover {
+            background: linear-gradient(135deg, #ffdf7d 0%, #e8ad41 45%, #c27d18 100%) !important;
+            box-shadow: 
+                0 8px 24px rgba(223, 161, 53, 0.52),
+                inset 0 1px 0 rgba(255, 255, 255, 0.6) !important;
+            transform: translateY(-1.5px) !important;
+            color: #041009 !important;
+        }
+
+        .compact-btn-cta:active {
+            transform: translateY(1px) scale(0.99) !important;
+            box-shadow: 0 3px 10px rgba(223, 161, 53, 0.35) !important;
+        }
+
+        .btn-whatsapp-icon-wrap {
+            display: inline-flex !important;
+            align-items: center !important;
+            justify-content: center !important;
+            width: 24px !important;
+            height: 24px !important;
+            background: #081a10 !important;
+            color: #25d366 !important;
+            border-radius: 50% !important;
+            flex-shrink: 0 !important;
+            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.25) !important;
+        }
+
+        .btn-whatsapp-icon-wrap svg {
+            width: 15px !important;
+            height: 15px !important;
+        }
+
+        .compact-trust-footer {
+            display: flex !important;
+            align-items: center !important;
+            justify-content: center !important;
+            gap: 6px !important;
+            font-size: 0.72rem !important;
+            color: rgba(255, 255, 255, 0.65) !important;
+            font-weight: 500 !important;
+            text-align: center !important;
+            margin-top: -2px !important;
+        }
+
+        .compact-trust-footer svg {
+            color: var(--accent-gold) !important;
+            flex-shrink: 0 !important;
+        }
+
+        @media (max-width: 1140px) {
+            .airbnb-columns-layout {
+                grid-template-columns: minmax(0, 1fr) 340px !important;
+                gap: 28px !important;
+            }
+        }
+
+        @media (max-width: 960px) {
+            .airbnb-columns-layout {
+                display: flex !important;
+                flex-direction: column !important;
+                gap: 28px !important;
+            }
+
+            .airbnb-right-col {
+                display: none !important;
+            }
+
+            .airbnb-photo-grid {
+                grid-template-columns: 1fr !important;
+                grid-template-rows: 1fr !important;
+                height: 280px !important;
+            }
+
+            .airbnb-photo-grid .photo-item-sub {
+                display: none !important;
+            }
+        }
+
         /* Estilos Premium para el Sistema de Reseñas */
         .review-form-container {
             background: var(--bg-card) !important;
@@ -199,9 +661,9 @@
         </div>
     </header>
 
-    <main class="booking-page-shell" style="padding-top: 100px;">
+    <main class="booking-page-shell">
         <!-- Contenedor Principal de Detalles al estilo Airbnb -->
-        <div class="airbnb-detail-container" style="margin-top: 10px;">
+        <div class="airbnb-detail-container">
             <!-- Cabecera de Producto Estilo Airbnb -->
             <div class="airbnb-detail-header" style="margin-bottom: 24px;">
                 <h1 class="airbnb-product-title" id="booking-page-product-name"
@@ -221,7 +683,8 @@
                             <span id="booking-page-rating">4.9</span>
                             <span class="meta-divider" style="margin: 0 8px; color: rgba(255,255,255,0.25);">·</span>
                             <span id="booking-page-reviews-count" class="meta-reviews-link"
-                                style="text-decoration: underline; cursor: pointer; font-weight: 600; color: var(--text-light); transition: var(--transition);">38
+                                style="text-decoration: underline; cursor: pointer; font-weight: 600; color: var(--text-light); transition: var(--transition);"
+                                onclick="document.getElementById('booking-page-reviews-section').scrollIntoView({behavior:'smooth'})">38
                                 reseñas</span>
                         </span>
                         <span class="meta-divider" style="margin: 0 8px; color: rgba(255,255,255,0.25);">·</span>
@@ -257,309 +720,295 @@
                 </div>
             </div>
 
-            <!-- Grilla de Fotos de 5 Imágenes -->
-            <div class="airbnb-photo-grid" id="booking-photo-grid">
-                <!-- Se inyecta dinámicamente desde JS -->
-                <div class="photo-grid-placeholder"
-                    style="grid-column: span 3; text-align: center; padding: 100px 0; color: var(--text-light);">
-                    Cargando galería de imágenes...</div>
+            <!-- Grilla de Fotos / Galería con Controles Móviles -->
+            <div class="airbnb-gallery-wrapper" id="booking-gallery-wrapper">
+                <div class="airbnb-photo-grid" id="booking-photo-grid">
+                    <!-- Se inyecta dinámicamente desde JS -->
+                    <div class="photo-grid-placeholder"
+                        style="grid-column: span 3; text-align: center; padding: 100px 0; color: var(--text-light);">
+                        Cargando galería de imágenes...</div>
+                </div>
+
+                <!-- Controles Flotantes para Móvil (Flechas, Dots y Contador) -->
+                <div class="gallery-mobile-controls" id="gallery-mobile-controls">
+                    <button type="button" class="gallery-nav-arrow prev" id="gallery-mobile-prev"
+                        aria-label="Foto anterior">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                            stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                            <polyline points="15 18 9 12 15 6" />
+                        </svg>
+                    </button>
+                    <button type="button" class="gallery-nav-arrow next" id="gallery-mobile-next"
+                        aria-label="Siguiente foto">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                            stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                            <polyline points="9 18 15 12 9 6" />
+                        </svg>
+                    </button>
+
+                    <div class="gallery-pagination-dots" id="gallery-pagination-dots"></div>
+                    <div class="gallery-counter-badge" id="gallery-mobile-counter">1 / 5</div>
+                </div>
             </div>
 
             <!-- Layout de Dos Columnas -->
-            <div class="airbnb-columns-layout" style="display: flex; gap: 50px; margin-top: 30px; position: relative;">
+            <div class="airbnb-columns-layout">
                 <!-- Columna Izquierda (Información y Detalles) -->
-                <div class="airbnb-left-col" style="flex: 1; min-width: 0;">
+                <div class="airbnb-left-col">
                     <div id="details-content" style="transition: opacity 0.3s ease;">
                         <!-- Host Info -->
-                        <div class="detail-host-section"
-                            style="display: flex; justify-content: space-between; align-items: center; padding-bottom: 20px; margin-bottom: 25px;">
+                        <div class="detail-host-section">
                             <div class="host-copy">
-                                <h2
-                                    style="color: var(--white); font-size: 1.35rem; font-weight: 700; margin-bottom: 6px;">
-                                    Experiencia ofrecida por Eco Conexión Calima</h2>
-                                <p class="booking-page-meta-guests-copy"
-                                    style="color: var(--text-light); font-size: 0.95rem;">4 huéspedes · 1 habitación · 1
-                                    baño privado</p>
+                                <h2>Experiencia ofrecida por Eco Conexión Calima</h2>
+                                <p class="booking-page-meta-guests-copy">4 huéspedes · 1 habitación · 1 baño privado</p>
                             </div>
-                            <div class="host-avatar"
-                                style="width: 56px; height: 56px; border-radius: 50%; overflow: hidden; border: 2px solid var(--primary-green); flex-shrink: 0;">
-                                <img src="assets/LOGO.webp" alt="Eco Conexión" class="host-avatar-img"
-                                    style="width: 100%; height: 100%; object-fit: contain; background: white;">
+                            <div class="host-avatar">
+                                <img src="assets/LOGO.webp" alt="Eco Conexión" class="host-avatar-img">
                             </div>
                         </div>
 
-                        <!-- Highlight Features (USPs) -->
-                        <div class="detail-highlights" id="booking-page-highlights"
-                            style="display: flex; flex-direction: column; gap: 14px; padding-bottom: 20px; margin-bottom: 25px;">
-                            <!-- Dinámicamente renderizado por script.js según la categoría (Pasadía, Alojamiento, Deportes, Paquetes) -->
-                        </div>
-
-                        <!-- Description -->
-                        <div class="detail-description"
-                            style="padding-bottom: 20px; margin-bottom: 25px;">
-                            <p class="description-lead booking-page-product-subtitle-copy"
-                                style="font-size: 1.1rem; color: var(--white); font-weight: 600; margin-bottom: 15px; line-height: 1.5;">
-                                Cargando subtítulo de la experiencia.</p>
-                            <div id="booking-page-description"></div>
-                        </div>
-
-                        <!-- Itinerario de la Experiencia (100% Información Real y Auténtica) -->
-                        <div class="detail-itinerary-section" id="booking-page-itinerary-section" data-journey-stories>
-                            <div class="itinerary-header">
-                                <div class="commercial-conversion-badge">
-                                    <span class="pulse-live"></span>
-                                    ITINERARIO OFICIAL • PASO A PASO
-                                </div>
-                                <h3 class="itinerary-title">Recorrido &amp; Actividades Incluidas</h3>
-                                <p class="itinerary-subtitle">Conoce en detalle cada momento de la experiencia. Desliza o presiona las pestañas para explorar.</p>
-                            </div>
-
-                            <!-- Garantías de Calidad Real -->
-                            <div class="conversion-guarantees-bar">
-                                <div class="guarantee-pill">
-                                    <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
-                                    <span>Póliza Médica Incluida</span>
-                                </div>
-                                <div class="guarantee-pill">
-                                    <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
-                                    <span>Eco Conexión Calima</span>
-                                </div>
-                                <div class="guarantee-pill">
-                                    <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
-                                    <span>Guía Local Experto</span>
-                                </div>
-                            </div>
-
-                            <!-- Visor Móvil (Stories / Swiper Deck) -->
-                            <div class="journey-stories-container desktop-hidden-stories" id="journey-stories-container">
-                                <div class="journey-top-controls">
-                                    <div class="journey-step-tabs" id="journey-step-tabs"></div>
-                                    <button class="journey-autoplay-btn" id="journey-autoplay-btn">
-                                        <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><polygon points="5 3 19 12 5 21 5 3"/></svg>
-                                        Recorrido Automático
-                                    </button>
-                                </div>
-                                <div class="stories-progress-bar" id="stories-progress-bar"></div>
-                                <div class="stories-carousel" id="stories-carousel"></div>
-                                <div class="stories-dots" id="stories-dots"></div>
-                            </div>
-
-                            <!-- Línea de Tiempo Cinematográfica en Escritorio / PC -->
-                            <div class="visual-timeline-container mobile-hidden-timeline" id="booking-page-timeline-container">
-                                <div class="timeline-progress-bar-track">
-                                    <div class="timeline-progress-fill" id="timeline-progress-fill"></div>
-                                </div>
-                                <div class="timeline-grid" id="booking-page-timeline-grid"></div>
-                            </div>
-                        </div>
-
-                        <!-- Amenities (Lo que ofrece) -->
-                        <div class="detail-amenities-section"
-                            style="padding-bottom: 20px; margin-bottom: 25px;">
-                            <h3 style="color: var(--white); font-size: 1.25rem; font-weight: 700; margin-bottom: 20px;">
-                                Lo que este lugar ofrece</h3>
-                            <div class="amenities-grid" id="booking-page-amenities-grid"
-                                style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px;">
-                                <!-- Se llena dinámicamente -->
-                            </div>
-                        </div>
-
-                        <!-- Calendario Visual Decorativo -->
-                        <div class="detail-calendar-section"
-                            style="padding-bottom: 20px; margin-bottom: 25px;">
-                            <h3 style="color: var(--white); font-size: 1.25rem; font-weight: 700; margin-bottom: 6px;">
-                                Fechas seleccionadas</h3>
-                            <p style="color: var(--text-light); font-size: 0.9rem; margin-bottom: 20px;">Verifica las
-                                tarifas y selecciona las fechas de tu viaje para continuar con la reserva.</p>
-                            <div class="mock-calendar-container"
-                                style="background: rgba(0,0,0,0.2); border: 1px solid rgba(255,255,255,0.05); border-radius: var(--radius-md); padding: 16px 12px;">
-                                <div class="mock-calendar-header"
-                                    style="display: flex; gap: clamp(10px, 3vw, 30px); font-weight: 700; color: var(--white); margin-bottom: 15px; font-size: 0.95rem; position: relative; height: 40px; align-items: center;">
-                                    <!-- Botón Mes Anterior -->
-                                    <button type="button" id="btn-cal-prev" class="cal-nav-btn"
-                                        aria-label="Mes anterior" style="position: absolute; left: 5px;">
-                                        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16"
-                                            viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"
-                                            stroke-linecap="round" stroke-linejoin="round">
-                                            <polyline points="15 18 9 12 15 6" />
-                                        </svg>
-                                    </button>
-
-                                    <div
-                                        style="flex: 1; text-align: center; display: flex; justify-content: center; align-items: center; height: 100%;">
-                                        <span id="mock-cal-month-1">Mes 1</span>
-                                    </div>
-                                    <div class="mobile-hide"
-                                        style="flex: 1; text-align: center; display: flex; justify-content: center; align-items: center; height: 100%;">
-                                        <span id="mock-cal-month-2">Mes 2</span>
-                                    </div>
-
-                                    <!-- Botón Mes Siguiente -->
-                                    <button type="button" id="btn-cal-next" class="cal-nav-btn"
-                                        aria-label="Mes siguiente" style="position: absolute; right: 5px;">
-                                        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16"
-                                            viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"
-                                            stroke-linecap="round" stroke-linejoin="round">
-                                            <polyline points="9 18 15 12 9 6" />
-                                        </svg>
-                                    </button>
-                                </div>
-                                <div class="mock-calendar-grids" id="interactive-calendar-grids"
-                                    style="display: flex; gap: clamp(10px, 3vw, 30px); width: 100%;">
-                                    <!-- Se inyecta dinámicamente desde JS -->
-                                </div>
-                            </div>
-                        </div>
-
-                        <!-- Reseñas y Puntuación Detallada -->
-                        <div class="detail-reviews-section" style="margin-bottom: 25px;">
-                            <div class="reviews-header-block"
-                                style="display: flex; align-items: center; gap: 8px; margin-bottom: 25px;">
-                                <h3
-                                    style="color: var(--white); font-size: 1.25rem; font-weight: 700; display: flex; align-items: center; gap: 6px;">
-                                    <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24"
-                                        fill="currentColor" class="star-icon" style="color: var(--accent-gold);">
-                                        <path
-                                            d="M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z" />
+                        <!-- Ficha Rápida (4 Badges Visuales) -->
+                        <div class="quick-specs-grid">
+                            <div class="spec-badge">
+                                <div class="spec-badge-icon">
+                                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none"
+                                        stroke="currentColor" stroke-width="2.2" stroke-linecap="round"
+                                        stroke-linejoin="round">
+                                        <circle cx="12" cy="12" r="10"></circle>
+                                        <polyline points="12 6 12 12 16 14"></polyline>
                                     </svg>
-                                    <span id="booking-page-reviews-summary">4.9 · 38 reseñas</span>
-                                </h3>
-                            </div>
-                            <div class="reviews-score-grid"
-                                style="display: grid; grid-template-columns: 1fr 1fr; gap: x 40px; row-gap: 15px; column-gap: 40px; margin-bottom: 30px;">
-                                <div class="score-row"
-                                    style="display: flex; align-items: center; justify-content: space-between; gap: 15px; font-size: 0.9rem;">
-                                    <span style="color: var(--text-dark); min-width: 110px;">Limpieza</span>
-                                    <div class="progress-bar-wrapper"
-                                        style="flex: 1; height: 5px; background: rgba(255,255,255,0.08); border-radius: 5px; overflow: hidden; position: relative;">
-                                        <div class="progress-bar-fill"
-                                            style="width: 98%; height: 100%; background: var(--primary-green-light); border-radius: 5px;">
-                                        </div>
-                                    </div>
-                                    <span class="score-num"
-                                        style="color: var(--white); font-weight: 600; min-width: 25px; text-align: right;">4.9</span>
                                 </div>
-                                <div class="score-row"
-                                    style="display: flex; align-items: center; justify-content: space-between; gap: 15px; font-size: 0.9rem;">
-                                    <span style="color: var(--text-dark); min-width: 110px;">Exactitud</span>
-                                    <div class="progress-bar-wrapper"
-                                        style="flex: 1; height: 5px; background: rgba(255,255,255,0.08); border-radius: 5px; overflow: hidden; position: relative;">
-                                        <div class="progress-bar-fill"
-                                            style="width: 96%; height: 100%; background: var(--primary-green-light); border-radius: 5px;">
-                                        </div>
-                                    </div>
-                                    <span class="score-num"
-                                        style="color: var(--white); font-weight: 600; min-width: 25px; text-align: right;">4.8</span>
-                                </div>
-                                <div class="score-row"
-                                    style="display: flex; align-items: center; justify-content: space-between; gap: 15px; font-size: 0.9rem;">
-                                    <span style="color: var(--text-dark); min-width: 110px;">Check-in</span>
-                                    <div class="progress-bar-wrapper"
-                                        style="flex: 1; height: 5px; background: rgba(255,255,255,0.08); border-radius: 5px; overflow: hidden; position: relative;">
-                                        <div class="progress-bar-fill"
-                                            style="width: 98%; height: 100%; background: var(--primary-green-light); border-radius: 5px;">
-                                        </div>
-                                    </div>
-                                    <span class="score-num"
-                                        style="color: var(--white); font-weight: 600; min-width: 25px; text-align: right;">4.9</span>
-                                </div>
-                                <div class="score-row"
-                                    style="display: flex; align-items: center; justify-content: space-between; gap: 15px; font-size: 0.9rem;">
-                                    <span style="color: var(--text-dark); min-width: 110px;">Comunicación</span>
-                                    <div class="progress-bar-wrapper"
-                                        style="flex: 1; height: 5px; background: rgba(255,255,255,0.08); border-radius: 5px; overflow: hidden; position: relative;">
-                                        <div class="progress-bar-fill"
-                                            style="width: 96%; height: 100%; background: var(--primary-green-light); border-radius: 5px;">
-                                        </div>
-                                    </div>
-                                    <span class="score-num"
-                                        style="color: var(--white); font-weight: 600; min-width: 25px; text-align: right;">4.8</span>
-                                </div>
-                                <div class="score-row"
-                                    style="display: flex; align-items: center; justify-content: space-between; gap: 15px; font-size: 0.9rem;">
-                                    <span style="color: var(--text-dark); min-width: 110px;">Ubicación</span>
-                                    <div class="progress-bar-wrapper"
-                                        style="flex: 1; height: 5px; background: rgba(255,255,255,0.08); border-radius: 5px; overflow: hidden; position: relative;">
-                                        <div class="progress-bar-fill"
-                                            style="width: 98%; height: 100%; background: var(--primary-green-light); border-radius: 5px;">
-                                        </div>
-                                    </div>
-                                    <span class="score-num"
-                                        style="color: var(--white); font-weight: 600; min-width: 25px; text-align: right;">4.9</span>
-                                </div>
-                                <div class="score-row"
-                                    style="display: flex; align-items: center; justify-content: space-between; gap: 15px; font-size: 0.9rem;">
-                                    <span style="color: var(--text-dark); min-width: 110px;">Precio</span>
-                                    <div class="progress-bar-wrapper"
-                                        style="flex: 1; height: 5px; background: rgba(255,255,255,0.08); border-radius: 5px; overflow: hidden; position: relative;">
-                                        <div class="progress-bar-fill"
-                                            style="width: 96%; height: 100%; background: var(--primary-green-light); border-radius: 5px;">
-                                        </div>
-                                    </div>
-                                    <span class="score-num"
-                                        style="color: var(--white); font-weight: 600; min-width: 25px; text-align: right;">4.8</span>
+                                <div class="spec-badge-info">
+                                    <span class="spec-badge-label">Duración</span>
+                                    <span class="spec-badge-val" id="spec-duration-val">Día Completo</span>
                                 </div>
                             </div>
-                            <div class="reviews-comments-grid" id="booking-page-reviews-comments"
-                                style="display: grid; grid-template-columns: 1fr 1fr; gap: 30px;">
-                                <!-- Se llena dinámicamente -->
+                            <div class="spec-badge">
+                                <div class="spec-badge-icon">
+                                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none"
+                                        stroke="currentColor" stroke-width="2.2" stroke-linecap="round"
+                                        stroke-linejoin="round">
+                                        <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path>
+                                        <circle cx="12" cy="10" r="3"></circle>
+                                    </svg>
+                                </div>
+                                <div class="spec-badge-info">
+                                    <span class="spec-badge-label">Ubicación</span>
+                                    <span class="spec-badge-val">Lago Calima</span>
+                                </div>
+                            </div>
+                            <div class="spec-badge">
+                                <div class="spec-badge-icon">
+                                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none"
+                                        stroke="currentColor" stroke-width="2.2" stroke-linecap="round"
+                                        stroke-linejoin="round">
+                                        <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
+                                        <circle cx="9" cy="7" r="4"></circle>
+                                        <path d="M23 21v-2a4 4 0 0 0-3-3.87"></path>
+                                        <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
+                                    </svg>
+                                </div>
+                                <div class="spec-badge-info">
+                                    <span class="spec-badge-label">Grupo</span>
+                                    <span class="spec-badge-val" id="spec-group-val">1 - 10 personas</span>
+                                </div>
+                            </div>
+                            <div class="spec-badge">
+                                <div class="spec-badge-icon">
+                                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none"
+                                        stroke="currentColor" stroke-width="2.2" stroke-linecap="round"
+                                        stroke-linejoin="round">
+                                        <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
+                                    </svg>
+                                </div>
+                                <div class="spec-badge-info">
+                                    <span class="spec-badge-label">Garantía</span>
+                                    <span class="spec-badge-val">Póliza Médica</span>
+                                </div>
+                            </div>
+                        </div>
+
+
+
+                        <!-- Grupo de Acordeones Modulares -->
+                        <div class="experience-accordion-group" id="experience-accordion-group">
+
+                            <!-- 1. Acordeón: Qué incluye y qué llevar (Abierto por defecto) -->
+                            <div class="accordion-item is-open" id="acc-item-includes">
+                                <button type="button" class="accordion-header" aria-expanded="true">
+                                    <div class="accordion-title-wrap">
+                                        <div class="accordion-icon-box">
+                                            <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18"
+                                                viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"
+                                                stroke-linecap="round" stroke-linejoin="round">
+                                                <path d="m9 11 3 3L22 4"></path>
+                                                <path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11">
+                                                </path>
+                                            </svg>
+                                        </div>
+                                        <div>
+                                            <h3 class="accordion-title">Qué incluye tu experiencia & Guía de viaje</h3>
+                                        </div>
+                                    </div>
+                                    <span class="accordion-badge"
+                                        style="background: rgba(223,161,53,0.15); color: #fbbf24; border: 1px solid rgba(223,161,53,0.3); font-weight: 700;">Detalles
+                                        VIP</span>
+                                    <svg class="accordion-chevron" xmlns="http://www.w3.org/2000/svg"
+                                        viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"
+                                        stroke-linecap="round" stroke-linejoin="round">
+                                        <polyline points="6 9 12 15 18 9"></polyline>
+                                    </svg>
+                                </button>
+                                <div class="accordion-body">
+                                    <div id="booking-page-description"></div>
+                                </div>
                             </div>
 
-                            <!-- Formulario para dejar una reseña -->
-                            <div class="review-form-container"
-                                style="margin-top: 35px; padding: 25px; border-radius: 16px;">
-                                <h4
-                                    style="color: var(--white); font-size: 1.15rem; font-weight: 700; margin-bottom: 6px; letter-spacing: -0.01em;">
-                                    Deja tu reseña</h4>
-                                <p
-                                    style="color: var(--text-soft); font-size: 0.88rem; margin-bottom: 20px; opacity: 0.8;">
-                                    Comparte tu experiencia para ayudar a otros viajeros.</p>
-                                <form id="review-form" style="display: flex; flex-direction: column; gap: 18px;">
-                                    <div class="review-form-grid"
-                                        style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px;">
-                                        <div style="display: flex; flex-direction: column; gap: 6px;">
-                                            <label
-                                                style="color: var(--text-soft); font-size: 0.85rem; font-weight: 600;">Tu
-                                                nombre *</label>
-                                            <input type="text" id="review-author" required class="review-field-input"
-                                                placeholder="Ej: Juan Pérez">
+                            <!-- 2. Acordeón: Itinerario y Recorrido Paso a Paso (Abierto por defecto) -->
+                            <div class="accordion-item is-open" id="acc-item-itinerary">
+                                <button type="button" class="accordion-header" aria-expanded="true">
+                                    <div class="accordion-title-wrap">
+                                        <div class="accordion-icon-box">
+                                            <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18"
+                                                viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"
+                                                stroke-linecap="round" stroke-linejoin="round">
+                                                <polygon points="3 6 9 3 15 6 21 3 21 18 15 21 9 18 3 21"></polygon>
+                                                <line x1="9" y1="3" x2="9" y2="18"></line>
+                                                <line x1="15" y1="6" x2="15" y2="21"></line>
+                                            </svg>
                                         </div>
-                                        <div style="display: flex; flex-direction: column; gap: 6px;">
-                                            <label
-                                                style="color: var(--text-soft); font-size: 0.85rem; font-weight: 600;">Correo
-                                                electrónico</label>
-                                            <input type="email" id="review-email" class="review-field-input"
-                                                placeholder="tu@correo.com">
+                                        <div>
+                                            <h3 class="accordion-title">Itinerario y Recorrido</h3>
                                         </div>
                                     </div>
-                                    <div style="display: flex; flex-direction: column; gap: 6px;">
-                                        <label
-                                            style="color: var(--text-soft); font-size: 0.85rem; font-weight: 600;">Calificación</label>
-                                        <div class="star-rating-input" id="star-rating-input"
-                                            style="display: flex; gap: 8px; font-size: 2rem; cursor: pointer; width: max-content;">
-                                            <span data-star="1" style="color: rgba(255,255,255,0.15);">★</span>
-                                            <span data-star="2" style="color: rgba(255,255,255,0.15);">★</span>
-                                            <span data-star="3" style="color: rgba(255,255,255,0.15);">★</span>
-                                            <span data-star="4" style="color: rgba(255,255,255,0.15);">★</span>
-                                            <span data-star="5" style="color: rgba(255,255,255,0.15);">★</span>
+                                    <span class="accordion-badge">Paso a paso</span>
+                                    <svg class="accordion-chevron" xmlns="http://www.w3.org/2000/svg"
+                                        viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"
+                                        stroke-linecap="round" stroke-linejoin="round">
+                                        <polyline points="6 9 12 15 18 9"></polyline>
+                                    </svg>
+                                </button>
+                                <div class="accordion-body">
+                                    <div class="detail-itinerary-section" id="booking-page-itinerary-section">
+                                        <!-- Línea de Tiempo Unificada (Limpia y Rápida en Móvil y PC) -->
+                                        <div class="visual-timeline-container" id="booking-page-timeline-container">
+                                            <div class="timeline-grid" id="booking-page-timeline-grid"></div>
                                         </div>
-                                        <input type="hidden" id="review-rating" value="5">
                                     </div>
-                                    <div style="display: flex; flex-direction: column; gap: 6px;">
-                                        <label style="color: var(--text-soft); font-size: 0.85rem; font-weight: 600;">Tu
-                                            comentario *</label>
-                                        <textarea id="review-comment" required rows="4" class="review-field-input"
-                                            placeholder="Cuéntanos sobre tu experiencia en este lugar..."></textarea>
+                                </div>
+                            </div>
+
+                            <!-- 3. Acordeón: Comodidades y Servicios -->
+                            <div class="accordion-item" id="acc-item-amenities">
+                                <button type="button" class="accordion-header" aria-expanded="false">
+                                    <div class="accordion-title-wrap">
+                                        <div class="accordion-icon-box">
+                                            <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18"
+                                                viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"
+                                                stroke-linecap="round" stroke-linejoin="round">
+                                                <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path>
+                                                <polyline points="9 22 9 12 15 12 15 22"></polyline>
+                                            </svg>
+                                        </div>
+                                        <div>
+                                            <h3 class="accordion-title">Comodidades y Servicios</h3>
+                                        </div>
                                     </div>
-                                    <div
-                                        style="display: flex; justify-content: flex-end; gap: 15px; align-items: center; margin-top: 5px;">
-                                        <span id="review-form-feedback"
-                                            style="font-size: 0.88rem; font-weight: 600; display: none;"></span>
-                                        <button type="submit" class="btn-submit-review">
-                                            Enviar reseña
-                                        </button>
+                                    <span class="accordion-badge">Ver todo</span>
+                                    <svg class="accordion-chevron" xmlns="http://www.w3.org/2000/svg"
+                                        viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"
+                                        stroke-linecap="round" stroke-linejoin="round">
+                                        <polyline points="6 9 12 15 18 9"></polyline>
+                                    </svg>
+                                </button>
+                                <div class="accordion-body">
+                                    <div class="detail-amenities-section" style="padding-bottom: 0; margin-bottom: 0;">
+                                        <div class="amenities-grid" id="booking-page-amenities-grid">
+                                        </div>
                                     </div>
-                                </form>
+                                </div>
+                            </div>
+
+                            <!-- 4. Acordeón: Políticas, Normas y Cancelación -->
+                            <div class="accordion-item" id="acc-item-policies">
+                                <button type="button" class="accordion-header" aria-expanded="false">
+                                    <div class="accordion-title-wrap">
+                                        <div class="accordion-icon-box">
+                                            <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18"
+                                                viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"
+                                                stroke-linecap="round" stroke-linejoin="round">
+                                                <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
+                                            </svg>
+                                        </div>
+                                        <div>
+                                            <h3 class="accordion-title">Políticas y Cancelación</h3>
+                                        </div>
+                                    </div>
+                                    <span class="accordion-badge">Garantía</span>
+                                    <svg class="accordion-chevron" xmlns="http://www.w3.org/2000/svg"
+                                        viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"
+                                        stroke-linecap="round" stroke-linejoin="round">
+                                        <polyline points="6 9 12 15 18 9"></polyline>
+                                    </svg>
+                                </button>
+                                <div class="accordion-body">
+                                    <div class="policies-grid"
+                                        style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 14px;">
+                                        <div class="policy-item"
+                                            style="background: rgba(255,255,255,0.02); border: 1px solid rgba(255,255,255,0.06); border-radius: 12px; padding: 14px 16px;">
+                                            <strong
+                                                style="color: var(--white); font-size: 0.95rem; display: flex; align-items: center; gap: 8px; margin-bottom: 6px;">
+                                                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16"
+                                                    viewBox="0 0 24 24" fill="none" stroke="var(--accent-gold)"
+                                                    stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                                                    <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
+                                                    <line x1="16" y1="2" x2="16" y2="6"></line>
+                                                    <line x1="8" y1="2" x2="8" y2="6"></line>
+                                                    <line x1="3" y1="10" x2="21" y2="10"></line>
+                                                </svg>
+                                                Cancelación Flexible
+                                            </strong>
+                                            <p
+                                                style="color: var(--text-light); font-size: 0.85rem; margin: 0; line-height: 1.45;">
+                                                Cancela o reprograma sin penalidad hasta 48 horas antes del inicio.</p>
+                                        </div>
+                                        <div class="policy-item"
+                                            style="background: rgba(255,255,255,0.02); border: 1px solid rgba(255,255,255,0.06); border-radius: 12px; padding: 14px 16px;">
+                                            <strong
+                                                style="color: var(--white); font-size: 0.95rem; display: flex; align-items: center; gap: 8px; margin-bottom: 6px;">
+                                                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16"
+                                                    viewBox="0 0 24 24" fill="none" stroke="var(--accent-gold)"
+                                                    stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                                                    <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
+                                                </svg>
+                                                Cobertura Médica
+                                            </strong>
+                                            <p
+                                                style="color: var(--text-light); font-size: 0.85rem; margin: 0; line-height: 1.45;">
+                                                Seguro de asistencia médica y póliza de viaje activa durante la
+                                                actividad.</p>
+                                        </div>
+                                        <div class="policy-item"
+                                            style="background: rgba(255,255,255,0.02); border: 1px solid rgba(255,255,255,0.06); border-radius: 12px; padding: 14px 16px;">
+                                            <strong
+                                                style="color: var(--white); font-size: 0.95rem; display: flex; align-items: center; gap: 8px; margin-bottom: 6px;">
+                                                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16"
+                                                    viewBox="0 0 24 24" fill="none" stroke="var(--accent-gold)"
+                                                    stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                                                    <path
+                                                        d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z">
+                                                    </path>
+                                                    <path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12"></path>
+                                                </svg>
+                                                Reglas del Ecosistema
+                                            </strong>
+                                            <p
+                                                style="color: var(--text-light); font-size: 0.85rem; margin: 0; line-height: 1.45;">
+                                                Respeto por la flora y fauna del Lago Calima. Cero plásticos de un solo
+                                                uso.</p>
+                                        </div>
+                                    </div>
+                                </div>
                             </div>
                         </div>
                     </div>
@@ -569,122 +1018,314 @@
                 </div>
 
                 <!-- Columna Derecha (Tarjeta de Reserva Sticky) -->
-                <div class="airbnb-right-col" style="width: 380px; flex-shrink: 0; position: relative;">
-                    <div class="airbnb-booking-card" id="sticky-booking-card"
-                        style="position: sticky; top: 110px; background: var(--bg-card); backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px); border: 1px solid rgba(255, 255, 255, 0.1); border-radius: 24px; padding: 24px; box-shadow: 0 16px 40px rgba(0,0,0,0.3); display: flex; flex-direction: column; gap: 20px;">
-                        <div class="card-price-header"
-                            style="display: flex; justify-content: space-between; align-items: flex-end; gap: 15px;">
-                            <div class="price-val" style="display: flex; flex-direction: column; gap: 2px;">
-                                <span class="old-price" id="card-old-price"
-                                    style="text-decoration: line-through; font-size: 0.88rem; color: var(--text-dark); display: none; line-height: 1.2; margin-bottom: 2px;">$0
-                                    COP</span>
-                                <div class="current-price-row"
-                                    style="display: flex; align-items: baseline; gap: 4px; white-space: nowrap;">
-                                    <strong id="card-price-amount"
-                                        style="color: var(--white); font-size: 1.45rem; font-weight: 800; line-height: 1;">$0
-                                        COP</strong>
-                                    <span class="price-unit" id="card-price-unit"
-                                        style="font-size: 0.88rem; color: var(--text-light); font-weight: 400;">/
-                                        noche</span>
+                <div class="airbnb-right-col">
+                    <div class="airbnb-booking-card clean-compact-card" id="sticky-booking-card">
+                        <!-- Fila Superior: Tarifa por viajero + Badge Todo Incluido / Mejor Tarifa -->
+                        <div class="compact-top-row">
+                            <span class="compact-top-label">Tarifa por viajero</span>
+                            <span class="compact-top-badge" id="card-clean-badge">Todo Incluido</span>
+                        </div>
+
+                        <!-- Cabecera de Precio -->
+                        <div class="compact-price-box">
+                            <span class="old-price" id="card-old-price" style="display: none; text-decoration: line-through; font-size: 0.84rem; color: rgba(255, 255, 255, 0.45); margin-bottom: 2px;">$0 COP</span>
+                            <div class="compact-price-main">
+                                <strong id="card-price-amount">$0 COP</strong>
+                                <span class="price-unit" id="card-price-unit">/ persona</span>
+                            </div>
+                            <span id="card-rating-text" style="display: none;">4.9</span>
+                        </div>
+
+                        <div class="compact-divider"></div>
+
+                        <!-- Selector de Fechas y Personas Limpio y Compacto -->
+                        <div class="compact-fields-stack">
+                            <!-- Fecha de Experiencia (para pasadías y tours) -->
+                            <div class="compact-field-group" id="card-single-date-wrapper" style="display: none;">
+                                <label class="compact-field-label" for="w-card-singledate">
+                                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+                                    Fecha de Experiencia
+                                </label>
+                                <div class="compact-input-box">
+                                    <input type="date" id="w-card-singledate">
                                 </div>
                             </div>
-                            <div class="rating-val"
-                                style="display: flex; align-items: center; gap: 4px; font-size: 0.88rem; color: var(--white); font-weight: 600; white-space: nowrap; flex-shrink: 0; margin-bottom: 2px;">
-                                <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24"
-                                    fill="currentColor" class="star-icon" style="color: var(--accent-gold);">
-                                    <path
-                                        d="M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z" />
+
+                            <!-- Fecha de Llegada (para alojamientos y paquetes) -->
+                            <div class="compact-field-group" id="card-checkin-wrapper">
+                                <label class="compact-field-label" for="w-card-checkin">
+                                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+                                    Fecha de Llegada
+                                </label>
+                                <div class="compact-input-box">
+                                    <input type="date" id="w-card-checkin">
+                                </div>
+                            </div>
+
+                            <!-- Fecha de Salida (para alojamientos y paquetes) -->
+                            <div class="compact-field-group" id="card-checkout-wrapper">
+                                <label class="compact-field-label" for="w-card-checkout">
+                                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+                                    Fecha de Salida
+                                </label>
+                                <div class="compact-input-box">
+                                    <input type="date" id="w-card-checkout">
+                                </div>
+                            </div>
+
+                            <!-- Número de Personas -->
+                            <div class="compact-field-group">
+                                <label class="compact-field-label" for="w-card-guests">
+                                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+                                    Número de Personas
+                                </label>
+                                <div class="compact-input-box">
+                                    <select id="w-card-guests"></select>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Caja de Desglose Compacta y Elegante -->
+                        <div class="compact-breakdown-card" id="card-price-breakdown">
+                            <!-- Fila Subtotal -->
+                            <div class="breakdown-row">
+                                <div class="breakdown-col-left">
+                                    <span class="breakdown-label-title">Tarifa seleccionada</span>
+                                    <span class="breakdown-label-sub" id="breakdown-calc-label">Subtotal (2 personas)</span>
+                                </div>
+                                <span class="breakdown-col-val" id="breakdown-calc-val">$0 COP</span>
+                            </div>
+
+                            <!-- Fila Descuento niños (oculta si es 0) -->
+                            <div class="breakdown-row discount hidden" id="breakdown-discount-row" style="display: none;">
+                                <div class="breakdown-col-left">
+                                    <span class="breakdown-label-title">Descuento niños</span>
+                                </div>
+                                <span class="breakdown-col-val discount-green" id="breakdown-discount-val">-$0 COP</span>
+                            </div>
+
+                            <!-- Fila Tarifa de servicio -->
+                            <div class="breakdown-row service-fee">
+                                <div class="breakdown-col-left">
+                                    <span class="breakdown-label-title">Tarifa de servicio Eco Conexión</span>
+                                    <span class="breakdown-label-sub">Asistencia y póliza médica</span>
+                                </div>
+                                <span class="breakdown-badge-included">
+                                    <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+                                    Incluido
+                                </span>
+                            </div>
+
+                            <div class="compact-breakdown-divider"></div>
+
+                            <!-- Fila Total Estimado -->
+                            <div class="breakdown-row total-row">
+                                <div class="breakdown-col-left">
+                                    <span class="breakdown-total-title">Total Estimado</span>
+                                    <span class="breakdown-total-sub">Sin cobros ocultos</span>
+                                </div>
+                                <strong class="breakdown-total-amount" id="breakdown-total-val">$0 COP</strong>
+                            </div>
+                        </div>
+
+                        <!-- Botón CTA WhatsApp Premium -->
+                        <button type="button" class="compact-btn-cta" id="btn-submit-reserva-sticky">
+                            <span class="btn-whatsapp-icon-wrap">
+                                <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor">
+                                    <path d="M12.031 6.172c-3.181 0-5.767 2.586-5.768 5.766-.001 1.298.38 2.27 1.019 3.287l-.711 2.598 2.669-.699c.969.586 1.761.884 2.791.884h.005c3.179 0 5.767-2.587 5.768-5.766 0-1.541-.601-2.99-1.691-4.08-1.09-1.09-2.541-1.69-4.082-1.69zm0-2.172c4.378 0 7.938 3.56 7.938 7.938 0 2.121-.827 4.116-2.327 5.617-1.5 1.501-3.495 2.328-5.616 2.328-1.398 0-2.671-.358-3.799-.982l-5.227 1.368 1.393-5.093c-.689-1.189-1.053-2.546-1.053-3.938 0-4.378 3.56-7.938 7.938-7.938zm3.626 11.238c-.198.558-.988 1.026-1.597 1.098-.445.053-.997.079-2.924-.72-2.348-.973-3.83-3.37-3.947-3.528-.117-.158-.951-1.265-.951-2.413 0-1.148.604-1.713.818-1.947.214-.234.469-.293.625-.293.156 0 .313.002.449.009.144.007.336-.055.525.4.198.477.677 1.65.736 1.77.059.12.099.261.02.418-.08.158-.12.257-.238.396-.119.139-.249.31-.356.417-.118.12-.241.25-.104.485.137.234.61 1.006 1.309 1.629.899.801 1.658 1.049 1.892 1.166.234.117.371.098.508-.059.137-.156.586-.684.742-.918.156-.234.313-.195.527-.117.215.078 1.367.645 1.602.762.234.117.391.176.449.273.059.098.059.566-.139 1.124z"/>
                                 </svg>
-                                <span id="card-rating-text" style="white-space: nowrap;">4.9</span>
-                            </div>
-                        </div>
+                            </span>
+                            <span>Reservar por WhatsApp</span>
+                        </button>
 
-                        <!-- Selector unificado de fechas y huéspedes -->
-                        <div class="booking-fields-box"
-                            style="border-radius: 12px; overflow: hidden; background: rgba(0,0,0,0.3);">
-                            <div class="dates-row-group"
-                                style="display: flex;">
-                                <div class="field-item date-field" id="card-checkin-wrapper"
-                                    style="flex: 1; padding: 10px 14px; display: flex; flex-direction: column; gap: 4px;">
-                                    <label
-                                        style="font-size: 0.65rem; font-weight: 800; color: var(--accent-gold); text-transform: uppercase; letter-spacing: 0.5px;">Llegada</label>
-                                    <input type="date" id="w-card-checkin"
-                                        style="background: transparent; border: none; color: white; font-family: inherit; font-size: 0.88rem; font-weight: 600; outline: none; padding: 0; width: 100%; cursor: pointer;">
-                                </div>
-                                <div class="field-item date-field" id="card-checkout-wrapper"
-                                    style="flex: 1; padding: 10px 14px; display: flex; flex-direction: column; gap: 4px;">
-                                    <label
-                                        style="font-size: 0.65rem; font-weight: 800; color: var(--accent-gold); text-transform: uppercase; letter-spacing: 0.5px;">Salida</label>
-                                    <input type="date" id="w-card-checkout"
-                                        style="background: transparent; border: none; color: white; font-family: inherit; font-size: 0.88rem; font-weight: 600; outline: none; padding: 0; width: 100%; cursor: pointer;">
-                                </div>
-                                <div class="field-item date-field full" id="card-single-date-wrapper"
-                                    style="display: none; width: 100%; padding: 10px 14px; flex-direction: column; gap: 4px;">
-                                    <label
-                                        style="font-size: 0.65rem; font-weight: 800; color: var(--accent-gold); text-transform: uppercase; letter-spacing: 0.5px;">Fecha
-                                        de Experiencia</label>
-                                    <input type="date" id="w-card-singledate"
-                                        style="background: transparent; border: none; color: white; font-family: inherit; font-size: 0.88rem; font-weight: 600; outline: none; padding: 0; width: 100%; cursor: pointer;">
-                                </div>
-                            </div>
-                            <div class="field-item guests-field"
-                                style="padding: 10px 14px; display: flex; flex-direction: column; gap: 4px;">
-                                <label
-                                    style="font-size: 0.65rem; font-weight: 800; color: var(--accent-gold); text-transform: uppercase; letter-spacing: 0.5px;">Huéspedes</label>
-                                <select id="w-card-guests"
-                                    style="background: transparent; border: none; color: white; font-family: inherit; font-size: 0.88rem; font-weight: 600; outline: none; padding: 0; width: 100%; cursor: pointer;">
-                                    <option value="1" style="background-color: #12351d; color: white;">1 persona
-                                    </option>
-                                    <option value="2" selected style="background-color: #12351d; color: white;">2
-                                        personas</option>
-                                    <option value="4" style="background-color: #12351d; color: white;">4 personas
-                                    </option>
-                                    <option value="6" style="background-color: #12351d; color: white;">6 personas
-                                    </option>
-                                    <option value="10" style="background-color: #12351d; color: white;">10+ personas
-                                    </option>
-                                </select>
-                            </div>
-                        </div>
-
-                        <!-- Botón Reservar -->
-                        <button type="button" class="btn-reserva-airbnb" id="btn-submit-reserva-sticky"
-                            style="background: var(--accent-gold); color: var(--bg-light); border: none; border-radius: 12px; padding: 14px; font-weight: 700; font-size: 1.05rem; cursor: pointer; transition: var(--transition); text-align: center; width: 100%; box-shadow: 0 4px 15px rgba(223,161,53,0.3);">Reservar</button>
-                        <p class="no-charge-note"
-                            style="text-align: center; font-size: 0.78rem; color: var(--text-light); margin: -5px 0 0;">
-                            No se te cobrará nada todavía</p>
-
-                        <!-- Tabla de desglose de precios dinámico -->
-                        <div class="price-breakdown-table" id="card-price-breakdown"
-                            style="display: flex; flex-direction: column; gap: 12px; margin-top: 10px;">
-                            <div class="breakdown-row"
-                                style="display: flex; justify-content: space-between; font-size: 0.9rem; color: var(--text-dark);">
-                                <span id="breakdown-calc-label">$0 COP x 1 noche</span>
-                                <span id="breakdown-calc-val">$0 COP</span>
-                            </div>
-                            <div class="breakdown-row discount hidden" id="breakdown-discount-row"
-                                style="display: none; justify-content: space-between; font-size: 0.9rem; color: #81c784;">
-                                <span>Descuento niños</span>
-                                <span id="breakdown-discount-val">-$0 COP</span>
-                            </div>
-                            <div class="breakdown-row service-fee"
-                                style="display: flex; justify-content: space-between; font-size: 0.9rem; color: var(--text-dark);">
-                                <span>Tarifa de servicio Eco Conexión</span>
-                                <span class="free-badge"
-                                    style="color: var(--primary-green-light); font-weight: 600;">Gratis</span>
-                            </div>
-                            <div class="breakdown-divider"
-                                style="margin: 5px 0;"></div>
-                            <div class="breakdown-row total-row"
-                                style="display: flex; justify-content: space-between; font-size: 1.05rem; color: var(--white);">
-                                <span>Total (antes de adicionales)</span>
-                                <strong id="breakdown-total-val" style="font-weight: 800; color: var(--accent-gold);">$0
-                                    COP</strong>
-                            </div>
+                        <!-- Micro-texto de Confianza al Pie -->
+                        <div class="compact-trust-footer">
+                            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+                            <span>Garantía oficial · Confirmación directa 24/7</span>
                         </div>
                     </div>
                 </div>
             </div>
+
+            <!-- ==========================================================================
+                 SECCIÓN: EXPERIENCIAS SIMILARES RECOMENDADAS
+                 ========================================================================== -->
+            <section class="similar-experiences-section" id="similar-experiences-section">
+                <div class="similar-header-row">
+                    <div>
+                        <span class="similar-kicker">Explora más en Lago Calima</span>
+                        <h2 class="similar-title">Experiencias similares recomendadas</h2>
+                    </div>
+                    <div class="similar-nav-arrows">
+                        <button type="button" class="similar-arrow-btn" id="similar-prev-btn" aria-label="Anteriores">
+                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M15 18l-6-6 6-6" />
+                            </svg>
+                        </button>
+                        <button type="button" class="similar-arrow-btn" id="similar-next-btn" aria-label="Siguientes">
+                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M9 18l6-6-6-6" />
+                            </svg>
+                        </button>
+                    </div>
+                </div>
+
+                <div class="similar-carousel-track" id="similar-carousel-track">
+                    <!-- Se carga dinámicamente con las mejores experiencias de Calima -->
+                </div>
+            </section>
+
+            <!-- ==========================================================================
+                 SECCIÓN: CALIFICACIONES Y RESEÑAS (DEBAJO DE EXPERIENCIAS RECOMENDADAS)
+                 ========================================================================== -->
+            <section class="booking-reviews-standalone-section" id="booking-page-reviews-section">
+                <div class="reviews-standalone-header">
+                    <div>
+                        <span
+                            style="font-size: 0.78rem; font-weight: 800; text-transform: uppercase; letter-spacing: 1px; color: var(--accent-gold); display: block; margin-bottom: 4px;">Opiniones
+                            de la comunidad</span>
+                        <div style="display: flex; align-items: center; gap: 14px; flex-wrap: wrap;">
+                            <h2
+                                style="color: var(--white); font-size: clamp(1.4rem, 2.5vw, 1.85rem); font-weight: 800; margin: 0; letter-spacing: -0.01em;">
+                                Calificaciones y Reseñas</h2>
+                            <div
+                                style="display: inline-flex; align-items: center; gap: 6px; background: rgba(223, 161, 53, 0.12); border: 1px solid rgba(223, 161, 53, 0.3); border-radius: 50px; padding: 4px 14px;">
+                                <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24"
+                                    fill="currentColor" style="color: var(--accent-gold);">
+                                    <path
+                                        d="M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z" />
+                                </svg>
+                                <span id="booking-page-reviews-summary"
+                                    style="color: var(--white); font-weight: 700; font-size: 0.9rem;">4.9 · 38
+                                    reseñas</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div>
+                        <button type="button" id="btn-toggle-review-form"
+                            style="background: rgba(223, 161, 53, 0.15); border: 1px solid rgba(223, 161, 53, 0.4); color: var(--accent-gold); border-radius: 50px; padding: 10px 22px; font-size: 0.88rem; font-weight: 700; cursor: pointer; display: inline-flex; align-items: center; gap: 8px; transition: var(--transition);">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24"
+                                fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"
+                                stroke-linejoin="round">
+                                <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path>
+                                <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path>
+                            </svg>
+                            <span>Escribir reseña</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Formulario de reseña desplegable -->
+                <div class="review-form-container" id="review-form-container"
+                    style="display: none; margin-bottom: 30px; padding: 24px; border-radius: 18px; background: rgba(10, 27, 14, 0.7); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px); border: 1px solid rgba(223, 161, 53, 0.25); box-shadow: 0 12px 32px rgba(0,0,0,0.3);">
+                    <form id="review-form" style="display: flex; flex-direction: column; gap: 16px;">
+                        <h4 style="color: var(--white); margin: 0; font-size: 1.1rem; font-weight: 700;">Comparte tu
+                            experiencia</h4>
+                        <div class="review-form-grid" style="display: grid; grid-template-columns: 1fr 1fr; gap: 14px;">
+                            <div>
+                                <label
+                                    style="color: var(--text-soft); font-size: 0.82rem; display: block; margin-bottom: 6px;">Tu
+                                    nombre *</label>
+                                <input type="text" id="review-author" required class="review-field-input"
+                                    placeholder="Ej: Juan Pérez"
+                                    style="width: 100%; padding: 10px 14px; background: rgba(0,0,0,0.3); border: 1px solid rgba(255,255,255,0.12); border-radius: 8px; color: white; font-family: inherit;">
+                            </div>
+                            <div>
+                                <label
+                                    style="color: var(--text-soft); font-size: 0.82rem; display: block; margin-bottom: 6px;">Correo
+                                    electrónico</label>
+                                <input type="email" id="review-email" class="review-field-input"
+                                    placeholder="tu@correo.com"
+                                    style="width: 100%; padding: 10px 14px; background: rgba(0,0,0,0.3); border: 1px solid rgba(255,255,255,0.12); border-radius: 8px; color: white; font-family: inherit;">
+                            </div>
+                        </div>
+                        <div>
+                            <label
+                                style="color: var(--text-soft); font-size: 0.82rem; display: block; margin-bottom: 6px;">Calificación</label>
+                            <div class="star-rating-input" id="star-rating-input"
+                                style="display: flex; gap: 8px; font-size: 1.9rem; cursor: pointer; color: var(--accent-gold);">
+                                <span data-star="1">★</span><span data-star="2">★</span><span
+                                    data-star="3">★</span><span data-star="4">★</span><span data-star="5">★</span>
+                            </div>
+                            <input type="hidden" id="review-rating" value="5">
+                        </div>
+                        <div>
+                            <label
+                                style="color: var(--text-soft); font-size: 0.82rem; display: block; margin-bottom: 6px;">Tu
+                                comentario *</label>
+                            <textarea id="review-comment" required rows="3" class="review-field-input"
+                                placeholder="Cuéntanos qué tal estuvo la experiencia..."
+                                style="width: 100%; padding: 10px 14px; background: rgba(0,0,0,0.3); border: 1px solid rgba(255,255,255,0.12); border-radius: 8px; color: white; font-family: inherit; resize: vertical;"></textarea>
+                        </div>
+                        <div style="display: flex; justify-content: flex-end; gap: 12px; align-items: center;">
+                            <span id="review-form-feedback"
+                                style="font-size: 0.85rem; font-weight: 600; display: none;"></span>
+                            <button type="submit" class="btn-submit-review"
+                                style="background: var(--accent-gold); color: var(--bg-dark); font-weight: 700; border: none; padding: 10px 24px; border-radius: 50px; cursor: pointer; transition: var(--transition);">Enviar
+                                reseña</button>
+                        </div>
+                    </form>
+                </div>
+
+                <!-- Grid de Calificaciones por Criterio -->
+                <div class="reviews-score-grid">
+                    <div class="score-row"
+                        style="display: flex; align-items: center; justify-content: space-between; gap: 15px; font-size: 0.88rem;">
+                        <span style="color: var(--text-light); min-width: 100px;">Limpieza</span>
+                        <div class="progress-bar-wrapper"
+                            style="flex: 1; height: 5px; background: rgba(255,255,255,0.08); border-radius: 5px; overflow: hidden;">
+                            <div class="progress-bar-fill"
+                                style="width: 98%; height: 100%; background: var(--primary-green-light); border-radius: 5px;">
+                            </div>
+                        </div>
+                        <span class="score-num"
+                            style="color: var(--white); font-weight: 600; min-width: 25px; text-align: right;">4.9</span>
+                    </div>
+                    <div class="score-row"
+                        style="display: flex; align-items: center; justify-content: space-between; gap: 15px; font-size: 0.88rem;">
+                        <span style="color: var(--text-light); min-width: 100px;">Exactitud</span>
+                        <div class="progress-bar-wrapper"
+                            style="flex: 1; height: 5px; background: rgba(255,255,255,0.08); border-radius: 5px; overflow: hidden;">
+                            <div class="progress-bar-fill"
+                                style="width: 96%; height: 100%; background: var(--primary-green-light); border-radius: 5px;">
+                            </div>
+                        </div>
+                        <span class="score-num"
+                            style="color: var(--white); font-weight: 600; min-width: 25px; text-align: right;">4.8</span>
+                    </div>
+                    <div class="score-row"
+                        style="display: flex; align-items: center; justify-content: space-between; gap: 15px; font-size: 0.88rem;">
+                        <span style="color: var(--text-light); min-width: 100px;">Ubicación</span>
+                        <div class="progress-bar-wrapper"
+                            style="flex: 1; height: 5px; background: rgba(255,255,255,0.08); border-radius: 5px; overflow: hidden;">
+                            <div class="progress-bar-fill"
+                                style="width: 98%; height: 100%; background: var(--primary-green-light); border-radius: 5px;">
+                            </div>
+                        </div>
+                        <span class="score-num"
+                            style="color: var(--white); font-weight: 600; min-width: 25px; text-align: right;">4.9</span>
+                    </div>
+                    <div class="score-row"
+                        style="display: flex; align-items: center; justify-content: space-between; gap: 15px; font-size: 0.88rem;">
+                        <span style="color: var(--text-light); min-width: 100px;">Precio/Calidad</span>
+                        <div class="progress-bar-wrapper"
+                            style="flex: 1; height: 5px; background: rgba(255,255,255,0.08); border-radius: 5px; overflow: hidden;">
+                            <div class="progress-bar-fill"
+                                style="width: 96%; height: 100%; background: var(--primary-green-light); border-radius: 5px;">
+                            </div>
+                        </div>
+                        <span class="score-num"
+                            style="color: var(--white); font-weight: 600; min-width: 25px; text-align: right;">4.8</span>
+                    </div>
+                </div>
+
+                <!-- Grid de Comentarios -->
+                <div class="reviews-comments-grid" id="booking-page-reviews-comments">
+                </div>
+            </section>
+
         </div>
 
         <!-- Barra inferior de reserva para móviles (Bottom Bar) -->
@@ -949,8 +1590,8 @@
     <div id="google_translate_element" style="display:none;visibility:hidden;width:0;height:0;overflow:hidden;"></div>
     <script src="assets/js/lang-switcher.js"></script>
     <script src="//translate.google.com/translate_a/element.js?cb=googleTranslateInit"></script>
-    <script src="assets/js/booking-data.js"></script>
-    <script src="assets/js/script.js"></script>
+    <script src="assets/js/booking-data.js?v=8.2"></script>
+    <script src="assets/js/script.js?v=8.2"></script>
 </body>
 
 </html>

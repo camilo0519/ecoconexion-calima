@@ -3,6 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex, nofollow">
 <title>NEXUS · Admin | Conexión Eco Calima</title>
 <link rel="icon" type="image/webp" href="assets/LOGO.webp">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -1135,9 +1136,9 @@ tbody tr:hover .col-img{transform:scale(1.08);border-color:rgba(94,158,255,0.2);
                     </select>
                   </div>
                   <div class="form-group">
-                    <label for="p-partner">Centro turístico *</label>
-                    <select id="p-partner" required>
-                      <option value="" disabled selected>Seleccionar</option>
+                    <label for="p-partner">Centro turístico (Opcional)</label>
+                    <select id="p-partner">
+                      <option value="">General / Conexión Eco Calima</option>
                     </select>
                   </div>
                   <div class="form-group">
@@ -1186,8 +1187,8 @@ tbody tr:hover .col-img{transform:scale(1.08);border-color:rgba(94,158,255,0.2);
                   <div class="form-group">
                     <label for="p-pricetype">Tipo de cobro *</label>
                     <select id="p-pricetype" required>
+                      <option value="person" selected>Por persona</option>
                       <option value="night">Por noche</option>
-                      <option value="person">Por persona</option>
                     </select>
                   </div>
                   <div class="form-group">
@@ -1197,6 +1198,11 @@ tbody tr:hover .col-img{transform:scale(1.08);border-color:rgba(94,158,255,0.2);
                   <div class="form-group">
                     <label for="p-childrate">Descuento niños (0.0–1.0) *</label>
                     <input type="number" id="p-childrate" required min="0" max="1" step="0.1" value="0.5">
+                  </div>
+                  <div class="form-group" id="p-package-nights-group" style="display:none;">
+                    <label for="p-packagenights">Noches del Paquete *</label>
+                    <input type="number" id="p-packagenights" min="1" max="30" value="1" placeholder="Ej: 1 (para 2 días / 1 noche)">
+                    <span class="field-hint">Estadía de noches que incluye el paquete.</span>
                   </div>
                 </div>
               </div>
@@ -1408,8 +1414,8 @@ tbody tr:hover .col-img{transform:scale(1.08);border-color:rgba(94,158,255,0.2);
                     </select>
                   </div>
                   <div class="form-group">
-                    <label for="e-partner">Centro turístico *</label>
-                    <select id="e-partner" required><option value="" disabled>Seleccionar</option></select>
+                    <label for="e-partner">Centro turístico (Opcional)</label>
+                    <select id="e-partner"><option value="">General / Conexión Eco Calima</option></select>
                   </div>
                   <div class="form-group">
                     <label for="e-subtitle">Subtítulo *</label>
@@ -1455,8 +1461,8 @@ tbody tr:hover .col-img{transform:scale(1.08);border-color:rgba(94,158,255,0.2);
                   <div class="form-group">
                     <label for="e-pricetype">Tipo de cobro *</label>
                     <select id="e-pricetype" required>
+                      <option value="person" selected>Por persona</option>
                       <option value="night">Por noche</option>
-                      <option value="person">Por persona</option>
                     </select>
                   </div>
                   <div class="form-group">
@@ -1466,6 +1472,11 @@ tbody tr:hover .col-img{transform:scale(1.08);border-color:rgba(94,158,255,0.2);
                   <div class="form-group">
                     <label for="e-childrate">Descuento niños *</label>
                     <input type="number" id="e-childrate" required min="0" max="1" step="0.1">
+                  </div>
+                  <div class="form-group" id="e-package-nights-group" style="display:none;">
+                    <label for="e-packagenights">Noches del Paquete *</label>
+                    <input type="number" id="e-packagenights" min="1" max="30" value="1" placeholder="Ej: 1 (para 2 días / 1 noche)">
+                    <span class="field-hint">Estadía de noches que incluye el paquete.</span>
                   </div>
                 </div>
               </div>
@@ -1872,6 +1883,7 @@ document.addEventListener('DOMContentLoaded', async () => {
         <td><div class="cap-cell"><strong>${p.maxGuests || '-'}</strong><span>${p.childDiscountRate ? `Niños ${Math.round(p.childDiscountRate*100)}%` : ''}</span></div></td>
         <td><span class="badge ${p.status === 'inactive' ? 'badge-rejected' : 'badge-approved'}">${p.status === 'inactive' ? 'Inactivo' : 'Activo'}</span></td>
         <td><div class="actions-cell">
+          <a href="booking.html?product=${p.id}&guests=2" target="_blank" class="btn-icon" title="Ver en la Web" style="text-decoration:none;display:inline-flex;align-items:center;justify-content:center;"><span class="icon"><svg viewBox="0 0 24 24"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path><polyline points="15 3 21 3 21 9"></polyline><line x1="10" y1="14" x2="21" y2="3"></line></svg></span></a>
           <button class="btn-icon ${p.status === 'inactive' ? 'success' : 'warning'}" onclick="toggleServiceStatus('${p.id}')" title="${p.status === 'inactive' ? 'Activar' : 'Desactivar'}"><span class="icon"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="5"></circle><line x1="12" y1="1" x2="12" y2="3"></line><line x1="12" y1="21" x2="12" y2="23"></line><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line><line x1="1" y1="12" x2="3" y2="12"></line><line x1="21" y1="12" x2="23" y2="12"></line><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line></svg></span></button>
           <button class="btn-icon" onclick="startEdit('${p.id}')" title="Editar"><span class="icon"><svg viewBox="0 0 24 24"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path></svg></span></button>
           <button class="btn-icon danger" onclick="deleteService('${p.id}')" title="Eliminar"><span class="icon"><svg viewBox="0 0 24 24"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path></svg></span></button>
@@ -1907,6 +1919,10 @@ document.addEventListener('DOMContentLoaded', async () => {
     document.getElementById('p-image').value = 'https://images.unsplash.com/photo-1533759413974-9e15f3b745ac?q=80&w=800';
     document.getElementById('p-maxguests').value = '4';
     document.getElementById('p-childrate').value = '0.5';
+    const pPkgNights = document.getElementById('p-packagenights');
+    const pPkgGroup = document.getElementById('p-package-nights-group');
+    if (pPkgNights) pPkgNights.value = '1';
+    if (pPkgGroup) pPkgGroup.style.display = 'none';
     document.querySelectorAll('#features-checkboxes input').forEach(cb => { cb.checked = ['Vista al Lago','Jacuzzi Privado','Desayuno Incluido','Wifi Premium'].includes(cb.value); });
     document.querySelectorAll('#addons-checkboxes input').forEach(cb => cb.checked = false);
     document.getElementById('p-preview').style.display = 'none';
@@ -1914,33 +1930,76 @@ document.addEventListener('DOMContentLoaded', async () => {
     document.getElementById('p-image-file').value = '';
   };
 
+  const pCategoryEl = document.getElementById('p-category');
+  const pPriceTypeEl = document.getElementById('p-pricetype');
+  const pPkgGroup = document.getElementById('p-package-nights-group');
+  if (pCategoryEl && pPriceTypeEl) {
+    pCategoryEl.addEventListener('change', () => {
+      pPriceTypeEl.value = pCategoryEl.value === 'alojamiento' ? 'night' : 'person';
+      if (pPkgGroup) pPkgGroup.style.display = pCategoryEl.value === 'paquetes' ? 'block' : 'none';
+    });
+  }
+
+  const eCategoryEl = document.getElementById('e-category');
+  const ePriceTypeEl = document.getElementById('e-pricetype');
+  const ePkgGroup = document.getElementById('e-package-nights-group');
+  if (eCategoryEl && ePriceTypeEl) {
+    eCategoryEl.addEventListener('change', () => {
+      ePriceTypeEl.value = eCategoryEl.value === 'alojamiento' ? 'night' : 'person';
+      if (ePkgGroup) ePkgGroup.style.display = eCategoryEl.value === 'paquetes' ? 'block' : 'none';
+    });
+  }
+
   document.getElementById('new-service-form').addEventListener('submit', async e => {
     e.preventDefault();
-    const title = document.getElementById('p-title').value;
-    const subtitle = document.getElementById('p-subtitle').value;
+    const title = document.getElementById('p-title').value.trim();
+    const subtitle = document.getElementById('p-subtitle').value.trim();
     const category = document.getElementById('p-category').value;
-    const partnerId = document.getElementById('p-partner').value;
-    const price = parseInt(document.getElementById('p-price').value.replace(/\D/g,''), 10);
+    const partnerId = document.getElementById('p-partner').value || null;
+    const priceStr = document.getElementById('p-price').value.replace(/\D/g,'');
+    const price = priceStr ? parseInt(priceStr, 10) : 95000;
     const priceType = document.getElementById('p-pricetype').value;
-    const maxGuests = parseInt(document.getElementById('p-maxguests').value, 10);
-    const childDiscountRate = parseFloat(document.getElementById('p-childrate').value);
-    const image = document.getElementById('p-image').value;
-    const description = document.getElementById('p-description').value;
+    const maxGuests = parseInt(document.getElementById('p-maxguests').value, 10) || 4;
+    const childDiscountRate = parseFloat(document.getElementById('p-childrate').value) || 0.5;
+    const image = document.getElementById('p-image').value || 'https://images.unsplash.com/photo-1533759413974-9e15f3b745ac?q=80&w=800';
+    const description = document.getElementById('p-description').value.trim();
     const features = [...document.querySelectorAll('#features-checkboxes input:checked')].map(cb => cb.value);
     const addons = [...document.querySelectorAll('#addons-checkboxes input:checked')].map(cb => cb.value);
+    const packageNights = category === 'paquetes' ? (parseInt(document.getElementById('p-packagenights')?.value, 10) || 1) : undefined;
+    const duration = category === 'paquetes' ? `${packageNights + 1} Días / ${packageNights} ${packageNights === 1 ? 'Noche' : 'Noches'}` : undefined;
 
-    const resp = await fetch('backend/api.php?action=save_product', {
-      method: 'POST', headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ id: 'custom-' + Date.now(), title, subtitle, category, partnerId, price, priceType, maxGuests, childDiscountRate, image, description, features, addons, status: 'active' })
-    });
-    const result = await resp.json();
-    if (result.status === 'success' || result.success) {
-      showToast('Servicio registrado correctamente');
-      await window.BookingData.init();
-      renderServices();
-      resetCreateForm();
-      activateTab('listado');
-    } else showToast(result.message || 'Error al registrar', 'error');
+    const visualState = activeVisualState['p'] || {};
+    const images = (visualState.images && visualState.images.length > 0) ? visualState.images : [image];
+    const itinerary = visualState.itinerary || [];
+
+    showToast('Registrando servicio...', 'info');
+
+    try {
+      const resp = await fetch('backend/api.php?action=save_product', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          id: 'custom-' + Date.now(),
+          title, subtitle, category, partnerId, price,
+          priceType: category === 'alojamiento' ? 'night' : 'person',
+          maxGuests, childDiscountRate, packageNights, duration,
+          image, images, itinerary, description, features, addons, status: 'active'
+        })
+      });
+      const result = await resp.json();
+      if (result.status === 'success' || result.success) {
+        showToast('✓ Servicio registrado correctamente', 'success');
+        await window.BookingData.init();
+        renderServices();
+        resetCreateForm();
+        activateTab('listado');
+      } else {
+        showToast(result.message || 'Error al registrar', 'error');
+      }
+    } catch (err) {
+      console.error('Error creating manual service:', err);
+      showToast('Error de conexión al registrar: ' + err.message, 'error');
+    }
   });
 
   /* ─── EDIT ─── */
@@ -1964,6 +2023,8 @@ document.addEventListener('DOMContentLoaded', async () => {
     const eMaxGuests = document.getElementById('e-maxguests');
     const eChildRate = document.getElementById('e-childrate');
     const eDesc = document.getElementById('e-description');
+    const ePkgNights = document.getElementById('e-packagenights');
+    const ePkgGroupEl = document.getElementById('e-package-nights-group');
 
     if (eTitle) eTitle.value = product.title || '';
     if (eCat) eCat.value = product.category || 'pasadia';
@@ -1975,6 +2036,10 @@ document.addEventListener('DOMContentLoaded', async () => {
     if (eMaxGuests) eMaxGuests.value = product.maxGuests || 15;
     if (eChildRate) eChildRate.value = product.childDiscountRate || 0.5;
     if (eDesc) eDesc.value = product.description || '';
+    if (ePkgGroupEl) ePkgGroupEl.style.display = product.category === 'paquetes' ? 'block' : 'none';
+    if (ePkgNights) {
+      ePkgNights.value = product.packageNights || (product.category === 'paquetes' ? 1 : 1);
+    }
 
     // Checkboxes
     document.querySelectorAll('#edit-features-checkboxes input').forEach(cb => {
@@ -2102,46 +2167,63 @@ document.addEventListener('DOMContentLoaded', async () => {
       return;
     }
 
-    const product = window.BookingData.getProducts().find(p => String(p.id) === String(editingProductId));
-    const stateE = activeVisualState['e'] || {};
+    const product = window.BookingData.getProducts(true).find(p => String(p.id) === String(editingProductId));
+    const catVal = document.getElementById('e-category').value;
+    const packageNights = catVal === 'paquetes' ? (parseInt(document.getElementById('e-packagenights')?.value, 10) || 1) : undefined;
+    const duration = catVal === 'paquetes' ? `${packageNights + 1} Días / ${packageNights} ${packageNights === 1 ? 'Noche' : 'Noches'}` : product?.duration;
+    const priceStr = document.getElementById('e-price').value.replace(/\D/g,'');
+    const price = priceStr ? parseInt(priceStr, 10) : (product?.price || 95000);
+
+    const visualState = activeVisualState['e'] || {};
+    const images = (visualState.images && visualState.images.length > 0) ? visualState.images : (product?.images || [document.getElementById('e-image').value]);
+    const itinerary = (visualState.itinerary && visualState.itinerary.length > 0) ? visualState.itinerary : (product?.itinerary || []);
+
     const data = {
       id: editingProductId,
-      title: document.getElementById('e-title').value,
-      category: document.getElementById('e-category').value,
-      partnerId: document.getElementById('e-partner').value,
-      subtitle: document.getElementById('e-subtitle').value,
-      image: document.getElementById('e-image').value,
-      images: stateE.images || [document.getElementById('e-image').value],
-      itinerary: stateE.itinerary || [],
-      price: parseInt(document.getElementById('e-price').value.replace(/\D/g,''), 10),
-      priceType: document.getElementById('e-pricetype').value,
-      maxGuests: parseInt(document.getElementById('e-maxguests').value, 10),
-      childDiscountRate: parseFloat(document.getElementById('e-childrate').value),
-      description: document.getElementById('e-description').value,
+      title: document.getElementById('e-title').value.trim(),
+      category: catVal,
+      partnerId: document.getElementById('e-partner').value || null,
+      subtitle: document.getElementById('e-subtitle').value.trim(),
+      image: document.getElementById('e-image').value || product?.image,
+      images: images,
+      itinerary: itinerary,
+      price: price,
+      priceType: catVal === 'alojamiento' ? 'night' : 'person',
+      maxGuests: parseInt(document.getElementById('e-maxguests').value, 10) || 4,
+      childDiscountRate: parseFloat(document.getElementById('e-childrate').value) || 0.5,
+      packageNights,
+      duration,
+      description: document.getElementById('e-description').value.trim(),
       features: [...document.querySelectorAll('#edit-features-checkboxes input:checked')].map(cb => cb.value),
       addons: [...document.querySelectorAll('#edit-addons-checkboxes input:checked')].map(cb => cb.value),
+      pricingConfig: product?.pricingConfig || null,
       status: product?.status || 'active'
     };
 
     showToast('Guardando cambios...', 'info');
 
-    const resp = await fetch('backend/api.php?action=save_product', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(data)
-    });
+    try {
+      const resp = await fetch('backend/api.php?action=save_product', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(data)
+      });
 
-    const result = await resp.json();
-    if (result.status === 'success' || result.success) {
-      showToast('✓ Servicio actualizado correctamente');
-      await window.BookingData.init();
-      renderServices();
-      const statsGrid = document.getElementById('stats-grid');
-      if (statsGrid) statsGrid.style.display = '';
-      editingProductId = null;
-      activateTab('listado');
-    } else {
-      showToast(result.message || 'Error al actualizar el servicio', 'error');
+      const result = await resp.json();
+      if (result.status === 'success' || result.success) {
+        showToast('✓ Servicio actualizado correctamente', 'success');
+        await window.BookingData.init();
+        renderServices();
+        const statsGrid = document.getElementById('stats-grid');
+        if (statsGrid) statsGrid.style.display = '';
+        editingProductId = null;
+        activateTab('listado');
+      } else {
+        showToast(result.message || 'Error al actualizar el servicio', 'error');
+      }
+    } catch (err) {
+      console.error('Error saving manual edit service:', err);
+      showToast('Error de conexión al guardar: ' + err.message, 'error');
     }
   });
 
@@ -2641,7 +2723,23 @@ document.addEventListener('DOMContentLoaded', async () => {
     }
 
     let itineraryHtml = '';
+    let lastRenderedDay = '';
+
     (state.itinerary || []).forEach((st, idx) => {
+      const stepDay = st.day || (st.time && st.time.includes('Día') ? st.time.split('•')[0].trim() : '');
+      if (stepDay && stepDay !== lastRenderedDay) {
+        lastRenderedDay = stepDay;
+        itineraryHtml += `
+          <div style="grid-column: 1 / -1; width: 100%; margin: 20px 0 10px; padding: 12px 18px; border-radius: 10px; background: linear-gradient(135deg, rgba(52,211,153,0.15), rgba(223,161,53,0.08)); border-left: 4px solid var(--accent-emerald); display: flex; align-items: center; justify-content: space-between;">
+            <div>
+              <strong style="color: #34d399; font-size: 1.05rem;">🌿 ${stepDay} ${st.dayTheme ? '· ' + st.dayTheme : ''}</strong>
+              ${st.daySub ? `<p style="margin: 2px 0 0; font-size: 0.82rem; color: var(--text-secondary);">${st.daySub}</p>` : ''}
+            </div>
+            <span class="badge" style="background: rgba(52,211,153,0.2); color: var(--accent-emerald); font-size: 0.75rem;">Jornada ${stepDay}</span>
+          </div>
+        `;
+      }
+
       itineraryHtml += `
         <div class="ve-step-card" data-step-idx="${idx}">
           <div class="ve-step-img-box">
@@ -2686,7 +2784,7 @@ document.addEventListener('DOMContentLoaded', async () => {
         <span>·</span>
         <span style="text-decoration:underline;">Lago Calima, Darién, Colombia</span>
         <span>·</span>
-        <span>${state.maxGuests} huéspedes max · Pasadía</span>
+        <span>${state.maxGuests} huéspedes max · ${state.category === 'paquetes' ? 'Paquete Todo Incluido' : 'Pasadía'}</span>
       </div>
 
       <!-- Grilla de 5 Fotos -->
@@ -2699,7 +2797,7 @@ document.addEventListener('DOMContentLoaded', async () => {
         <div class="ve-left-col">
           <div style="padding-bottom:20px; border-bottom:1px solid rgba(255,255,255,0.08); margin-bottom:20px;">
             <h3 style="font-size:1.2rem; font-weight:700; color:#fff; margin-bottom:6px;">Experiencia ofrecida por Conexión Eco Calima</h3>
-            <p style="font-size:0.88rem; color:var(--text-tertiary);">Pasadía todo incluido · Guía certificado · Póliza de seguro médica</p>
+            <p style="font-size:0.88rem; color:var(--text-tertiary);">${state.category === 'paquetes' ? 'Paquete con estadía y tours · Guía certificado · Póliza de seguro médica' : 'Pasadía todo incluido · Guía certificado · Póliza de seguro médica'}</p>
           </div>
 
           <div style="margin-bottom:25px;">
@@ -2733,7 +2831,7 @@ document.addEventListener('DOMContentLoaded', async () => {
               <input type="number" id="ve-maxguests-input-${prefix}" min="1" value="${state.maxGuests}" style="width:100%; background:transparent; border:none; color:#fff; font-weight:700; font-size:1rem; outline:none;">
             </div>
             <button type="button" class="btn btn-primary ve-btn-save-main" style="width:100%; padding:14px; background:linear-gradient(135deg, var(--accent-amber), #d97706); color:#000; font-weight:800; font-size:1rem; border:none; box-shadow:0 4px 16px rgba(251,191,36,0.3);">
-              💾 Guardar Pasadía
+              💾 ${state.category === 'paquetes' ? 'Guardar Paquete' : 'Guardar Servicio'}
             </button>
           </div>
         </div>
@@ -2749,12 +2847,76 @@ document.addEventListener('DOMContentLoaded', async () => {
           </div>
         </div>
         <button type="button" class="btn btn-primary ve-btn-save-main" style="padding:10px 24px; background:linear-gradient(135deg, var(--accent-amber), #d97706); color:#000; font-weight:800; border:none; box-shadow:0 4px 16px rgba(251,191,36,0.3);">
-          💾 Guardar Pasadía
+          💾 ${state.category === 'paquetes' ? 'Guardar Paquete' : 'Guardar Servicio'}
         </button>
       </div>
     `;
 
     bindVisualEditorEvents(prefix);
+  };
+
+  // Compresor de imágenes en el cliente (canvas) para reducir fotos de 20MB a ~200KB sin pérdida perceptible
+  const compressImageForUpload = (file, maxWidth = 1600, maxHeight = 1200, quality = 0.85) => {
+    return new Promise((resolve) => {
+      if (!file || !file.type.startsWith('image/')) return resolve(file);
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        const img = new Image();
+        img.onload = () => {
+          let width = img.width;
+          let height = img.height;
+
+          if (width > maxWidth || height > maxHeight) {
+            const ratio = Math.min(maxWidth / width, maxHeight / height);
+            width = Math.round(width * ratio);
+            height = Math.round(height * ratio);
+          }
+
+          const canvas = document.createElement('canvas');
+          canvas.width = width;
+          canvas.height = height;
+          const ctx = canvas.getContext('2d');
+          ctx.drawImage(img, 0, 0, width, height);
+
+          canvas.toBlob((blob) => {
+            if (blob) {
+              const cleanName = (file.name || 'image').replace(/\.[^/.]+$/, "") + ".webp";
+              const compressedFile = new File([blob], cleanName, {
+                type: 'image/webp',
+                lastModified: Date.now()
+              });
+              resolve(compressedFile);
+            } else {
+              resolve(file);
+            }
+          }, 'image/webp', quality);
+        };
+        img.onerror = () => resolve(file);
+        img.src = e.target.result;
+      };
+      reader.onerror = () => resolve(file);
+      reader.readAsDataURL(file);
+    });
+  };
+
+  const ensureImageIsUploaded = async (imgUrl) => {
+    if (!imgUrl || !imgUrl.startsWith('data:image')) return imgUrl;
+    try {
+      const res = await fetch(imgUrl);
+      const blob = await res.blob();
+      const file = new File([blob], "image.webp", { type: blob.type || 'image/webp' });
+      const compressed = await compressImageForUpload(file, 1600, 1200, 0.85);
+      const fd = new FormData();
+      fd.append('image', compressed);
+      const resp = await fetch('backend/api.php?action=upload_image', { method: 'POST', body: fd });
+      const json = await resp.json();
+      if (json.status === 'success' && json.url) {
+        return json.url;
+      }
+    } catch (e) {
+      console.warn('Could not pre-upload base64 image:', e);
+    }
+    return imgUrl;
   };
 
   const bindVisualEditorEvents = (prefix) => {
@@ -2794,18 +2956,26 @@ document.addEventListener('DOMContentLoaded', async () => {
         const slotIdx = parseInt(fileInput.dataset.slot, 10);
         const file = e.target.files[0];
         if (!file) return;
-        showToast('Cargando foto...', 'info');
-        const fd = new FormData(); fd.append('image', file);
-        const resp = await fetch('backend/api.php?action=upload_image', { method: 'POST', body: fd });
-        const res = await resp.json();
-        if (res.status === 'success' && res.url) {
-          activeVisualState[prefix].images[slotIdx] = res.url;
-          if (slotIdx === 0) {
-            const hidden = document.getElementById(prefix + '-image');
-            if (hidden) hidden.value = res.url;
+        showToast('Optimizando y subiendo foto...', 'info');
+        try {
+          const optimizedFile = await compressImageForUpload(file, 1600, 1200, 0.85);
+          const fd = new FormData(); fd.append('image', optimizedFile);
+          const resp = await fetch('backend/api.php?action=upload_image', { method: 'POST', body: fd });
+          const res = await resp.json();
+          if (res.status === 'success' && res.url) {
+            activeVisualState[prefix].images[slotIdx] = res.url;
+            if (slotIdx === 0) {
+              const hidden = document.getElementById(prefix + '-image');
+              if (hidden) hidden.value = res.url;
+            }
+            renderVisualEditor(prefix);
+            showToast('✓ Foto actualizada', 'success');
+          } else {
+            showToast('Error al subir: ' + (res.message || 'Error del servidor'), 'error');
           }
-          renderVisualEditor(prefix);
-          showToast('✓ Foto actualizada');
+        } catch (err) {
+          console.error('Error uploading slot image:', err);
+          showToast('Error de conexión al subir foto: ' + err.message, 'error');
         }
       });
     });
@@ -2844,9 +3014,10 @@ document.addEventListener('DOMContentLoaded', async () => {
         const inputUrl = prompt('Pega la URL de tu imagen o enlace de Google Drive:', currentUrl);
         if (inputUrl && inputUrl.trim() !== '') {
           const formatted = window.formatGoogleDriveUrl ? window.formatGoogleDriveUrl(inputUrl.trim()) : inputUrl.trim();
+          if (!activeVisualState[prefix].itinerary[idx]) activeVisualState[prefix].itinerary[idx] = {};
           activeVisualState[prefix].itinerary[idx].image = formatted;
           renderVisualEditor(prefix);
-          showToast('✓ Foto de actividad actualizada');
+          showToast('✓ Foto de actividad actualizada', 'success');
         }
       });
     });
@@ -2856,13 +3027,23 @@ document.addEventListener('DOMContentLoaded', async () => {
         const idx = parseInt(input.dataset.stepIdx, 10);
         const file = e.target.files[0];
         if (!file) return;
-        const fd = new FormData(); fd.append('image', file);
-        const resp = await fetch('backend/api.php?action=upload_image', { method: 'POST', body: fd });
-        const res = await resp.json();
-        if (res.status === 'success' && res.url) {
-          activeVisualState[prefix].itinerary[idx].image = res.url;
-          renderVisualEditor(prefix);
-          showToast('✓ Foto de actividad actualizada');
+        showToast('Optimizando y subiendo foto de actividad...', 'info');
+        try {
+          const optimizedFile = await compressImageForUpload(file, 1600, 1200, 0.85);
+          const fd = new FormData(); fd.append('image', optimizedFile);
+          const resp = await fetch('backend/api.php?action=upload_image', { method: 'POST', body: fd });
+          const res = await resp.json();
+          if (res.status === 'success' && res.url) {
+            if (!activeVisualState[prefix].itinerary[idx]) activeVisualState[prefix].itinerary[idx] = {};
+            activeVisualState[prefix].itinerary[idx].image = res.url;
+            renderVisualEditor(prefix);
+            showToast('✓ Foto de actividad actualizada', 'success');
+          } else {
+            showToast('Error al subir: ' + (res.message || 'Error del servidor'), 'error');
+          }
+        } catch (err) {
+          console.error('Error uploading step image:', err);
+          showToast('Error de conexión al subir foto: ' + err.message, 'error');
         }
       });
     });
@@ -2984,8 +3165,9 @@ document.addEventListener('DOMContentLoaded', async () => {
   };
 
   const parsePasadiaText = (text) => {
-    const lines = text.split('\n').map(l => l.trim()).filter(l => l.length > 0);
-    
+    const rawLines = text.split('\n').map(l => l.trim()).filter(l => l.length > 0);
+    if (rawLines.length === 0) return null;
+
     let title = '';
     let subtitle = '';
     let introLines = [];
@@ -2995,17 +3177,25 @@ document.addEventListener('DOMContentLoaded', async () => {
     let incluye = [];
     let noIncluye = [];
     let recomendaciones = [];
-    let itinerarioRaw = [];
+    let itinerarioLines = [];
 
     let currentSection = 'intro';
 
-    lines.forEach((line) => {
-      const lineLower = line.toLowerCase();
+    // Detección de Paquete / Noches
+    const fullTextLower = text.toLowerCase();
+    const isPackage = fullTextLower.includes('paquete') || fullTextLower.includes('noche') || fullTextLower.includes('días') || fullTextLower.includes('dias');
 
-      if ((lineLower.startsWith('pasadía') || lineLower.startsWith('pasadia')) && !title) {
-        title = line;
-        return;
-      }
+    let packageNights = 1;
+    const matchNoches = text.match(/(\d+)\s*Noches?/i);
+    if (matchNoches) {
+      packageNights = parseInt(matchNoches[1], 10);
+    } else {
+      const matchDias = text.match(/(\d+)\s*D[íi]as?/i);
+      if (matchDias) packageNights = Math.max(1, parseInt(matchDias[1], 10) - 1);
+    }
+
+    rawLines.forEach((line) => {
+      const lineLower = line.toLowerCase();
 
       if (lineLower.includes('perfil del viajero')) { currentSection = 'perfil'; return; }
       if (lineLower.includes('exigencia')) { currentSection = 'exigencia'; return; }
@@ -3015,7 +3205,9 @@ document.addEventListener('DOMContentLoaded', async () => {
       if (lineLower.startsWith('itinerario')) { currentSection = 'itinerario'; return; }
 
       if (currentSection === 'intro') {
-        if (/\d{1,2}:\s*\d{2}/.test(line) && lineLower.includes('-')) {
+        if (!title && !lineLower.includes('noches') && !lineLower.includes('días') && !lineLower.includes('dias') && !lineLower.startsWith('experiencia')) {
+          title = line.replace(/^[#*\-•\s]+/, '').trim();
+        } else if (/\d{1,2}:\s*\d{2}/.test(line) && lineLower.includes('-')) {
           timeGeneral = line;
         } else {
           introLines.push(line);
@@ -3025,64 +3217,94 @@ document.addEventListener('DOMContentLoaded', async () => {
       } else if (currentSection === 'exigencia') {
         exigencia = line;
       } else if (currentSection === 'incluye') {
-        incluye.push(line);
+        const clean = line.replace(/^[\-•*●]+\s*/, '').trim();
+        if (clean) incluye.push(clean);
       } else if (currentSection === 'no_incluye') {
-        noIncluye.push(line);
+        const clean = line.replace(/^[\-•*●]+\s*/, '').trim();
+        if (clean) noIncluye.push(clean);
       } else if (currentSection === 'recomendaciones') {
-        recomendaciones.push(line);
+        const clean = line.replace(/^[\-•*●]+\s*/, '').trim();
+        if (clean) recomendaciones.push(clean);
       } else if (currentSection === 'itinerario') {
-        itinerarioRaw.push(line);
+        itinerarioLines.push(line);
       }
     });
 
-    let mainDescription = '';
-    if (introLines.length > 1) {
+    if (introLines.length > 0 && !subtitle) {
       subtitle = introLines[0];
-      mainDescription = introLines.slice(1).join('\n\n');
-    } else if (introLines.length === 1) {
-      subtitle = introLines[0];
-      mainDescription = '';
     }
+    const mainDescription = introLines.slice(1).join('\n\n');
 
     const sampleImages = [
       "https://conexioneco.com/wp-content/uploads/2026/06/PONTON.webp",
       "https://images.unsplash.com/photo-1500530855697-b586d89ba3ee?q=80&w=1200&auto=format&fit=crop",
       "https://images.unsplash.com/photo-1433086966358-54859d0ed716?q=80&w=1200&auto=format&fit=crop",
-      "https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?q=80&w=1200&auto=format&fit=crop"
+      "https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?q=80&w=1200&auto=format&fit=crop",
+      "https://images.unsplash.com/photo-1506744038136-46273834b3fb?q=80&w=1200&auto=format&fit=crop",
+      "https://images.unsplash.com/photo-1507525428034-b723cf961d3e?q=80&w=1200&auto=format&fit=crop"
     ];
 
-    const activityEnhancer = (raw) => {
-      const clean = raw.toLowerCase().trim();
-      if (clean.includes('registro')) return 'Registro Oficial & Bienvenida';
-      if (clean.includes('almuerzo')) return 'Almuerzo Típico Tradicional de la Región';
-      if (clean.includes('museo')) return 'Recorrido Museo Arqueológico Calima y Jardines';
-      if (clean.includes('pontón') || clean.includes('ponton')) return 'Recorrido Panorámico en Pontón por el Lago Calima (40 Min)';
-      if (clean.includes('cascada') || clean.includes('caminata')) return 'Caminata Ecológica & Baño en Cascadas';
-      if (clean.includes('paddle') || clean.includes('kayak')) return 'Aventura Náutica en Paddle Board / Kayak';
-      return raw.charAt(0).toUpperCase() + raw.slice(1);
+    const detectTag = (str) => {
+      const s = (str || '').toLowerCase();
+      if (s.includes('desayuno') || s.includes('almuerzo') || s.includes('refrigerio') || s.includes('cena')) return 'Gastronomía Tradicional';
+      if (s.includes('shinrin') || s.includes('bosque') || s.includes('wellness') || s.includes('consciente')) return 'Eco-Wellness & Bienestar';
+      if (s.includes('cascada') || s.includes('río') || s.includes('rio')) return 'Cascadas & Hidromasaje';
+      if (s.includes('traslado') || s.includes('transporte')) return 'Transporte Local';
+      if (s.includes('pontón') || s.includes('ponton') || s.includes('lago')) return 'Aventura Náutica';
+      if (s.includes('mirador') || s.includes('foto') || s.includes('paisaje')) return 'Mirador & Paisajes';
+      if (s.includes('casa campesina') || s.includes('historia') || s.includes('cultura') || s.includes('museo')) return 'Cultura & Tradición';
+      if (s.includes('estiramiento') || s.includes('indicaciones')) return 'Preparación & Guianza';
+      return 'Experiencia Incluida';
     };
 
     const itinerarySteps = [];
-    itinerarioRaw.forEach((rawLine, idx) => {
-      const stepNum = String(idx + 1).padStart(2, '0');
-      let timeStr = `${stepNum}:00 AM`;
-      let titleStr = rawLine;
+    let currentDay = isPackage ? 'Día 1' : '';
+    let currentDayTheme = '';
+    let currentDaySub = '';
+    let stepCount = 0;
 
-      const timeMatch = rawLine.match(/(\d{1,2}:?\s*\d{0,2}\s*(?:am|pm|m)?\s*-\s*\d{1,2}:?\s*\d{0,2}\s*(?:am|pm|m)?)/i);
-      if (timeMatch) {
-        timeStr = timeMatch[1].toUpperCase();
-        titleStr = rawLine.replace(timeMatch[1], '').replace(/[:\-]/g, '').trim();
+    itinerarioLines.forEach((line) => {
+      const lineLower = line.toLowerCase();
+
+      // Reconocer encabezados de día (Día 1 ..., Día 2 ...)
+      const dayMatch = line.match(/^D[íi]a\s*(\d+)[\s:\-–—]*(.*)/i);
+      if (dayMatch) {
+        currentDay = `Día ${dayMatch[1]}`;
+        currentDayTheme = dayMatch[2].trim() || `Actividades del Día ${dayMatch[1]}`;
+        currentDaySub = '';
+        return;
       }
 
-      const enhancedTitle = activityEnhancer(titleStr || 'Actividad del Pasadía');
+      // Si la línea no tiene horario
+      const timeMatch = line.match(/(\d{1,2}:?\s*\d{0,2}\s*(?:am|pm|m)?\s*-\s*\d{1,2}:?\s*\d{0,2}\s*(?:am|pm|m)?)/i);
+      if (!timeMatch) {
+        if (lineLower === 'check in' || lineLower === 'check-in') {
+          return;
+        }
+        if (!currentDaySub && currentDayTheme) {
+          currentDaySub = line;
+        }
+        return;
+      }
+
+      // Actividad con horario
+      stepCount++;
+      const timeStr = timeMatch[1].toUpperCase().replace(/\s+/g, ' ');
+      const rawActivity = line.replace(timeMatch[1], '').replace(/^[:\-–—\s]+/, '').trim();
+      const tag = detectTag(rawActivity);
+      const stepNum = String(stepCount).padStart(2, '0');
 
       itinerarySteps.push({
         step: stepNum,
-        time: timeStr,
-        tag: "Experiencia Incluida",
-        title: `${stepNum} • ${enhancedTitle}`,
-        description: `Disfruta de ${enhancedTitle}. Incluye acompañamiento profesional y póliza médica.`,
-        image: sampleImages[idx % sampleImages.length]
+        day: currentDay || 'Día 1',
+        dayTheme: currentDayTheme || '',
+        daySub: currentDaySub || '',
+        time: currentDay ? `${currentDay} • ${timeStr}` : timeStr,
+        tag: tag,
+        title: `${stepNum} • ${rawActivity}`,
+        description: `Disfruta de ${rawActivity.toLowerCase()}. Actividad guiada con logística y acompañamiento profesional.`,
+        badge: currentDay || 'Actividad Incluida',
+        image: sampleImages[(stepCount - 1) % sampleImages.length]
       });
     });
 
@@ -3095,8 +3317,11 @@ document.addEventListener('DOMContentLoaded', async () => {
     if (recomendaciones.length) fullDesc += `\n\n💡 Recomendaciones:\n- ` + recomendaciones.join('\n- ');
 
     return {
-      title: title || 'Pasadía Lago Calima',
-      subtitle: subtitle || 'Experiencia ecoturística inolvidable.',
+      title: title || (isPackage ? 'Paquete Ecoturístico Calima' : 'Pasadía Lago Calima'),
+      subtitle: subtitle || 'Experiencia ecoturística de aventura y conexión natural.',
+      category: isPackage ? 'paquetes' : 'pasadia',
+      packageNights: isPackage ? packageNights : 0,
+      duration: isPackage ? `${packageNights + 1} Días / ${packageNights} ${packageNights === 1 ? 'Noche' : 'Noches'}` : 'Día Completo',
       description: fullDesc,
       itinerary: itinerarySteps,
       features: incluye
@@ -3133,18 +3358,37 @@ document.addEventListener('DOMContentLoaded', async () => {
       }
 
       const isEdit = (prefix === 'e');
-      const productId = isEdit ? editingProductId : ('custom-pasadia-' + Date.now());
+      const productId = isEdit ? editingProductId : ('custom-' + Date.now());
+      const isPackage = state.category === 'paquetes' || Boolean(state.packageNights);
 
-      showToast('Guardando pasadía...', 'info');
+      showToast('Guardando servicio...', 'info');
+
+      // Pre-subir imágenes en base64 si existen para mantener el JSON ultraliviano (< 10 KB)
+      if (state.images && Array.isArray(state.images)) {
+        for (let i = 0; i < state.images.length; i++) {
+          if (state.images[i] && state.images[i].startsWith('data:image')) {
+            state.images[i] = await ensureImageIsUploaded(state.images[i]);
+          }
+        }
+      }
+      if (state.itinerary && Array.isArray(state.itinerary)) {
+        for (let i = 0; i < state.itinerary.length; i++) {
+          if (state.itinerary[i] && state.itinerary[i].image && state.itinerary[i].image.startsWith('data:image')) {
+            state.itinerary[i].image = await ensureImageIsUploaded(state.itinerary[i].image);
+          }
+        }
+      }
 
       const payload = {
         id: productId,
-        title: state.title || 'Pasadía Lago Calima',
+        title: state.title || (isPackage ? 'Paquete Ecoturístico Calima' : 'Pasadía Lago Calima'),
         subtitle: state.subtitle || 'Experiencia ecoturística inolvidable',
-        category: 'pasadia',
+        category: state.category || (isPackage ? 'paquetes' : 'pasadia'),
+        packageNights: isPackage ? (state.packageNights || 2) : undefined,
+        duration: isPackage ? (state.duration || `${(state.packageNights || 2) + 1} Días / ${state.packageNights || 2} Noches`) : 'Día Completo',
         partnerId: (state.partnerId && state.partnerId !== '') ? state.partnerId : null,
-        price: state.price || 95000,
-        priceType: state.priceType || 'person',
+        price: state.price || (isPackage ? 320000 : 95000),
+        priceType: state.category === 'alojamiento' ? 'night' : 'person',
         maxGuests: state.maxGuests || 15,
         childDiscountRate: state.childDiscountRate || 0.5,
         image: (state.images && state.images[0]) ? state.images[0] : defaultVisualState.images[0],
@@ -3153,6 +3397,7 @@ document.addEventListener('DOMContentLoaded', async () => {
         description: state.description || '',
         features: state.features || [],
         addons: state.addons || [],
+        pricingConfig: state.pricingConfig || (isEdit && window.BookingData && window.BookingData.products && window.BookingData.products[productId] ? window.BookingData.products[productId].pricingConfig : null),
         status: state.status || 'active'
       };
 
@@ -3164,7 +3409,7 @@ document.addEventListener('DOMContentLoaded', async () => {
 
       const result = await resp.json();
       if (result.status === 'success' || result.success) {
-        showToast('✓ Pasadía guardado e integrado correctamente', 'success');
+        showToast(`✓ ${isPackage ? 'Paquete' : 'Servicio'} guardado e integrado correctamente`, 'success');
         if (window.BookingData && window.BookingData.init) {
           await window.BookingData.init();
         }
@@ -3174,9 +3419,38 @@ document.addEventListener('DOMContentLoaded', async () => {
         showToast('Error al guardar: ' + (result.message || 'Error desconocido'), 'error');
       }
     } catch (err) {
-      console.error('Error saving pasadia:', err);
+      console.error('Error saving service:', err);
       showToast('Error de conexión al guardar: ' + err.message, 'error');
     }
+  };
+
+  // Sincronizador bidireccional entre modo visual y modo manual
+  const syncVisualToForm = (pfx) => {
+    const state = activeVisualState[pfx];
+    if (!state) return;
+    const fTitle = document.getElementById(`${pfx}-title`);
+    const fSub = document.getElementById(`${pfx}-subtitle`);
+    const fDesc = document.getElementById(`${pfx}-description`);
+    const fPrice = document.getElementById(`${pfx}-price`);
+    const fMax = document.getElementById(`${pfx}-maxguests`);
+    const fCat = document.getElementById(`${pfx}-category`);
+    const fPriceType = document.getElementById(`${pfx}-pricetype`);
+    const fPkg = document.getElementById(`${pfx}-packagenights`);
+    const fPkgGroup = document.getElementById(`${pfx}-package-nights-group`);
+    const fImg = document.getElementById(`${pfx}-image`);
+
+    if (fTitle && state.title) fTitle.value = state.title;
+    if (fSub && state.subtitle) fSub.value = state.subtitle;
+    if (fDesc && state.description) fDesc.value = state.description;
+    if (fPrice && state.price) fPrice.value = fmt(state.price);
+    if (fMax && state.maxGuests) fMax.value = state.maxGuests;
+    if (fCat && state.category) {
+      fCat.value = state.category;
+      if (fPkgGroup) fPkgGroup.style.display = state.category === 'paquetes' ? 'block' : 'none';
+    }
+    if (fPriceType && state.priceType) fPriceType.value = state.priceType;
+    if (fPkg && state.packageNights) fPkg.value = state.packageNights;
+    if (fImg && state.images && state.images[0]) fImg.value = state.images[0];
   };
 
   // Mode Switch Handlers
@@ -3197,6 +3471,7 @@ document.addEventListener('DOMContentLoaded', async () => {
         activeVisualState[pfx] = getFormStateAsVisual(pfx);
         renderVisualEditor(pfx);
       } else {
+        syncVisualToForm(pfx);
         if (formEl) formEl.style.display = 'block';
         if (visualContainer) visualContainer.style.display = 'none';
       }

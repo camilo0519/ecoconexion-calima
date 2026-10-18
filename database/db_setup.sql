@@ -37,7 +37,7 @@ CREATE TABLE IF NOT EXISTS products (
     partner_id VARCHAR(50) DEFAULT NULL,
     category VARCHAR(30) NOT NULL,
     title VARCHAR(150) NOT NULL,
-    subtitle VARCHAR(255) NOT NULL,
+    subtitle TEXT NOT NULL,
     rating DECIMAL(2,1) DEFAULT 5.0,
     reviews_count INT DEFAULT 1,
     price INT NOT NULL,

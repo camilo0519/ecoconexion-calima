@@ -79,7 +79,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     const catalogMode = document.body.dataset.catalogMode || 'full';
     let currentCategoryFilter = initialCatalogCategory;
     let searchQuery = '';
-    let searchGuestsFilter = 2;
+    let searchGuestsFilter = 0;
     let searchDateFilter = '';
     let searchCheckinFilter = '';
     let searchCheckoutFilter = '';
@@ -135,14 +135,38 @@ document.addEventListener('DOMContentLoaded', async () => {
         // 2. Renderizar grilla inicial
         renderCatalog();
 
-        // 3. Listener del formulario de búsqueda
+        // 3. Listener del formulario de búsqueda con búsqueda instantánea en vivo
+        const searchInputEl = document.getElementById('search-input');
+        const searchGuestsSelect = document.getElementById('search-guests');
+
+        if (searchInputEl) {
+            searchInputEl.addEventListener('input', () => {
+                searchQuery = searchInputEl.value.trim().toLowerCase();
+                renderCatalog();
+            });
+        }
+
+        if (searchCategorySelect) {
+            searchCategorySelect.addEventListener('change', () => {
+                currentCategoryFilter = searchCategorySelect.value;
+                syncActiveCategoryTab();
+                renderCatalog();
+            });
+        }
+
+        if (searchGuestsSelect) {
+            searchGuestsSelect.addEventListener('change', () => {
+                searchGuestsFilter = parseInt(searchGuestsSelect.value, 10) || 0;
+                renderCatalog();
+            });
+        }
+
         if (searchForm) {
             searchForm.addEventListener('submit', (e) => {
                 e.preventDefault();
-                const categorySelect = document.getElementById('search-category');
-                searchQuery = document.getElementById('search-input').value.trim().toLowerCase();
-                currentCategoryFilter = categorySelect ? categorySelect.value : initialCatalogCategory;
-                searchGuestsFilter = parseInt(document.getElementById('search-guests').value);
+                searchQuery = searchInputEl ? searchInputEl.value.trim().toLowerCase() : '';
+                currentCategoryFilter = searchCategorySelect ? searchCategorySelect.value : initialCatalogCategory;
+                searchGuestsFilter = searchGuestsSelect ? parseInt(searchGuestsSelect.value, 10) || 0 : 0;
                 searchDateFilter = searchDateInput ? searchDateInput.value : '';
                 searchCheckinFilter = searchCheckinInput ? searchCheckinInput.value : '';
                 searchCheckoutFilter = searchCheckoutInput ? searchCheckoutInput.value : '';
@@ -164,6 +188,175 @@ document.addEventListener('DOMContentLoaded', async () => {
                 scrollToExplorer();
             });
         });
+    };
+
+    const getPackageNights = (product) => {
+        if (!product) return 1;
+        if (typeof product.packageNights === 'number' && product.packageNights > 0) return product.packageNights;
+        if (typeof product.nights === 'number' && product.nights > 0) return product.nights;
+
+        // Parse from features (e.g. "Alojamiento 1 Noche", "2 Noches en Cabaña")
+        if (Array.isArray(product.features)) {
+            for (const f of product.features) {
+                const matchNoche = f.match(/(\d+)\s*Noche/i);
+                if (matchNoche) return parseInt(matchNoche[1], 10);
+            }
+        }
+
+        // Parse from title, subtitle or duration
+        const textToSearch = `${product.title || ''} ${product.subtitle || ''} ${product.duration || ''}`;
+        const matchNoche = textToSearch.match(/(\d+)\s*Noche/i);
+        if (matchNoche) return parseInt(matchNoche[1], 10);
+
+        const matchDias = textToSearch.match(/(\d+)\s*D[íi]as?/i);
+        if (matchDias) {
+            const dias = parseInt(matchDias[1], 10);
+            return Math.max(1, dias - 1);
+        }
+
+        return 1;
+    };
+
+    const getProductMinGuests = (product) => {
+        if (!product) return 1;
+        const cfg = product.pricingConfig;
+        if (cfg) {
+            if (cfg.model === 'only_couples' || cfg.onlyCouples) return 2;
+            if (cfg.model === 'min_guests_group' || cfg.minGuests === 3) return cfg.minGuests || 3;
+            if (cfg.model === 'package_couple_or_group') return 2;
+            if (cfg.model === 'tiered' && Array.isArray(cfg.tiers) && cfg.tiers[0]) return cfg.tiers[0].min || 2;
+            if (cfg.model === 'per_person') return 1;
+            if (typeof cfg.minGuests === 'number') return cfg.minGuests;
+        }
+        if (product.category === 'paquetes') return 2;
+        return 1;
+    };
+
+    const calculateDynamicProductPrice = (product, guestsCount, childrenCount = 0) => {
+        const totalGuests = Math.max(1, (guestsCount || 1) + (childrenCount || 0));
+        const cfg = product?.pricingConfig;
+        let baseTotal = 0;
+        let unitPrice = product?.price || 0;
+        let priceLabel = 'persona';
+        let calcNote = '';
+        let isCouplePlan = false;
+        let activeTier = null;
+        let adultTotal = 0;
+        let childTotal = 0;
+        const isLodging = product?.category === 'alojamiento' || (product?.priceType === 'night' && product?.category !== 'pasadia' && product?.category !== 'deportes');
+
+        if (isLodging) {
+            unitPrice = product?.price || 0;
+            priceLabel = 'noche';
+            return {
+                baseTotal: unitPrice,
+                unitPrice,
+                priceLabel,
+                calcNote: '',
+                isCouplePlan: false,
+                activeTier: null,
+                adultTotal: unitPrice,
+                childTotal: 0
+            };
+        }
+
+        if (cfg) {
+            if (cfg.model === 'only_couples' || cfg.onlyCouples) {
+                unitPrice = cfg.couplePrice || product.price || 689000;
+                const couplesCount = Math.max(1, Math.ceil(totalGuests / 2));
+                baseTotal = unitPrice * couplesCount;
+                priceLabel = couplesCount > 1 ? `${couplesCount} parejas` : 'pareja';
+                calcNote = couplesCount > 1
+                    ? `Tarifa Parejas (${couplesCount} parejas / ${couplesCount * 2} pers): $${baseTotal.toLocaleString('es-CO')} COP`
+                    : `Tarifa Pareja (2 pers): $${unitPrice.toLocaleString('es-CO')} COP`;
+                isCouplePlan = true;
+                adultTotal = baseTotal;
+                childTotal = 0;
+            } else if (cfg.model === 'min_guests_group' || (cfg.minGuests === 3 && !cfg.couplePrice)) {
+                unitPrice = cfg.personPrice || product.price || 0;
+                const discount = product.childDiscountRate || 0;
+                adultTotal = unitPrice * (guestsCount || 1);
+                childTotal = (unitPrice * (1 - discount)) * (childrenCount || 0);
+                baseTotal = adultTotal + childTotal;
+                priceLabel = 'persona';
+                calcNote = `$${unitPrice.toLocaleString('es-CO')} COP x ${totalGuests} pers (De 3 personas en adelante)`;
+                isCouplePlan = false;
+            } else if (cfg.model === 'package_couple_or_group' || (cfg.couplePrice && cfg.personPrice)) {
+                if (totalGuests <= 2) {
+                    baseTotal = cfg.couplePrice;
+                    unitPrice = cfg.couplePrice;
+                    priceLabel = 'pareja';
+                    calcNote = `Tarifa Pareja (2 pers): $${cfg.couplePrice.toLocaleString('es-CO')} COP`;
+                    isCouplePlan = true;
+                    adultTotal = cfg.couplePrice;
+                    childTotal = 0;
+                } else {
+                    unitPrice = cfg.personPrice;
+                    const discount = product.childDiscountRate || 0;
+                    adultTotal = cfg.personPrice * (guestsCount || 1);
+                    childTotal = (cfg.personPrice * (1 - discount)) * (childrenCount || 0);
+                    baseTotal = adultTotal + childTotal;
+                    priceLabel = 'persona';
+                    calcNote = `$${cfg.personPrice.toLocaleString('es-CO')} COP x ${totalGuests} pers (Tarifa grupal 3+ pers)`;
+                    isCouplePlan = false;
+                }
+            } else if (cfg.model === 'tiered' && Array.isArray(cfg.tiers) && cfg.tiers.length > 0) {
+                const matchingTier = cfg.tiers.find(t => totalGuests >= t.min && totalGuests <= t.max);
+                if (matchingTier) {
+                    activeTier = matchingTier;
+                    unitPrice = matchingTier.price;
+                    calcNote = `Tarifa grupo (${matchingTier.label}): $${matchingTier.price.toLocaleString('es-CO')} COP / pers`;
+                } else if (totalGuests < cfg.tiers[0].min) {
+                    activeTier = cfg.tiers[0];
+                    unitPrice = cfg.tiers[0].price;
+                    calcNote = `Mínimo ${cfg.tiers[0].min} pers (${cfg.tiers[0].label}): $${unitPrice.toLocaleString('es-CO')} COP / pers`;
+                } else {
+                    const lastTier = cfg.tiers[cfg.tiers.length - 1];
+                    activeTier = lastTier;
+                    unitPrice = lastTier.price;
+                    calcNote = `Tarifa grupo (${lastTier.label}): $${unitPrice.toLocaleString('es-CO')} COP / pers`;
+                }
+                const discount = product.childDiscountRate || 0;
+                adultTotal = unitPrice * (guestsCount || 1);
+                childTotal = (unitPrice * (1 - discount)) * (childrenCount || 0);
+                baseTotal = adultTotal + childTotal;
+                priceLabel = 'persona';
+            } else {
+                unitPrice = cfg.personPrice || product.price || 0;
+                const discount = product.childDiscountRate || 0;
+                adultTotal = unitPrice * (guestsCount || 1);
+                childTotal = (unitPrice * (1 - discount)) * (childrenCount || 0);
+                baseTotal = adultTotal + childTotal;
+                priceLabel = 'persona';
+                calcNote = `$${unitPrice.toLocaleString('es-CO')} COP x ${totalGuests} ${totalGuests === 1 ? 'persona' : 'personas'}`;
+            }
+        } else {
+            unitPrice = product?.price || 0;
+            const discount = product?.childDiscountRate || 0;
+            adultTotal = unitPrice * (guestsCount || 1);
+            childTotal = (unitPrice * (1 - discount)) * (childrenCount || 0);
+            baseTotal = adultTotal + childTotal;
+            priceLabel = 'persona';
+            calcNote = `$${unitPrice.toLocaleString('es-CO')} COP x ${totalGuests} ${totalGuests === 1 ? 'persona' : 'personas'}`;
+        }
+
+        return {
+            baseTotal,
+            unitPrice,
+            priceLabel,
+            calcNote,
+            isCouplePlan,
+            activeTier,
+            adultTotal,
+            childTotal
+        };
+    };
+
+    const renderOfficialPricingWidget = (product, totalGuests = 2) => {
+        const container = document.getElementById('booking-page-pricing-table-container');
+        if (container) {
+            container.innerHTML = '';
+        }
     };
 
     const buildBookingPageUrl = (productId) => {
@@ -188,7 +381,21 @@ document.addEventListener('DOMContentLoaded', async () => {
         return `booking.html?${params.toString()}`;
     };
 
-    const getBookingWizardMarkup = (product, today, tomorrow, formatDate) => `
+    const getBookingWizardMarkup = (product, today, tomorrow, formatDate) => {
+        const hasAddons = Boolean(product.addons && product.addons.length > 0);
+        const isPackage = product.category === 'paquetes';
+        const isLodging = product.priceType === 'night';
+        const isRangeDate = isLodging || isPackage;
+        const pkgNights = getPackageNights(product);
+
+        // Pre-calcular fecha de checkout para paquetes si aplica
+        if (isPackage && checkoutState.checkin) {
+            const cin = new Date(checkoutState.checkin + 'T00:00:00');
+            cin.setDate(cin.getDate() + pkgNights);
+            checkoutState.checkout = formatDate(cin);
+        }
+
+        return `
             <div class="booking-engine-wizard">
                 ${bookingRenderMode === 'modal' ? `
                 <div class="booking-wizard-header">
@@ -209,19 +416,20 @@ document.addEventListener('DOMContentLoaded', async () => {
                         <div class="step-num">1</div>
                         <span>Fechas</span>
                     </div>
-                    <div class="wizard-step-line"></div>
+                    ${hasAddons ? `
+                    <div class="wizard-step-line" id="w-step-line-2"></div>
                     <div class="wizard-step" id="w-step-ind-2">
                         <div class="step-num">2</div>
                         <span>Servicios</span>
-                    </div>
-                    <div class="wizard-step-line"></div>
+                    </div>` : ''}
+                    <div class="wizard-step-line" id="w-step-line-3"></div>
                     <div class="wizard-step" id="w-step-ind-3">
-                        <div class="step-num">3</div>
+                        <div class="step-num">${hasAddons ? '3' : '2'}</div>
                         <span>Contacto</span>
                     </div>
-                    <div class="wizard-step-line"></div>
+                    <div class="wizard-step-line" id="w-step-line-4"></div>
                     <div class="wizard-step" id="w-step-ind-4">
-                        <div class="step-num">4</div>
+                        <div class="step-num">${hasAddons ? '4' : '3'}</div>
                         <span>Resumen</span>
                     </div>
                 </div>
@@ -229,19 +437,33 @@ document.addEventListener('DOMContentLoaded', async () => {
                 <div class="wizard-step-content active" id="w-step-1">
                     <h3>Selecciona tus fechas y acompañantes</h3>
                     <p class="wizard-step-lead">Define cuándo viajas y cuántas personas asistirán para calcular la disponibilidad y el valor de tu reserva.</p>
+                    
+                    <!-- Resumen de Precios Móvil (Solo visible en móvil) -->
+                    <div class="wizard-mobile-price-summary">
+                        <div class="w-mps-item">
+                            <span class="w-mps-label">${isLodging ? 'Precio por noche' : 'Precio por persona'}</span>
+                            <strong class="w-mps-value" id="w-mobile-unit-val">$${product.price.toLocaleString('es-CO')} COP</strong>
+                        </div>
+                        <div class="w-mps-divider"></div>
+                        <div class="w-mps-item w-mps-highlight">
+                            <span class="w-mps-label">Valor Total</span>
+                            <strong class="w-mps-value w-mps-total" id="w-mobile-total-val">$${product.price.toLocaleString('es-CO')} COP</strong>
+                        </div>
+                    </div>
+
                     <div class="wizard-card">
                     <div class="wizard-fields-grid">
-                        <div class="wizard-field-card ${product.priceType === 'night' ? '' : 'hidden'}" id="checkin-group" style="display: ${product.priceType === 'night' ? 'flex' : 'none'};">
-                            <label>Fecha de Entrada (Check-in)</label>
+                        <div class="wizard-field-card ${isRangeDate ? '' : 'hidden'}" id="checkin-group" style="display: ${isRangeDate ? 'flex' : 'none'};">
+                            <label>${isPackage ? 'Fecha de Llegada (Check-in)' : 'Fecha de Entrada (Check-in)'}</label>
                             <input type="date" id="w-checkin" value="${checkoutState.checkin}" min="${formatDate(today)}">
-                            <span class="wizard-field-note">Selecciona el día en que llegarás al alojamiento.</span>
+                            <span class="wizard-field-note">${isPackage ? `Inicio del paquete (${pkgNights} ${pkgNights === 1 ? 'noche' : 'noches'} / ${pkgNights + 1} días).` : 'Selecciona el día en que llegarás al alojamiento.'}</span>
                         </div>
-                        <div class="wizard-field-card ${product.priceType === 'night' ? '' : 'hidden'}" id="checkout-group" style="display: ${product.priceType === 'night' ? 'flex' : 'none'};">
-                            <label>Fecha de Salida (Check-out)</label>
-                            <input type="date" id="w-checkout" value="${checkoutState.checkout}" min="${formatDate(tomorrow)}">
-                            <span class="wizard-field-note">La salida debe ser posterior a la fecha de entrada.</span>
+                        <div class="wizard-field-card ${isRangeDate ? '' : 'hidden'}" id="checkout-group" style="display: ${isRangeDate ? 'flex' : 'none'};">
+                            <label>${isPackage ? `Fecha de Salida (${pkgNights} ${pkgNights === 1 ? 'Noche' : 'Noches'})` : 'Fecha de Salida (Check-out)'}</label>
+                            <input type="date" id="w-checkout" value="${checkoutState.checkout}" min="${formatDate(tomorrow)}" ${isPackage ? 'readonly style="opacity: 0.9; cursor: default;"' : ''}>
+                            <span class="wizard-field-note">${isPackage ? `Calculada automáticamente: ${pkgNights} ${pkgNights === 1 ? 'noche incluida' : 'noches incluidas'}.` : 'La salida debe ser posterior a la fecha de entrada.'}</span>
                         </div>
-                        <div class="wizard-field-card full ${product.priceType === 'person' ? '' : 'hidden'}" id="singledate-group" style="display: ${product.priceType === 'person' ? 'flex' : 'none'};">
+                        <div class="wizard-field-card full ${!isRangeDate ? '' : 'hidden'}" id="singledate-group" style="display: ${!isRangeDate ? 'flex' : 'none'};">
                             <label>Fecha de la Experiencia</label>
                             <input type="date" id="w-singledate" value="${checkoutState.singleDate}" min="${formatDate(today)}">
                             <span class="wizard-field-note">Ideal para pasadías, tours o deportes con fecha única.</span>
@@ -249,41 +471,79 @@ document.addEventListener('DOMContentLoaded', async () => {
                         <div class="wizard-field-card">
                             <div class="wizard-counter-head">
                                 <label>Adultos</label>
-                                <span class="wizard-counter-badge">Obligatorio</span>
+                                <span class="wizard-counter-badge">Requerido</span>
                             </div>
                             <div class="number-picker">
                                 <button type="button" class="np-btn" id="btn-adults-dec">-</button>
                                 <span class="np-value" id="lbl-adults">${checkoutState.guests}</span>
                                 <button type="button" class="np-btn" id="btn-adults-inc">+</button>
                             </div>
-                            <span class="wizard-field-note">Debe haber al menos un adulto por reserva.</span>
+                            <span class="wizard-field-note">${(isPackage || (product.pricingConfig && product.pricingConfig.model === 'package_couple_or_group')) ? 'Mínimo 2 adultos (Tarifa Pareja). De 3+ personas aplica tarifa individual.' : ((product.pricingConfig && (product.pricingConfig.model === 'only_couples' || product.pricingConfig.onlyCouples)) ? 'Reserva en parejas (2, 4, 6, 8, 10... personas).' : 'Mínimo 1 adulto por reserva.')}</span>
                         </div>
                         <div class="wizard-field-card">
-                            <label>Niños (4-10 años)</label>
+                            <div class="wizard-counter-head">
+                                <label>Niños</label>
+                                <span class="wizard-counter-badge" style="background: rgba(102, 187, 106, 0.1); border-color: rgba(102, 187, 106, 0.25); color: var(--primary-green-light);">4 a 10 años</span>
+                            </div>
                             <div class="number-picker">
                                 <button type="button" class="np-btn" id="btn-child-dec">-</button>
                                 <span class="np-value" id="lbl-child">${checkoutState.children}</span>
                                 <button type="button" class="np-btn" id="btn-child-inc">+</button>
                             </div>
-                            <span class="wizard-field-note">Niños de 0 a 3 años ingresan gratis y no cuentan en este selector.</span>
+                            <span class="wizard-field-note">0 a 3 años gratis.</span>
                         </div>
                     </div>
+                    <div id="wizard-pricing-notice-box" style="margin-top: 14px; transition: all 0.3s ease;"></div>
                     </div>
-                    <div class="wizard-footer" style="${bookingRenderMode === 'inline' ? 'display: flex; justify-content: space-between;' : ''}">
-                        ${bookingRenderMode === 'inline' ? '<button type="button" class="btn btn-outline wizard-btn" id="w-btn-cancel-inline">← Volver a detalles</button>' : ''}
-                        <button type="button" class="btn btn-gold wizard-btn w-next-btn" id="w-btn-goto-2" style="${bookingRenderMode === 'inline' ? 'flex-grow: 0;' : ''}">Siguiente paso →</button>
+                    <div class="wizard-footer">
+                        ${bookingRenderMode === 'inline' ? '<button type="button" class="btn btn-outline wizard-btn w-prev-btn" id="w-btn-cancel-inline"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5"/><path d="M12 19l-7-7 7-7"/></svg><span>Volver a detalles</span></button>' : ''}
+                        <button type="button" class="btn btn-gold wizard-btn w-next-btn" id="w-btn-goto-2"><span>Siguiente paso</span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg></button>
                     </div>
                 </div>
 
+                ${hasAddons ? `
                 <div class="wizard-step-content" id="w-step-2" style="display: none;">
-                    <h3>Personaliza tu experiencia</h3>
-                    <p class="wizard-step-lead">Agrega servicios complementarios para mejorar la estancia o la actividad seleccionada.</p>
-                    <div class="addons-list-container" id="w-addons-list"></div>
-                    <div class="wizard-footer" style="display: flex; justify-content: space-between;">
-                        <button class="btn btn-outline wizard-btn w-prev-btn" id="w-btn-back-1">← Atrás</button>
-                        <button class="btn btn-gold wizard-btn w-next-btn" id="w-btn-goto-3">Siguiente paso →</button>
+                    <div class="vacation-step-badge-wrap">
+                        <span class="vacation-pill-tag">
+                            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+                            Servicios Complementarios
+                        </span>
+                        <h3 style="font-size: 1.45rem; margin: 4px 0 8px; color: #fff;">Personaliza tu experiencia</h3>
+                        <p class="wizard-step-lead" style="margin-bottom: 0;">Haz tu viaje a Calima aún más especial y cómodo. Elige los servicios adicionales ideales para tu grupo y disfruta de una estadía sin complicaciones.</p>
+                        
+                        <div class="vacation-trust-bar">
+                            <span class="trust-item">
+                                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+                                <span>Garantía de servicio</span>
+                            </span>
+                            <span class="trust-item">
+                                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/></svg>
+                                <span>Sin cargos ocultos</span>
+                            </span>
+                            <span class="trust-item">
+                                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/></svg>
+                                <span>Cancelación o cambio flexible</span>
+                            </span>
+                        </div>
                     </div>
-                </div>
+
+                    <div class="addons-list-container" id="w-addons-list"></div>
+
+                    <div class="vacation-tip-card">
+                        <div class="tip-icon">
+                            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="var(--accent-gold)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 14c.2-1 .7-1.7 1.5-2.5 1-.9 1.5-2.2 1.5-3.5A6 6 0 0 0 6 8c0 1 .2 2.2 1.5 3.5.7.7 1.3 1.5 1.5 2.5"/><path d="M9 18h6"/><path d="M10 22h4"/></svg>
+                        </div>
+                        <div class="tip-body">
+                            <strong>Recomendación para tu reserva:</strong>
+                            <p>La mayoría de los visitantes incluyen el <em>Almuerzo de la Casa</em> y el <em>Transporte</em> para disfrutar desde su llegada sin preocupaciones de logística.</p>
+                        </div>
+                    </div>
+
+                    <div class="wizard-footer" style="display: flex; justify-content: space-between; align-items: center;">
+                        <button class="btn btn-outline wizard-btn w-prev-btn" id="w-btn-back-1"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5"/><path d="M12 19l-7-7 7-7"/></svg><span>Atrás</span></button>
+                        <button class="btn btn-gold wizard-btn w-next-btn" id="w-btn-goto-3"><span>Siguiente paso</span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg></button>
+                    </div>
+                </div>` : ''}
 
                 <div class="wizard-step-content" id="w-step-3" style="display: none;">
                     <h3>Datos del titular de la reserva</h3>
@@ -455,9 +715,9 @@ document.addEventListener('DOMContentLoaded', async () => {
                     </div>
 
                     <div class="wizard-footer" style="display: flex; justify-content: space-between;">
-                        <button class="btn btn-outline wizard-btn w-prev-btn" id="w-btn-back-2">← Atrás</button>
+                        <button class="btn btn-outline wizard-btn w-prev-btn" id="w-btn-back-2"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5"/><path d="M12 19l-7-7 7-7"/></svg><span>Atrás</span></button>
                         <button class="btn btn-gold wizard-btn w-next-btn" id="w-btn-goto-4">
-                            Ver resumen →
+                            <span>Ver resumen</span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
                         </button>
                     </div>
                 </div>
@@ -465,21 +725,48 @@ document.addEventListener('DOMContentLoaded', async () => {
                 <div class="wizard-step-content" id="w-step-4" style="display: none;">
                     <p class="wizard-step-lead">Revisa el valor estimado, confirma los datos del viaje y elige cómo quieres continuar con tu reserva.</p>
                     <div class="booking-summary-receipt" id="w-receipt-container"></div>
-                    <div class="payment-actions">
-                        <button class="btn btn-outline" id="w-btn-whatsapp" style="flex: 1; border-color: #25d366; color: #25d366; display: flex; align-items: center; justify-content: center; gap: 8px;">
-                            <svg width="18" height="18" fill="currentColor" viewBox="0 0 448 512"><path d="M380.9 97.1C339 55.1 283.2 32 223.9 32c-122.4 0-222 99.6-222 222 0 39.1 10.2 77.3 29.6 111L0 480l117.7-30.9c32.4 17.7 68.9 27 106.1 27h.1c122.3 0 224.1-99.6 224.1-222 0-59.3-25.2-115-67.1-157zm-157 341.6c-33.2 0-65.7-8.9-94-25.7l-6.7-4-69.8 18.3L72 359.2l-4.4-7c-18.5-29.4-28.2-63.3-28.2-98.2 0-101.7 82.8-184.5 184.6-184.5 49.3 0 95.6 19.2 130.4 54.1 34.8 34.9 56.2 81.2 56.1 130.5 0 101.8-84.9 184.6-186.6 184.6zm101.2-138.2c-5.5-2.8-32.8-16.2-37.9-18-5.1-1.9-8.8-2.8-12.5 2.8-3.7 5.6-14.3 18-17.6 21.8-3.2 3.7-6.5 4.2-12 1.4-32.6-16.3-54-29.1-75.5-66-5.7-9.8 5.7-9.1 16.3-30.3 1.8-3.7.9-6.9-.5-9.7-1.4-2.8-12.5-30.1-17.1-41.2-4.5-10.8-9.1-9.3-12.5-9.5-3.2-.2-6.9-.2-10.6-.2-3.7 0-9.7 1.4-14.8 6.9-5.1 5.6-19.4 19-19.4 46.3 0 27.3 19.9 53.7 22.6 57.4 2.8 3.7 39.1 59.7 94.8 83.8 35.2 15.2 49 16.5 66.6 13.9 10.7-1.6 32.8-13.4 37.4-26.4 4.6-13 4.6-24.1 3.2-26.4-1.3-2.5-5-3.9-10.5-6.6z"/></svg>
-                            Reservar por WhatsApp
+                    <div class="payment-actions-grid">
+                        <button type="button" class="btn-checkout-action btn-checkout-whatsapp" id="w-btn-whatsapp">
+                            <div class="checkout-action-icon whatsapp-icon-wrap">
+                                <svg width="22" height="22" fill="currentColor" viewBox="0 0 448 512"><path d="M380.9 97.1C339 55.1 283.2 32 223.9 32c-122.4 0-222 99.6-222 222 0 39.1 10.2 77.3 29.6 111L0 480l117.7-30.9c32.4 17.7 68.9 27 106.1 27h.1c122.3 0 224.1-99.6 224.1-222 0-59.3-25.2-115-67.1-157zm-157 341.6c-33.2 0-65.7-8.9-94-25.7l-6.7-4-69.8 18.3L72 359.2l-4.4-7c-18.5-29.4-28.2-63.3-28.2-98.2 0-101.7 82.8-184.5 184.6-184.5 49.3 0 95.6 19.2 130.4 54.1 34.8 34.9 56.2 81.2 56.1 130.5 0 101.8-84.9 184.6-186.6 184.6zm101.2-138.2c-5.5-2.8-32.8-16.2-37.9-18-5.1-1.9-8.8-2.8-12.5 2.8-3.7 5.6-14.3 18-17.6 21.8-3.2 3.7-6.5 4.2-12 1.4-32.6-16.3-54-29.1-75.5-66-5.7-9.8 5.7-9.1 16.3-30.3 1.8-3.7.9-6.9-.5-9.7-1.4-2.8-12.5-30.1-17.1-41.2-4.5-10.8-9.1-9.3-12.5-9.5-3.2-.2-6.9-.2-10.6-.2-3.7 0-9.7 1.4-14.8 6.9-5.1 5.6-19.4 19-19.4 46.3 0 27.3 19.9 53.7 22.6 57.4 2.8 3.7 39.1 59.7 94.8 83.8 35.2 15.2 49 16.5 66.6 13.9 10.7-1.6 32.8-13.4 37.4-26.4 4.6-13 4.6-24.1 3.2-26.4-1.3-2.5-5-3.9-10.5-6.6z"/></svg>
+                            </div>
+                            <div class="checkout-action-text">
+                                <span class="action-main-title">Reservar por WhatsApp</span>
+                                <span class="action-sub-text">Asistencia directa con un asesor</span>
+                            </div>
                         </button>
-                        <button class="btn btn-gold wizard-btn" id="w-btn-gateway" style="flex: 1;">
-                            Pago seguro en línea
+                        <button type="button" class="btn-checkout-action btn-checkout-gateway" id="w-btn-gateway">
+                            <div class="checkout-action-icon gateway-icon-wrap">
+                                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect width="20" height="14" x="2" y="5" rx="2"/><line x1="2" x2="22" y1="10" y2="10"/></svg>
+                            </div>
+                            <div class="checkout-action-text">
+                                <span class="action-main-title">Pago seguro en línea</span>
+                                <span class="action-sub-text">PSE · Tarjetas · Wompi · Nequi</span>
+                            </div>
                         </button>
                     </div>
+
+                    <div class="checkout-trust-badge-row">
+                        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#4ade80" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg>
+                        <span>Garantía de reserva oficial y confirmación inmediata</span>
+                    </div>
+
                     <div class="wizard-footer" style="display: flex; justify-content: flex-start;">
-                        <button class="btn btn-outline wizard-btn w-prev-btn" id="w-btn-back-3">← Atrás</button>
+                        <button class="btn btn-outline wizard-btn w-prev-btn" id="w-btn-back-3"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5"/><path d="M12 19l-7-7 7-7"/></svg><span>Atrás</span></button>
                     </div>
                 </div>
             </div>
         `;
+    };
+
+    const normalizeSearchStr = (str) => {
+        if (!str) return '';
+        return String(str)
+            .toLowerCase()
+            .normalize('NFD')
+            .replace(/[\u0300-\u036f]/g, '')
+            .trim();
+    };
 
     // Renderizar grilla de tarjetas
     const renderCatalog = () => {
@@ -487,30 +774,47 @@ document.addEventListener('DOMContentLoaded', async () => {
 
         let products = window.BookingData.getProducts();
 
-        // Aplicar filtro de categoría
-        if (currentCategoryFilter !== 'todos') {
+        // Aplicar filtro de categoría si no es 'todos'
+        if (currentCategoryFilter && currentCategoryFilter !== 'todos') {
             products = products.filter(p => p.category === currentCategoryFilter);
         }
 
-        // Aplicar filtro de búsqueda de texto (nombre, subtítulo o comodidades)
+        // Aplicar filtro de búsqueda de texto inteligente (título, subtítulo, descripción, comodidades, itinerario)
         if (searchQuery) {
-            products = products.filter(p =>
-                p.title.toLowerCase().includes(searchQuery) ||
-                p.subtitle.toLowerCase().includes(searchQuery) ||
-                p.features.some(f => f.toLowerCase().includes(searchQuery))
-            );
+            const cleanQuery = normalizeSearchStr(searchQuery);
+            const queryWords = cleanQuery.split(/\s+/).filter(Boolean);
+
+            products = products.filter(p => {
+                const combinedText = normalizeSearchStr([
+                    p.title || '',
+                    p.subtitle || '',
+                    p.description || '',
+                    p.category || '',
+                    Array.isArray(p.features) ? p.features.join(' ') : '',
+                    Array.isArray(p.itinerary) ? p.itinerary.map(it => `${it.title || ''} ${it.description || ''}`).join(' ') : ''
+                ].join(' '));
+
+                return queryWords.every(w => combinedText.includes(w));
+            });
         }
 
-        // Aplicar filtro de huéspedes
-        products = products.filter(p => p.maxGuests >= searchGuestsFilter);
+        // Aplicar filtro de huéspedes solo si el usuario seleccionó un grupo específico (> 0)
+        if (searchGuestsFilter > 0) {
+            products = products.filter(p => {
+                const minReq = getProductMinGuests(p);
+                const maxCap = p.maxGuests || 20;
+                return searchGuestsFilter >= minReq && searchGuestsFilter <= maxCap;
+            });
+        }
 
-        if (catalogMode === 'featured') {
+        // En modo 'featured' solo limitamos si no hay búsqueda activa ni filtro de categoría
+        if (catalogMode === 'featured' && !searchQuery && (!currentCategoryFilter || currentCategoryFilter === 'todos')) {
             products = products
                 .sort((a, b) => {
                     if (b.rating !== a.rating) return b.rating - a.rating;
                     return b.reviewsCount - a.reviewsCount;
                 })
-                .slice(0, 6);
+                .slice(0, 8);
         }
 
         // Limpiar grilla
@@ -529,78 +833,111 @@ document.addEventListener('DOMContentLoaded', async () => {
             card.style.setProperty('--card-bg-img', `url('${p.image}')`);
             card.style.cursor = 'pointer';
 
-            const categoryLabel = p.category === 'pasadia' ? 'Pasadía' : (p.category === 'paquetes' ? 'Paquete' : (p.category === 'alojamiento' ? 'Alojamiento' : p.category));
-            const locationLabel = p.id.includes('caminata') || p.id.includes('encanto') ? 'Alto Calima, Darién' : 'Lago Calima, Darién';
+            // Extraer noches del paquete
+            const getPackNights = (prod) => {
+                if (prod.packageNights) return prod.packageNights;
+                const durMatch = (prod.duration || '').match(/(\d+)\s*Noche/i);
+                if (durMatch) return parseInt(durMatch[1], 10);
+                const titleMatch = (prod.title || '').match(/(\d+)\s*Noche/i);
+                if (titleMatch) return parseInt(titleMatch[1], 10);
+                const descMatch = (prod.description || '').match(/(\d+)\s*Noche/i);
+                if (descMatch) return parseInt(descMatch[1], 10);
+                return 2;
+            };
 
-            // Extraer duración si está especificada en las comodidades (features)
-            let durationHtml = '';
-            if (p.features) {
+            const isPkg = (p.category === 'paquetes');
+            const pkgNights = isPkg ? getPackNights(p) : 0;
+            const categoryLabel = p.category === 'pasadia' ? 'Pasadía' : (isPkg ? `Paquete · ${pkgNights} ${pkgNights === 1 ? 'Noche' : 'Noches'}` : (p.category === 'alojamiento' ? 'Alojamiento' : p.category));
+            const locationLabel = p.id.includes('caminata') || p.id.includes('encanto') ? 'Alto Calima, Darién' : 'Lago Calima, Darién';
+            const priceLabel = (p.category === 'alojamiento' || (p.priceType === 'night' && p.category !== 'pasadia' && p.category !== 'paquetes' && p.category !== 'deportes')) ? 'noche' : 'persona';
+            const reviewsCount = p.reviewsCount || p.reviews_count || 1;
+            const ratingVal = ((p.rating !== undefined && p.rating !== null) ? Number(p.rating) : 5.0).toFixed(1);
+
+            // Preparar metadata y duraciones al estilo Airbnb Luxe
+            let durationClean = '';
+            if (isPkg) {
+                durationClean = `${pkgNights} ${pkgNights === 1 ? 'Noche' : 'Noches'}`;
+            } else if (p.features) {
                 const durationFeature = p.features.find(f => f.toLowerCase().includes('hora'));
                 if (durationFeature) {
                     const match = durationFeature.match(/(\d+(?:\.\d+)?)\s*Hora/i);
-                    if (match) {
-                        durationHtml = `
-                            <div class="card-duration">
-                                <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                                    <circle cx="12" cy="12" r="10"></circle>
-                                    <polyline points="12 6 12 12 16 14"></polyline>
-                                </svg>
-                                <span>${match[1]} h</span>
-                            </div>
-                        `;
-                    }
+                    if (match) durationClean = `${match[1]} h`;
                 }
             }
-            if (!durationHtml && p.category === 'pasadia') {
-                durationHtml = `
-                    <div class="card-duration">
-                        <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                            <circle cx="12" cy="12" r="10"></circle>
-                            <polyline points="12 6 12 12 16 14"></polyline>
-                        </svg>
-                        <span>1 día</span>
-                    </div>
-                `;
+            if (!durationClean && p.category === 'pasadia') {
+                durationClean = '1 día';
             }
 
-            const reviewsCount = p.reviews_count || p.reviewsCount || 35;
-            const priceLabel = p.priceType === 'night' ? 'noche' : 'persona';
+            // Cálculo limpio de precios
+            let priceVal = (p.price || 0).toLocaleString('es-CO');
+            let priceSuffix = priceLabel;
+            let priceNote = '';
+
+            const pCfg = p.pricingConfig;
+            if (pCfg) {
+                if (pCfg.model === 'only_couples' || pCfg.onlyCouples) {
+                    priceVal = (pCfg.couplePrice || p.price).toLocaleString('es-CO');
+                    priceSuffix = '2 pers';
+                    priceNote = 'Solo Parejas';
+                } else if (pCfg.model === 'min_guests_group' || pCfg.minGuests === 3) {
+                    priceVal = (pCfg.personPrice || p.price).toLocaleString('es-CO');
+                    priceSuffix = 'pers';
+                    priceNote = 'Mín. 3 personas';
+                } else if (pCfg.model === 'package_couple_or_group' || (pCfg.couplePrice && pCfg.personPrice)) {
+                    priceVal = pCfg.couplePrice.toLocaleString('es-CO');
+                    priceSuffix = 'pareja';
+                    priceNote = `Desde $${pCfg.personPrice.toLocaleString('es-CO')}/pers`;
+                } else if (pCfg.model === 'tiered' && Array.isArray(pCfg.tiers) && pCfg.tiers.length > 0) {
+                    const minPrice = Math.min(...pCfg.tiers.map(t => t.price));
+                    priceVal = minPrice.toLocaleString('es-CO');
+                    priceSuffix = 'pers';
+                    priceNote = 'Tarifa grupal';
+                } else if (pCfg.model === 'per_person') {
+                    priceVal = (pCfg.personPrice || p.price).toLocaleString('es-CO');
+                    priceSuffix = 'persona';
+                    if (pCfg.observation) priceNote = pCfg.observation;
+                }
+            }
+
+            const formattedTitle = p.title && p.title === p.title.toUpperCase() && p.title.length > 3
+                ? p.title.toLowerCase().replace(/(?:^|\s|\/|-)\S/g, (m) => m.toUpperCase())
+                : p.title;
 
             card.innerHTML = `
                 <div class="card-img-wrapper">
                     <img src="${p.image}" alt="${p.title}" loading="lazy">
                     <div class="card-image-overlays">
-                        ${p.rating >= 4.9 ? `<span class="card-featured-badge">Destacado</span>` : ''}
+                        <div class="card-badges-left">
+                            ${(p.rating || 5.0) >= 4.9 ? `<span class="card-featured-badge">★ Favorito</span>` : ''}
+                        </div>
                         <button class="wishlist-btn" aria-label="Guardar en favoritos">
-                            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#717171" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="heart-icon">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" class="heart-icon">
                                 <path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/>
                             </svg>
                         </button>
                     </div>
                 </div>
                 <div class="card-footer-details">
-                    <div class="card-meta-row">
-                        <span class="card-category-tag ${p.category}">${categoryLabel}</span>
-                        <span class="card-rating-stars">⭐ ${p.rating.toFixed(1)} (${reviewsCount})</span>
-                    </div>
-                    <h3 class="card-title-footer">${p.title}</h3>
-                    <div class="card-location-row">
-                        <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                            <path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"></path>
-                            <circle cx="12" cy="10" r="3"></circle>
-                        </svg>
-                        <span>${locationLabel}</span>
-                    </div>
-                    <p class="card-footer-desc">${p.subtitle}</p>
-                    <div class="card-price-duration-row">
-                        <div class="card-price-info">
-                            <span class="price-prefix">Desde</span>
-                            <div class="price-val-wrapper">
-                                <span class="price-val">$${p.price.toLocaleString('es-CO')}</span>
-                                <span class="price-suffix">/ ${priceLabel}</span>
-                            </div>
+                    <div class="card-header-line">
+                        <h3 class="card-title-footer" title="${formattedTitle}">${formattedTitle}</h3>
+                        <div class="card-rating-pill">
+                            <svg width="12" height="12" viewBox="0 0 24 24" fill="#dfa135"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+                            <span>${ratingVal}</span>
                         </div>
-                        ${durationHtml}
+                    </div>
+                    <div class="card-sub-line">
+                        <span class="card-location-text">${locationLabel}</span>
+                        ${durationClean ? `<span class="card-dot-sep">•</span><span class="card-duration-text">${durationClean}</span>` : ''}
+                    </div>
+                    <div class="card-type-line">
+                        <span class="card-category-sub">${categoryLabel}</span>
+                    </div>
+                    <div class="card-price-bottom">
+                        <div class="card-price-row-clean">
+                            <span class="price-clean-val">$${priceVal} <small>COP</small></span>
+                            <span class="price-clean-suffix">/ ${priceSuffix}</span>
+                        </div>
+                        ${priceNote ? `<span class="price-clean-note">${priceNote}</span>` : ''}
                     </div>
                 </div>
             `;
@@ -801,56 +1138,144 @@ document.addEventListener('DOMContentLoaded', async () => {
         const lblAdults = document.getElementById('lbl-adults');
         const lblChild = document.getElementById('lbl-child');
 
-        document.getElementById('btn-adults-inc').addEventListener('click', () => {
-            if (checkoutState.guests + checkoutState.children < product.maxGuests) {
-                checkoutState.guests++;
-                lblAdults.textContent = checkoutState.guests;
-            }
-        });
+        const btnAdultsInc = document.getElementById('btn-adults-inc');
+        const btnAdultsDec = document.getElementById('btn-adults-dec');
+        const btnChildInc = document.getElementById('btn-child-inc');
+        const btnChildDec = document.getElementById('btn-child-dec');
 
-        document.getElementById('btn-adults-dec').addEventListener('click', () => {
-            if (checkoutState.guests > 1) {
-                checkoutState.guests--;
-                lblAdults.textContent = checkoutState.guests;
-            }
-        });
+        if (btnAdultsInc) {
+            btnAdultsInc.addEventListener('click', () => {
+                const cfg = product.pricingConfig;
+                const isOnlyCouples = cfg && (cfg.model === 'only_couples' || cfg.onlyCouples);
+                const step = isOnlyCouples ? 2 : 1;
+                const maxAllowed = product.maxGuests || 20;
 
-        document.getElementById('btn-child-inc').addEventListener('click', () => {
-            if (checkoutState.guests + checkoutState.children < product.maxGuests) {
-                checkoutState.children++;
-                lblChild.textContent = checkoutState.children;
-            }
-        });
-
-        document.getElementById('btn-child-dec').addEventListener('click', () => {
-            if (checkoutState.children > 0) {
-                checkoutState.children--;
-                lblChild.textContent = checkoutState.children;
-            }
-        });
-
-        // Fechas de Alojamiento - Validaciones cruzadas
-        if (product.priceType === 'night') {
-            const inDate = document.getElementById('w-checkin');
-            const outDate = document.getElementById('w-checkout');
-
-            inDate.addEventListener('change', () => {
-                const checkinVal = new Date(inDate.value);
-                const checkoutVal = new Date(outDate.value);
-
-                // Ajustar check-out mínimo al día siguiente del check-in
-                const minCheckout = new Date(checkinVal);
-                minCheckout.setDate(minCheckout.getDate() + 1);
-                outDate.min = minCheckout.toISOString().split('T')[0];
-
-                if (checkoutVal <= checkinVal) {
-                    outDate.value = outDate.min;
+                if (checkoutState.guests + step <= maxAllowed) {
+                    checkoutState.guests += step;
+                    const lbl = document.getElementById('lbl-adults');
+                    if (lbl) lbl.textContent = checkoutState.guests;
+                    const cardGuestsSelect = document.getElementById('w-card-guests');
+                    if (cardGuestsSelect) cardGuestsSelect.value = String(checkoutState.guests);
+                    updateStickyCalculator();
                 }
             });
         }
 
+        if (btnAdultsDec) {
+            btnAdultsDec.addEventListener('click', () => {
+                const cfg = product.pricingConfig;
+                const isOnlyCouples = cfg && (cfg.model === 'only_couples' || cfg.onlyCouples);
+                const step = isOnlyCouples ? 2 : 1;
+                let minAllowed = 1;
+
+                if (cfg && (cfg.model === 'min_guests_group' || cfg.minGuests === 3)) {
+                    minAllowed = 3;
+                } else if (isOnlyCouples || product.category === 'paquetes' || (cfg && cfg.model === 'package_couple_or_group')) {
+                    minAllowed = 2;
+                } else if (cfg && cfg.model === 'tiered' && cfg.tiers && cfg.tiers[0]) {
+                    minAllowed = cfg.tiers[0].min || 2;
+                }
+
+                if (checkoutState.guests - step >= minAllowed) {
+                    checkoutState.guests -= step;
+                    const lbl = document.getElementById('lbl-adults');
+                    if (lbl) lbl.textContent = checkoutState.guests;
+                    const cardGuestsSelect = document.getElementById('w-card-guests');
+                    if (cardGuestsSelect) cardGuestsSelect.value = String(checkoutState.guests);
+                    updateStickyCalculator();
+                } else {
+                    const notice = document.getElementById('wizard-pricing-notice-box');
+                    if (notice) {
+                        notice.style.transform = 'scale(1.02)';
+                        setTimeout(() => { notice.style.transform = 'scale(1)'; }, 200);
+                    }
+                }
+            });
+        }
+
+        if (btnChildInc) {
+            btnChildInc.addEventListener('click', () => {
+                const cfg = product.pricingConfig;
+                if (cfg && (cfg.model === 'only_couples' || cfg.onlyCouples)) {
+                    return;
+                }
+                if (checkoutState.guests + checkoutState.children < (product.maxGuests || 20)) {
+                    checkoutState.children++;
+                    const lbl = document.getElementById('lbl-child');
+                    if (lbl) lbl.textContent = checkoutState.children;
+                    updateStickyCalculator();
+                }
+            });
+        }
+
+        if (btnChildDec) {
+            btnChildDec.addEventListener('click', () => {
+                if (checkoutState.children > 0) {
+                    checkoutState.children--;
+                    const lbl = document.getElementById('lbl-child');
+                    if (lbl) lbl.textContent = checkoutState.children;
+                    updateStickyCalculator();
+                }
+            });
+        }
+
+        // Fechas de Alojamiento y Experiencia - Sincronización y validaciones cruzadas
+        const inDate = document.getElementById('w-checkin');
+        const outDate = document.getElementById('w-checkout');
+        const singleDateInput = document.getElementById('w-singledate');
+
+        if (inDate) {
+            const syncCheckin = () => {
+                checkoutState.checkin = inDate.value;
+                const cardCheckin = document.getElementById('w-card-checkin');
+                if (cardCheckin) cardCheckin.value = inDate.value;
+
+                if (outDate) {
+                    const checkinVal = new Date(inDate.value);
+                    const minCheckout = new Date(checkinVal);
+                    minCheckout.setDate(minCheckout.getDate() + 1);
+                    const minCheckoutStr = minCheckout.toISOString().split('T')[0];
+                    outDate.min = minCheckoutStr;
+                    const cardCheckout = document.getElementById('w-card-checkout');
+                    if (cardCheckout) cardCheckout.min = minCheckoutStr;
+
+                    if (new Date(outDate.value) <= checkinVal) {
+                        outDate.value = minCheckoutStr;
+                        if (cardCheckout) cardCheckout.value = minCheckoutStr;
+                        checkoutState.checkout = minCheckoutStr;
+                    }
+                }
+                updateStickyCalculator();
+            };
+            inDate.addEventListener('change', syncCheckin);
+            inDate.addEventListener('input', syncCheckin);
+        }
+
+        if (outDate) {
+            const syncCheckout = () => {
+                checkoutState.checkout = outDate.value;
+                const cardCheckout = document.getElementById('w-card-checkout');
+                if (cardCheckout) cardCheckout.value = outDate.value;
+                updateStickyCalculator();
+            };
+            outDate.addEventListener('change', syncCheckout);
+            outDate.addEventListener('input', syncCheckout);
+        }
+
+        if (singleDateInput) {
+            const syncSingleDate = () => {
+                checkoutState.singleDate = singleDateInput.value;
+                const cardSingleDate = document.getElementById('w-card-singledate');
+                if (cardSingleDate) cardSingleDate.value = singleDateInput.value;
+                updateStickyCalculator();
+            };
+            singleDateInput.addEventListener('change', syncSingleDate);
+            singleDateInput.addEventListener('input', syncSingleDate);
+        }
+
         // Navegación entre pasos
         const steps = ['1', '2', '3', '4'];
+        const hasAddons = Boolean(product.addons && product.addons.length > 0);
 
         const showStep = (stepNumber) => {
             steps.forEach(s => {
@@ -858,18 +1283,47 @@ document.addEventListener('DOMContentLoaded', async () => {
                 const indicator = document.getElementById(`w-step-ind-${s}`);
 
                 if (s === stepNumber) {
-                    content.style.display = 'block';
-                    indicator.classList.add('active');
+                    if (content) content.style.display = 'block';
+                    if (indicator) indicator.classList.add('active');
                 } else {
-                    content.style.display = 'none';
-                    if (parseInt(s) < parseInt(stepNumber)) {
-                        indicator.classList.remove('active');
-                        indicator.classList.add('completed');
-                    } else {
-                        indicator.classList.remove('active', 'completed');
+                    if (content) content.style.display = 'none';
+                    if (indicator) {
+                        if (parseInt(s) < parseInt(stepNumber)) {
+                            indicator.classList.remove('active');
+                            indicator.classList.add('completed');
+                        } else {
+                            indicator.classList.remove('active', 'completed');
+                        }
                     }
                 }
             });
+
+            // Auto-scroll al inicio del wizard para mantener el contenido siempre en vista completa
+            setTimeout(() => {
+                if (bookingRenderMode === 'inline') {
+                    const wizardTarget = document.getElementById('inline-wizard-container') ||
+                        document.querySelector('.booking-wizard') ||
+                        document.querySelector('.airbnb-left-col');
+                    if (wizardTarget) {
+                        const headerEl = document.getElementById('main-header');
+                        const headerOffset = headerEl ? (headerEl.offsetHeight + 24) : 90;
+                        const elementPosition = wizardTarget.getBoundingClientRect().top + window.pageYOffset;
+                        const targetScrollY = Math.max(0, elementPosition - headerOffset);
+
+                        window.scrollTo({
+                            top: targetScrollY,
+                            behavior: 'smooth'
+                        });
+                    }
+                } else if (bookingRenderMode === 'modal') {
+                    const modalBodyEl = document.getElementById('modal-body') ||
+                        document.querySelector('.modal-dialog-scrollable') ||
+                        document.getElementById('modal-base');
+                    if (modalBodyEl) {
+                        modalBodyEl.scrollTo({ top: 0, behavior: 'smooth' });
+                    }
+                }
+            }, 30);
         };
 
         if (bookingRenderMode === 'inline') {
@@ -899,35 +1353,94 @@ document.addEventListener('DOMContentLoaded', async () => {
             }
         }
 
-        // Paso 1 -> Paso 2
-        document.getElementById('w-btn-goto-2').addEventListener('click', () => {
-            // Guardar fechas
-            if (product.priceType === 'night') {
-                checkoutState.checkin = document.getElementById('w-checkin').value;
-                checkoutState.checkout = document.getElementById('w-checkout').value;
-            } else {
-                checkoutState.singleDate = document.getElementById('w-singledate').value;
-            }
+        // Paso 1 -> Siguiente paso
+        const btnGoto2 = document.getElementById('w-btn-goto-2');
+        if (btnGoto2) {
+            btnGoto2.addEventListener('click', () => {
+                const cfg = product.pricingConfig;
+                const totalG = (checkoutState.guests || 1) + (checkoutState.children || 0);
 
-            // Cargar y pintar adicionales
-            renderAddonsStep();
-            showStep('2');
-        });
+                if (cfg && (cfg.model === 'only_couples' || cfg.onlyCouples)) {
+                    if (totalG < 2 || totalG % 2 !== 0) {
+                        alert('Este paquete exclusivo se reserva en múltiplos de pareja (2, 4, 6, 8, 10... personas).');
+                        return;
+                    }
+                }
+
+                if (cfg && (cfg.model === 'min_guests_group' || cfg.minGuests === 3) && totalG < 3) {
+                    alert('Este paquete requiere un grupo mínimo de 3 personas en adelante.');
+                    return;
+                }
+
+                if (cfg && cfg.model === 'tiered' && Array.isArray(cfg.tiers) && cfg.tiers.length > 0) {
+                    const minT = cfg.tiers[0].min;
+                    if (totalG < minT) {
+                        alert(`Este pasadía requiere un grupo mínimo de ${minT} personas.`);
+                        return;
+                    }
+                }
+
+                // Guardar fechas
+                const isPackage = product.category === 'paquetes';
+                const isLodging = product.priceType === 'night';
+                const isRangeDate = isLodging || isPackage;
+                const pkgNights = getPackageNights(product);
+
+                if (isRangeDate) {
+                    const inEl = document.getElementById('w-checkin');
+                    const outEl = document.getElementById('w-checkout');
+                    if (inEl) checkoutState.checkin = inEl.value;
+                    if (isPackage && inEl && inEl.value) {
+                        const cin = new Date(inEl.value + 'T00:00:00');
+                        cin.setDate(cin.getDate() + pkgNights);
+                        checkoutState.checkout = cin.toISOString().split('T')[0];
+                        if (outEl) outEl.value = checkoutState.checkout;
+                    } else if (outEl) {
+                        checkoutState.checkout = outEl.value;
+                    }
+                } else {
+                    const sEl = document.getElementById('w-singledate');
+                    if (sEl) checkoutState.singleDate = sEl.value;
+                }
+
+                if (hasAddons) {
+                    // Cargar y pintar adicionales
+                    renderAddonsStep();
+                    showStep('2');
+                } else {
+                    // Si no hay complementarios, saltar directo al paso de Contacto
+                    showStep('3');
+                }
+            });
+        }
 
         // Paso 2 -> Paso 1
-        document.getElementById('w-btn-back-1').addEventListener('click', () => {
-            showStep('1');
-        });
+        const btnBack1 = document.getElementById('w-btn-back-1');
+        if (btnBack1) {
+            btnBack1.addEventListener('click', () => {
+                showStep('1');
+            });
+        }
 
         // Paso 2 -> Paso 3
-        document.getElementById('w-btn-goto-3').addEventListener('click', () => {
-            showStep('3');
-        });
+        const btnGoto3 = document.getElementById('w-btn-goto-3');
+        if (btnGoto3) {
+            btnGoto3.addEventListener('click', () => {
+                showStep('3');
+            });
+        }
 
-        // Paso 3 -> Paso 2
-        document.getElementById('w-btn-back-2').addEventListener('click', () => {
-            showStep('2');
-        });
+        // Paso 3 -> Paso Anterior (Paso 2 si hay adicionales, o Paso 1 si no hay)
+        const btnBack2 = document.getElementById('w-btn-back-2');
+        if (btnBack2) {
+            btnBack2.addEventListener('click', () => {
+                if (hasAddons) {
+                    showStep('2');
+                } else {
+                    showStep('1');
+                }
+            });
+        }
 
         // Paso 3 -> Paso 4
         document.getElementById('w-btn-goto-4').addEventListener('click', () => {
@@ -1011,9 +1524,12 @@ document.addEventListener('DOMContentLoaded', async () => {
         document.getElementById('w-btn-back-3').addEventListener('click', () => {
             showStep('3');
         });
+
+        // Inicializar cálculos y resumen móvil
+        updateStickyCalculator();
     };
 
-    // Cargar adicionales dinámicos para el Paso 2
+    // Cargar adicionales dinámicos para el Paso 2 con diseño visual enriquecido de vacaciones
     const renderAddonsStep = () => {
         const addonsList = document.getElementById('w-addons-list');
         if (!addonsList) return;
@@ -1022,54 +1538,128 @@ document.addEventListener('DOMContentLoaded', async () => {
         addonsList.innerHTML = '';
 
         if (!product.addons || product.addons.length === 0) {
-            addonsList.innerHTML = '<p style="color: var(--text-light); text-align: center; font-style: italic; padding: 20px;">No hay servicios adicionales para este plan.</p>';
+            addonsList.innerHTML = `
+                <div style="background: rgba(255,255,255,0.02); border: 1px dashed rgba(255,255,255,0.1); border-radius: 16px; padding: 30px 20px; text-align: center;">
+                    <div style="margin-bottom: 8px; color: var(--primary-green-light);">
+                        <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><path d="m9 12 2 2 4-4"></path></svg>
+                    </div>
+                    <h4 style="color: #fff; margin-bottom: 4px;">Tu plan incluye todo lo necesario</h4>
+                    <p style="color: var(--text-light); font-size: 0.88rem; margin: 0;">Esta experiencia no requiere servicios adicionales para disfrutarla al máximo.</p>
+                </div>
+            `;
             return;
         }
+
+        const totalGuests = (checkoutState.guests || 1) + (checkoutState.children || 0);
+
+        const ADDON_META = {
+            'almuerzo-premium': {
+                icon: `<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#fbbf24" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8h1a4 4 0 0 1 0 8h-1"></path><path d="M2 8h16v9a4 4 0 0 1-4 4H6a4 4 0 0 1-4-4V8z"></path><line x1="6" y1="1" x2="6" y2="4"></line><line x1="10" y1="1" x2="10" y2="4"></line><line x1="14" y1="1" x2="14" y2="4"></line></svg>`,
+                badge: 'El más elegido',
+                tagClass: 'badge-gold',
+                tags: ['Entrada y Plato Fuerte', 'Bebida Natural', 'Sabor Típico'],
+                highlightNote: 'Menú gourmet servido caliente con los mejores ingredientes y sazón típica de la región.'
+            },
+            'transporte-cali': {
+                icon: `<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#34d399" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 17h2c.6 0 1-.4 1-1v-3c0-.9-.7-1.7-1.5-1.9C18.7 10.6 16 10 16 10s-1.3-1.4-2.2-2.3c-.5-.4-1.1-.7-1.8-.7H5c-.6 0-1.1.4-1.4.9l-1.4 2.9A3.7 3.7 0 0 0 2 12v4c0 .6.4 1 1 1h2"></path><circle cx="7" cy="17" r="2"></circle><path d="M9 17h6"></path><circle cx="17" cy="17" r="2"></circle></svg>`,
+                badge: 'Transporte Seguro',
+                tagClass: 'badge-emerald',
+                tags: ['Van Climatizada', 'Ida y Vuelta', 'Recogida Coordinada'],
+                highlightNote: 'Despreocúpate de manejar: traslado cómodo y seguro con conductor profesional.'
+            },
+            'guia-ingles': {
+                icon: `<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#60a5fa" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"></polygon></svg>`,
+                badge: '100% Bilingüe',
+                tagClass: 'badge-blue',
+                tags: ['Fluent English', 'Guía Certificado RNT', 'Experiencia Personalizada'],
+                highlightNote: 'Guianza privada y cercana para conectar con cada detalle histórico y natural.'
+            },
+            'decoracion-romantica': {
+                icon: `<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#f472b6" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"></path></svg>`,
+                badge: 'Momento Especial',
+                tagClass: 'badge-pink',
+                tags: ['Botella de Champaña', 'Pétalos de Rosa', 'Velas Aromáticas'],
+                highlightNote: 'Sorprende a tu pareja con un ambiente acogedor listo a su llegada.'
+            },
+            'jetski-extra': {
+                icon: `<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#38bdf8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 18c3 0 3-2 6-2s3 2 6 2 3-2 6-2 3 2 6 2"></path><path d="M2 14c3 0 3-2 6-2s3 2 6 2 3-2 6-2 3 2 6 2"></path><path d="M6 10l6-4 6 2-3 4H6z"></path></svg>`,
+                badge: 'Adrenalina Náutica',
+                tagClass: 'badge-cyan',
+                tags: ['Chaleco Incluido', '20 Minutos en Agua', 'Instrucción Previa'],
+                highlightNote: 'Siente la velocidad y el viento recorriendo las aguas abiertas del Lago Calima.'
+            }
+        };
 
         product.addons.forEach(addonId => {
             const addon = window.BookingData.getAddonDetails(addonId);
             if (!addon) return;
 
             const isSelected = checkoutState.addons.includes(addonId);
+            const meta = ADDON_META[addonId] || {
+                icon: `<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#34d399" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>`,
+                badge: 'Servicio Recomendado',
+                tagClass: 'badge-emerald',
+                tags: ['Servicio Verificado', 'Calidad Garantizada'],
+                highlightNote: addon.description || 'Servicio complementario para enriquecer tu estancia.'
+            };
+
+            const addonTotalCost = addon.type === 'person' ? (addon.price * totalGuests) : addon.price;
+
             const addonCard = document.createElement('div');
             addonCard.className = `addon-card ${isSelected ? 'selected' : ''}`;
             addonCard.dataset.id = addonId;
 
             addonCard.innerHTML = `
-                <div class="addon-left">
-                    <input type="checkbox" class="addon-checkbox" ${isSelected ? 'checked' : ''}>
-                    <div class="addon-details">
-                        <h4>${addon.name}</h4>
-                        <p>${addon.description}</p>
+                <div class="addon-card-top">
+                    <div class="addon-icon-wrap">
+                        ${meta.icon}
+                    </div>
+                    <div class="addon-header-info">
+                        <div class="addon-title-row">
+                            <h4 class="addon-title">${addon.name}</h4>
+                            ${meta.badge ? `<span class="addon-badge-tag ${meta.tagClass}">${meta.badge}</span>` : ''}
+                        </div>
+                        <p class="addon-desc">${meta.highlightNote}</p>
+                        <div class="addon-tags-pills">
+                            ${meta.tags.map(t => `<span class="addon-tag-pill">${t}</span>`).join('')}
+                        </div>
                     </div>
                 </div>
-                <div class="addon-right">
-                    <div class="addon-price">+$${addon.price.toLocaleString('es-CO')}</div>
-                    <div class="addon-type">${addon.type === 'person' ? 'por persona' : 'por reserva'}</div>
+
+                <div class="addon-card-bottom">
+                    <div class="addon-pricing-info">
+                        <div class="addon-price-main">+$${addon.price.toLocaleString('es-CO')} COP <span class="addon-price-unit">/ ${addon.type === 'person' ? 'persona' : 'reserva'}</span></div>
+                        ${addon.type === 'person' && totalGuests > 1 ? `<div class="addon-price-calc">Total: $${addonTotalCost.toLocaleString('es-CO')} COP (${totalGuests} personas)</div>` : ''}
+                    </div>
+                    
+                    <button type="button" class="addon-action-btn ${isSelected ? 'is-selected' : ''}">
+                        ${isSelected ? `
+                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+                            <span class="btn-txt-desktop">Añadido al plan</span>
+                            <span class="btn-txt-mobile">Agregado</span>
+                        ` : `
+                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+                            <span class="btn-txt-desktop">Añadir al plan</span>
+                            <span class="btn-txt-mobile">Añadir</span>
+                        `}
+                    </button>
                 </div>
             `;
 
             // Toggle select addon
             const toggleSelect = () => {
-                const checkbox = addonCard.querySelector('.addon-checkbox');
                 const index = checkoutState.addons.indexOf(addonId);
 
                 if (index > -1) {
                     checkoutState.addons.splice(index, 1);
-                    addonCard.classList.remove('selected');
-                    checkbox.checked = false;
                 } else {
                     checkoutState.addons.push(addonId);
-                    addonCard.classList.add('selected');
-                    checkbox.checked = true;
                 }
+                updateStickyCalculator();
+                renderAddonsStep(); // Re-renderizar con el nuevo estado visual
             };
 
             addonCard.addEventListener('click', toggleSelect);
-            addonCard.querySelector('.addon-checkbox').addEventListener('click', (e) => {
-                e.stopPropagation(); // Evitar doble evento
-                toggleSelect();
-            });
 
             addonsList.appendChild(addonCard);
         });
@@ -1077,32 +1667,32 @@ document.addEventListener('DOMContentLoaded', async () => {
 
     const CATEGORY_GALLERY_FALLBACKS = {
         alojamiento: [
-            "https://images.unsplash.com/photo-1506744038136-46273834b3fb?q=80&w=1200&auto=format&fit=crop",
-            "https://images.unsplash.com/photo-1501785888041-af3ef285b470?q=80&w=1200&auto=format&fit=crop",
-            "https://images.unsplash.com/photo-1470770841072-f978cf4d019e?q=80&w=1200&auto=format&fit=crop",
-            "https://images.unsplash.com/photo-1510798831971-661eb04b3739?q=80&w=1200&auto=format&fit=crop",
-            "https://images.unsplash.com/photo-1448375240586-882707db888b?q=80&w=1200&auto=format&fit=crop"
+            "uploads/img_1788312738_3459.webp",
+            "uploads/img_1788312750_8222.webp",
+            "uploads/img_1788312774_5649.webp",
+            "uploads/img_1787589352_6284.webp",
+            "uploads/img_1788312729_9390.webp"
         ],
         pasadia: [
-            "https://images.unsplash.com/photo-1433086966358-54859d0ed716?q=80&w=1200&auto=format&fit=crop",
-            "https://images.unsplash.com/photo-1441974231531-c6227db76b6e?q=80&w=1200&auto=format&fit=crop",
-            "https://images.unsplash.com/photo-1447752875215-b2761acb3c5d?q=80&w=1200&auto=format&fit=crop",
-            "https://images.unsplash.com/photo-1470071459604-3b5ec3a7fe05?q=80&w=1200&auto=format&fit=crop",
-            "https://images.unsplash.com/photo-1501854140801-50d01698950b?q=80&w=1200&auto=format&fit=crop"
+            "uploads/img_1788529641_6406.webp",
+            "uploads/img_1788529532_1749.webp",
+            "uploads/img_1788530579_7563.webp",
+            "uploads/img_1788282695_9363.webp",
+            "uploads/img_1788282508_4500.webp"
         ],
         deportes: [
-            "https://images.unsplash.com/photo-1502680390469-be75c86b636f?q=80&w=1200&auto=format&fit=crop",
-            "https://images.unsplash.com/photo-1544551763-46a013bb70d5?q=80&w=1200&auto=format&fit=crop",
-            "https://images.unsplash.com/photo-1517176118179-c5544777d0ca?q=80&w=1200&auto=format&fit=crop",
-            "https://images.unsplash.com/photo-1507525428034-b723cf961d3e?q=80&w=1200&auto=format&fit=crop",
-            "https://images.unsplash.com/photo-1500530855697-b586d89ba3ee?q=80&w=1200&auto=format&fit=crop"
+            "uploads/img_1788528783_7003.webp",
+            "uploads/img_1787589302_4799.webp",
+            "uploads/img_1787589242_4321.webp",
+            "uploads/img_1787589250_9607.webp",
+            "uploads/img_1788528787_3758.webp"
         ],
         paquetes: [
-            "https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?q=80&w=1200&auto=format&fit=crop",
-            "https://images.unsplash.com/photo-1454496522488-7a8e488e8606?q=80&w=1200&auto=format&fit=crop",
-            "https://images.unsplash.com/photo-1486916856992-e4db22c8df33?q=80&w=1200&auto=format&fit=crop",
-            "https://images.unsplash.com/photo-1469854523086-cc02fe5d8800?q=80&w=1200&auto=format&fit=crop",
-            "https://images.unsplash.com/photo-1473448912268-2022ce9509d8?q=80&w=1200&auto=format&fit=crop"
+            "uploads/img_1787589328_7092.webp",
+            "uploads/img_1787589242_4321.webp",
+            "uploads/img_1788279248_1858.webp",
+            "uploads/img_1788312770_4326.webp",
+            "uploads/img_1788279225_2567.webp"
         ]
     };
 
@@ -1110,59 +1700,310 @@ document.addEventListener('DOMContentLoaded', async () => {
         const product = checkoutState.product;
         if (!product) return;
 
-        const guestsCount = parseInt(document.getElementById('w-card-guests').value, 10) || 2;
-        checkoutState.guests = guestsCount;
-        checkoutState.children = 0; // Se refina en el checkout modal
+        // Si el usuario cambió el dropdown w-card-guests directamente
+        const cardGuestsEl = document.getElementById('w-card-guests');
+        if (cardGuestsEl && document.activeElement === cardGuestsEl) {
+            const parsedGuests = parseInt(cardGuestsEl.value, 10);
+            if (!isNaN(parsedGuests) && parsedGuests > 0) {
+                checkoutState.guests = parsedGuests;
+            }
+        }
+
+        const guestsCount = checkoutState.guests || 1;
+        const childrenCount = checkoutState.children || 0;
+        const totalGuests = guestsCount + childrenCount;
+
+        // Sincronizar selector de huéspedes de la tarjeta lateral con el total si no tiene el foco
+        if (cardGuestsEl && document.activeElement !== cardGuestsEl) {
+            cardGuestsEl.value = String(totalGuests);
+        }
+
+        // Sincronizar contador de adultos y niños en el wizard si está visible
+        const lblAdults = document.getElementById('lbl-adults');
+        if (lblAdults) lblAdults.textContent = guestsCount;
+        const lblChild = document.getElementById('lbl-child');
+        if (lblChild) lblChild.textContent = childrenCount;
 
         let nights = 1;
         let baseTotal = 0;
+        let adultTotal = 0;
+        let childTotal = 0;
 
-        if (product.priceType === 'night') {
-            const checkinVal = document.getElementById('w-card-checkin').value;
-            const checkoutVal = document.getElementById('w-card-checkout').value;
-            checkoutState.checkin = checkinVal;
-            checkoutState.checkout = checkoutVal;
+        const isPackage = product.category === 'paquetes';
+        const isLodging = product.category === 'alojamiento' || (product.priceType === 'night' && product.category !== 'pasadia' && product.category !== 'deportes');
+        const isRangeDate = isLodging || isPackage;
+        const pkgNights = getPackageNights(product);
 
-            if (checkinVal && checkoutVal) {
-                const date1 = new Date(checkinVal);
-                const date2 = new Date(checkoutVal);
-                const diffTime = Math.abs(date2 - date1);
-                nights = Math.ceil(diffTime / (1000 * 60 * 60 * 24)) || 1;
+        if (isRangeDate) {
+            const cardCheckinEl = document.getElementById('w-card-checkin');
+            const cardCheckoutEl = document.getElementById('w-card-checkout');
+            const wCheckinEl = document.getElementById('w-checkin');
+            const wCheckoutEl = document.getElementById('w-checkout');
+
+            let checkinVal = (cardCheckinEl && cardCheckinEl.value) || (wCheckinEl && wCheckinEl.value) || checkoutState.checkin;
+            if (!checkinVal) {
+                checkinVal = new Date().toISOString().split('T')[0];
             }
-            baseTotal = product.price * nights;
+            checkoutState.checkin = checkinVal;
+
+            let checkoutVal = (cardCheckoutEl && cardCheckoutEl.value) || (wCheckoutEl && wCheckoutEl.value) || checkoutState.checkout;
+
+            if (isPackage) {
+                const cin = new Date(checkinVal + 'T00:00:00');
+                cin.setDate(cin.getDate() + pkgNights);
+                checkoutVal = cin.toISOString().split('T')[0];
+                checkoutState.checkout = checkoutVal;
+                nights = pkgNights;
+            } else {
+                checkoutState.checkout = checkoutVal;
+                if (checkinVal && checkoutVal) {
+                    const date1 = new Date(checkinVal + 'T00:00:00');
+                    const date2 = new Date(checkoutVal + 'T00:00:00');
+                    const diffTime = date2 - date1;
+                    const diffDays = Math.round(diffTime / (1000 * 60 * 60 * 24));
+                    nights = diffDays > 0 ? diffDays : 1;
+                }
+            }
+
+            if (cardCheckinEl && cardCheckinEl.value !== checkinVal) cardCheckinEl.value = checkinVal;
+            if (cardCheckoutEl && cardCheckoutEl.value !== checkoutVal) cardCheckoutEl.value = checkoutVal;
+            if (wCheckinEl && wCheckinEl.value !== checkinVal) wCheckinEl.value = checkinVal;
+            if (wCheckoutEl && wCheckoutEl.value !== checkoutVal) wCheckoutEl.value = checkoutVal;
+
+            if (isLodging) {
+                baseTotal = product.price * nights;
+                adultTotal = baseTotal;
+                childTotal = 0;
+            } else {
+                const dynamicPricing = calculateDynamicProductPrice(product, guestsCount, childrenCount);
+                baseTotal = dynamicPricing.baseTotal;
+                adultTotal = dynamicPricing.adultTotal;
+                childTotal = dynamicPricing.childTotal;
+            }
         } else {
-            const singleDateVal = document.getElementById('w-card-singledate').value;
+            const cardSingleDateEl = document.getElementById('w-card-singledate');
+            const wSingleDateEl = document.getElementById('w-singledate');
+            const singleDateVal = (cardSingleDateEl && cardSingleDateEl.value) || (wSingleDateEl && wSingleDateEl.value) || checkoutState.singleDate;
             checkoutState.singleDate = singleDateVal;
-            baseTotal = product.price * guestsCount;
+
+            if (cardSingleDateEl && cardSingleDateEl.value !== singleDateVal) cardSingleDateEl.value = singleDateVal;
+            if (wSingleDateEl && wSingleDateEl.value !== singleDateVal) wSingleDateEl.value = singleDateVal;
+
+            const dynamicPricing = calculateDynamicProductPrice(product, guestsCount, childrenCount);
+            baseTotal = dynamicPricing.baseTotal;
+            adultTotal = dynamicPricing.adultTotal;
+            childTotal = dynamicPricing.childTotal;
         }
+
+        const dynamicInfo = calculateDynamicProductPrice(product, guestsCount, childrenCount);
 
         // Actualizar UI del cotizador en la tarjeta sticky
         const calcLabel = document.getElementById('breakdown-calc-label');
         const calcVal = document.getElementById('breakdown-calc-val');
         const totalVal = document.getElementById('breakdown-total-val');
+        const discountRow = document.getElementById('breakdown-discount-row');
+        const discountVal = document.getElementById('breakdown-discount-val');
 
         if (calcLabel) {
-            if (product.priceType === 'night') {
-                calcLabel.textContent = `$${product.price.toLocaleString('es-CO')} COP x ${nights} ${nights === 1 ? 'noche' : 'noches'}`;
+            if (isLodging) {
+                calcLabel.textContent = `${nights} ${nights === 1 ? 'noche' : 'noches'} (Tarifa base)`;
+            } else if (dynamicInfo.calcNote) {
+                let note = dynamicInfo.calcNote;
+                if (note.includes('(De 3 personas en adelante)') || note.includes('(Tarifa grupal 3+ pers)')) {
+                    calcLabel.textContent = `${totalGuests} personas · Tarifa grupal`;
+                } else if (note.startsWith('Tarifa Pareja')) {
+                    calcLabel.textContent = `Plan Pareja (2 personas)`;
+                } else if (note.includes('COP x')) {
+                    calcLabel.textContent = `${totalGuests} ${totalGuests === 1 ? 'persona' : 'personas'}`;
+                } else {
+                    calcLabel.textContent = note.replace(/\s*COP\s*/g, ' ').trim();
+                }
+            } else if (isPackage) {
+                const totalPeople = guestsCount + childrenCount;
+                calcLabel.textContent = `${totalPeople} personas (${pkgNights} ${pkgNights === 1 ? 'noche' : 'noches'} incl.)`;
             } else {
-                calcLabel.textContent = `$${product.price.toLocaleString('es-CO')} COP x ${guestsCount} ${guestsCount === 1 ? 'persona' : 'personas'}`;
+                const totalPeople = guestsCount + childrenCount;
+                if (childrenCount > 0) {
+                    calcLabel.textContent = `${totalPeople} pers (${guestsCount} ad. / ${childrenCount} niñ.)`;
+                } else {
+                    calcLabel.textContent = `${guestsCount} ${guestsCount === 1 ? 'persona' : 'personas'}`;
+                }
             }
         }
         if (calcVal) {
             calcVal.textContent = `$${baseTotal.toLocaleString('es-CO')} COP`;
         }
+
+        // Fila de descuento de niños si aplica (solo si es mayor a cero)
+        if (product.priceType !== 'night' && childrenCount > 0 && product.childDiscountRate && !dynamicInfo.isCouplePlan) {
+            const savedAmount = (dynamicInfo.unitPrice * product.childDiscountRate) * childrenCount;
+            if (savedAmount > 0 && discountRow) {
+                discountRow.style.display = 'flex';
+                if (discountVal) discountVal.textContent = `-$${Math.round(savedAmount).toLocaleString('es-CO')} COP`;
+            } else if (discountRow) {
+                discountRow.style.display = 'none';
+            }
+        } else {
+            if (discountRow) discountRow.style.display = 'none';
+        }
+
+        // Actualizar tabla oficial de tarifas con selección activa en tiempo real
+        if (typeof renderOfficialPricingWidget === 'function') {
+            renderOfficialPricingWidget(product, totalGuests);
+        }
+
+        // Calcular adicionales seleccionados y reflejarlos en el desglose lateral
+        let addonsTotal = 0;
+        const existingAddonRows = document.querySelectorAll('.breakdown-addon-row');
+        existingAddonRows.forEach(el => el.remove());
+
+        const divider = document.querySelector('#card-price-breakdown .breakdown-divider');
+
+        if (checkoutState.addons && checkoutState.addons.length > 0) {
+            checkoutState.addons.forEach(addonId => {
+                const addon = window.BookingData.getAddonDetails(addonId);
+                if (!addon) return;
+                const cost = addon.type === 'person' ? (addon.price * totalGuests) : addon.price;
+                addonsTotal += cost;
+
+                if (divider) {
+                    const row = document.createElement('div');
+                    row.className = 'breakdown-row breakdown-addon-row';
+                    row.style.cssText = 'display: flex; justify-content: space-between; font-size: 0.88rem; color: #fbbf24; animation: fadeIn 0.3s ease;';
+                    row.innerHTML = `
+                        <span style="overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 170px;">+ ${addon.name}</span>
+                        <span>+$${cost.toLocaleString('es-CO')}</span>
+                    `;
+                    divider.parentNode.insertBefore(row, divider);
+                }
+            });
+        }
+        const grandTotal = baseTotal + addonsTotal;
+
         if (totalVal) {
-            totalVal.textContent = `$${baseTotal.toLocaleString('es-CO')} COP`;
+            totalVal.textContent = `$${grandTotal.toLocaleString('es-CO')} COP`;
+        }
+
+        // Actualizar precio de cabecera en tarjeta sticky lateral
+        const cardPriceAmountEl = document.getElementById('card-price-amount');
+        const cardPriceUnitEl = document.getElementById('card-price-unit');
+        if (cardPriceAmountEl) {
+            cardPriceAmountEl.textContent = `$${dynamicInfo.unitPrice.toLocaleString('es-CO')} COP`;
+        }
+        if (cardPriceUnitEl) {
+            cardPriceUnitEl.textContent = dynamicInfo.isCouplePlan ? '/ pareja' : (isLodging ? '/ noche' : '/ persona');
+        }
+
+        // Sincronizar aviso dinámico en Paso 1 del Wizard
+        const noticeBox = document.getElementById('wizard-pricing-notice-box');
+        if (noticeBox) {
+            const cfg = product.pricingConfig;
+            if (cfg) {
+                const iconCouple = `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>`;
+                const iconGroup = `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>`;
+                const iconTag = `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"/><line x1="7" y1="7" x2="7.01" y2="7"/></svg>`;
+                const iconVan = `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="1" y="3" width="15" height="13"/><polygon points="16 8 20 8 23 11 23 16 16 16 16 8"/><circle cx="5.5" cy="18.5" r="2.5"/><circle cx="18.5" cy="18.5" r="2.5"/></svg>`;
+
+                if (cfg.model === 'only_couples' || cfg.onlyCouples) {
+                    const couplesCount = Math.max(1, Math.ceil(totalGuests / 2));
+                    const couplePrice = cfg.couplePrice || product.price || 689000;
+                    noticeBox.innerHTML = `
+                        <div style="background: rgba(223, 161, 53, 0.12); border: 1px solid rgba(223, 161, 53, 0.35); border-radius: 12px; padding: 12px 16px; display: flex; align-items: center; gap: 12px;">
+                            <div style="width: 32px; height: 32px; border-radius: 8px; background: rgba(223, 161, 53, 0.2); display: flex; align-items: center; justify-content: center; color: #fbbf24; flex-shrink: 0;">
+                                ${iconCouple}
+                            </div>
+                            <div>
+                                <strong style="color: #fbbf24; font-size: 0.9rem; display: block;">Plan Parejas (${couplesCount} ${couplesCount === 1 ? 'Pareja' : 'Parejas'} · ${totalGuests} personas)</strong>
+                                <span style="color: var(--text-light); font-size: 0.8rem;">Tarifa de <strong>$${couplePrice.toLocaleString('es-CO')} COP por pareja</strong> (x ${couplesCount} = <strong>$${baseTotal.toLocaleString('es-CO')} COP</strong>).</span>
+                            </div>
+                        </div>
+                    `;
+                } else if (cfg.model === 'min_guests_group' || (cfg.minGuests === 3 && !cfg.couplePrice)) {
+                    noticeBox.innerHTML = `
+                        <div style="background: rgba(74, 222, 128, 0.12); border: 1px solid rgba(74, 222, 128, 0.3); border-radius: 12px; padding: 12px 16px; display: flex; align-items: center; gap: 12px;">
+                            <div style="width: 32px; height: 32px; border-radius: 8px; background: rgba(74, 222, 128, 0.18); display: flex; align-items: center; justify-content: center; color: #4ade80; flex-shrink: 0;">
+                                ${iconGroup}
+                            </div>
+                            <div>
+                                <strong style="color: #4ade80; font-size: 0.9rem; display: block;">Paquete Grupal (De 3 Personas en Adelante)</strong>
+                                <span style="color: var(--text-light); font-size: 0.8rem;">Tarifa oficial de <strong>$${dynamicInfo.unitPrice.toLocaleString('es-CO')} COP por persona</strong> (x ${totalGuests} personas = <strong>$${baseTotal.toLocaleString('es-CO')} COP</strong>).</span>
+                            </div>
+                        </div>
+                    `;
+                } else if (cfg.model === 'package_couple_or_group' || (cfg.couplePrice && cfg.personPrice)) {
+                    if (totalGuests <= 2) {
+                        noticeBox.innerHTML = `
+                            <div style="background: rgba(223, 161, 53, 0.12); border: 1px solid rgba(223, 161, 53, 0.35); border-radius: 12px; padding: 12px 16px; display: flex; align-items: center; gap: 12px;">
+                                <div style="width: 32px; height: 32px; border-radius: 8px; background: rgba(223, 161, 53, 0.2); display: flex; align-items: center; justify-content: center; color: #fbbf24; flex-shrink: 0;">
+                                    ${iconCouple}
+                                </div>
+                                <div>
+                                    <strong style="color: #fbbf24; font-size: 0.9rem; display: block;">Tarifa Pareja Aplicada (1 a 2 personas)</strong>
+                                    <span style="color: var(--text-light); font-size: 0.8rem;">Valor de <strong>$${cfg.couplePrice.toLocaleString('es-CO')} COP</strong> por la pareja. Si viajas en grupo de 3 o más personas, la tarifa cambia automáticamente a <strong>$${cfg.personPrice.toLocaleString('es-CO')} COP por persona</strong>.</span>
+                                </div>
+                            </div>
+                        `;
+                    } else {
+                        noticeBox.innerHTML = `
+                            <div style="background: rgba(74, 222, 128, 0.12); border: 1px solid rgba(74, 222, 128, 0.3); border-radius: 12px; padding: 12px 16px; display: flex; align-items: center; gap: 12px;">
+                                <div style="width: 32px; height: 32px; border-radius: 8px; background: rgba(74, 222, 128, 0.18); display: flex; align-items: center; justify-content: center; color: #4ade80; flex-shrink: 0;">
+                                    ${iconGroup}
+                                </div>
+                                <div>
+                                    <strong style="color: #4ade80; font-size: 0.9rem; display: block;">Tarifa Grupal Activa (3 personas en adelante)</strong>
+                                    <span style="color: var(--text-light); font-size: 0.8rem;">Se aplica la tarifa de <strong>$${cfg.personPrice.toLocaleString('es-CO')} COP</strong> por persona (x ${totalGuests} asistentes = <strong>$${baseTotal.toLocaleString('es-CO')} COP</strong>).</span>
+                                </div>
+                            </div>
+                        `;
+                    }
+                } else if (cfg.model === 'tiered' && Array.isArray(cfg.tiers)) {
+                    const activeT = dynamicInfo.activeTier || cfg.tiers[0];
+                    noticeBox.innerHTML = `
+                        <div style="background: rgba(74, 222, 128, 0.12); border: 1px solid rgba(74, 222, 128, 0.3); border-radius: 12px; padding: 12px 16px; display: flex; align-items: center; gap: 12px;">
+                            <div style="width: 32px; height: 32px; border-radius: 8px; background: rgba(74, 222, 128, 0.18); display: flex; align-items: center; justify-content: center; color: #4ade80; flex-shrink: 0;">
+                                ${iconTag}
+                            </div>
+                            <div>
+                                <strong style="color: #4ade80; font-size: 0.9rem; display: block;">Tarifa Escalonada Activa (${activeT.label})</strong>
+                                <span style="color: var(--text-light); font-size: 0.8rem;">Valor aplicado: <strong>$${activeT.price.toLocaleString('es-CO')} COP / persona</strong> (x ${totalGuests} pers = <strong>$${baseTotal.toLocaleString('es-CO')} COP</strong>).${cfg.observation ? `<br><span style="color:#fbbf24; margin-top:3px; display:inline-flex; align-items:center; gap:5px;">${iconVan} ${cfg.observation}</span>` : ''}</span>
+                            </div>
+                        </div>
+                    `;
+                } else {
+                    noticeBox.innerHTML = `
+                        <div style="background: rgba(255, 255, 255, 0.04); border: 1px solid rgba(255, 255, 255, 0.1); border-radius: 12px; padding: 10px 14px; display: flex; align-items: center; gap: 10px;">
+                            <div style="width: 28px; height: 28px; border-radius: 6px; background: rgba(255, 255, 255, 0.08); display: flex; align-items: center; justify-content: center; color: #4ade80; flex-shrink: 0;">
+                                ${iconTag}
+                            </div>
+                            <span style="color: var(--text-light); font-size: 0.82rem;">Tarifa oficial: <strong>$${dynamicInfo.unitPrice.toLocaleString('es-CO')} COP / persona</strong> (${cfg.observation || 'De 1 Persona en Adelante'}).</span>
+                        </div>
+                    `;
+                }
+            } else {
+                noticeBox.innerHTML = '';
+            }
+        }
+
+        // Sincronizar tarjeta resumen de precio móvil en el wizard (solo móvil)
+        const mobileUnitVal = document.getElementById('w-mobile-unit-val');
+        const mobileTotalVal = document.getElementById('w-mobile-total-val');
+        if (mobileUnitVal) {
+            mobileUnitVal.textContent = `$${product.price.toLocaleString('es-CO')} COP`;
+        }
+        if (mobileTotalVal) {
+            mobileTotalVal.textContent = `$${grandTotal.toLocaleString('es-CO')} COP`;
         }
 
         // Sincronizar también con la barra móvil
         const mBarPriceAmount = document.getElementById('m-bar-price-amount');
         if (mBarPriceAmount) {
-            mBarPriceAmount.textContent = `$${baseTotal.toLocaleString('es-CO')} COP`;
+            mBarPriceAmount.textContent = `$${grandTotal.toLocaleString('es-CO')} COP`;
         }
 
         // Re-renderizar el calendario interactivo para reflejar cambios
-        renderInteractiveCalendar();
+        if (typeof renderInteractiveCalendar === 'function') {
+            renderInteractiveCalendar();
+        }
     };
 
     const initBookingPage = () => {
@@ -1182,15 +2023,40 @@ document.addEventListener('DOMContentLoaded', async () => {
         }
 
         // Cargar filtros del buscador a la reserva
-        const guestsParam = parseInt(params.get('guests') || '2', 10);
-        searchGuestsFilter = Number.isNaN(guestsParam) ? 2 : Math.max(1, guestsParam);
+        const cfg = product.pricingConfig;
+        let defaultMinGuests = 2;
+        if (cfg && (cfg.model === 'min_guests_group' || cfg.minGuests === 3)) {
+            defaultMinGuests = 3;
+        } else if (product.category === 'paquetes' || (cfg && (cfg.model === 'package_couple_or_group' || cfg.model === 'only_couples'))) {
+            defaultMinGuests = 2;
+        } else if (cfg && cfg.model === 'tiered' && cfg.tiers && cfg.tiers[0]) {
+            defaultMinGuests = cfg.tiers[0].min || 2;
+        } else if (cfg && cfg.model === 'per_person') {
+            defaultMinGuests = 1;
+        }
+
+        const guestsParam = parseInt(params.get('guests') || String(defaultMinGuests), 10);
+        searchGuestsFilter = Number.isNaN(guestsParam) ? defaultMinGuests : Math.max(defaultMinGuests, guestsParam);
         searchDateFilter = params.get('date') || '';
         searchCheckinFilter = params.get('checkin') || '';
         searchCheckoutFilter = params.get('checkout') || '';
 
-        // Copiar producto a estado global
+        // Determinar mínimo de huéspedes según configuración de precios
+        const pCfg = product.pricingConfig;
+        let initialMinGuests = 2;
+        if (pCfg && (pCfg.model === 'min_guests_group' || pCfg.minGuests === 3)) {
+            initialMinGuests = 3;
+        } else if (pCfg && (pCfg.model === 'only_couples' || pCfg.onlyCouples)) {
+            initialMinGuests = 2;
+        } else if (pCfg && pCfg.model === 'tiered' && Array.isArray(pCfg.tiers) && pCfg.tiers[0]) {
+            initialMinGuests = pCfg.tiers[0].min || 2;
+        } else if (pCfg && pCfg.model === 'per_person') {
+            initialMinGuests = 1;
+        }
+
+        // Copiar producto a estado global respetando los mínimos
         checkoutState.product = product;
-        checkoutState.guests = searchGuestsFilter;
+        checkoutState.guests = Math.max(initialMinGuests, searchGuestsFilter || initialMinGuests);
 
         // Formateador de fecha
         const formatDate = (d) => d.toISOString().split('T')[0];
@@ -1204,12 +2070,72 @@ document.addEventListener('DOMContentLoaded', async () => {
 
         // Inicializar mes de vista del calendario
         currentCalendarMonth = new Date();
-        if (product.priceType === 'night' && checkoutState.checkin) {
+        const isInitialLodging = product.category === 'alojamiento' || (product.priceType === 'night' && product.category !== 'pasadia' && product.category !== 'deportes');
+        if ((isInitialLodging || product.category === 'paquetes') && checkoutState.checkin) {
             currentCalendarMonth = new Date(checkoutState.checkin + 'T12:00:00');
-        } else if (product.priceType !== 'night' && checkoutState.singleDate) {
+        } else if (checkoutState.singleDate) {
             currentCalendarMonth = new Date(checkoutState.singleDate + 'T12:00:00');
         }
         currentCalendarMonth.setDate(1); // Ir al inicio del mes
+
+        // Helper para poblar selector de huéspedes con opciones válidas
+        const populateGuestsDropdown = (cardGuestsSelect, prod, selectedGuests) => {
+            if (!cardGuestsSelect || !prod) return;
+            const cfg = prod.pricingConfig;
+            cardGuestsSelect.innerHTML = '';
+
+            if (cfg && (cfg.model === 'only_couples' || cfg.onlyCouples)) {
+                const p = cfg.couplePrice || prod.price || 689000;
+                const maxG = prod.maxGuests || 20;
+                let opts = '';
+                for (let i = 2; i <= maxG; i += 2) {
+                    const couples = i / 2;
+                    const totalP = p * couples;
+                    const label = couples === 1
+                        ? `2 personas (1 Pareja · $${p.toLocaleString('es-CO')} COP)`
+                        : `${i} personas (${couples} Parejas · $${totalP.toLocaleString('es-CO')} COP)`;
+                    const isSel = selectedGuests ? selectedGuests === i : i === 2;
+                    opts += `<option value="${i}" ${isSel ? 'selected' : ''} style="background-color: #12351d; color: white;">${label}</option>`;
+                }
+                cardGuestsSelect.innerHTML = opts;
+            } else if (cfg && (cfg.model === 'min_guests_group' || (cfg.minGuests === 3 && !cfg.couplePrice))) {
+                const p = cfg.personPrice || prod.price;
+                const minG = cfg.minGuests || 3;
+                const maxG = prod.maxGuests || 20;
+                let opts = '';
+                for (let i = minG; i <= maxG; i++) {
+                    const isSel = (selectedGuests ? selectedGuests === i : i === minG);
+                    opts += `<option value="${i}" ${isSel ? 'selected' : ''} style="background-color: #12351d; color: white;">${i} ${i === 1 ? 'huésped' : 'huéspedes'} ($${p.toLocaleString('es-CO')} COP / pers)</option>`;
+                }
+                cardGuestsSelect.innerHTML = opts;
+            } else if (cfg && (cfg.model === 'package_couple_or_group' || (cfg.couplePrice && cfg.personPrice))) {
+                const maxG = prod.maxGuests || 20;
+                let opts = `<option value="2" ${(selectedGuests === 2 || !selectedGuests) ? 'selected' : ''} style="background-color: #12351d; color: white;">2 personas (Tarifa Pareja · $${cfg.couplePrice.toLocaleString('es-CO')} COP)</option>`;
+                for (let i = 3; i <= maxG; i++) {
+                    opts += `<option value="${i}" ${selectedGuests === i ? 'selected' : ''} style="background-color: #12351d; color: white;">${i} huéspedes ($${cfg.personPrice.toLocaleString('es-CO')} COP / pers)</option>`;
+                }
+                cardGuestsSelect.innerHTML = opts;
+            } else if (cfg && cfg.model === 'tiered' && Array.isArray(cfg.tiers)) {
+                cardGuestsSelect.innerHTML = cfg.tiers.map(t => `
+                    <option value="${t.min}" ${(selectedGuests >= t.min && selectedGuests <= t.max) ? 'selected' : ''} style="background-color: #12351d; color: white;">${t.label} ($${t.price.toLocaleString('es-CO')} COP / pers)</option>
+                `).join('');
+            } else if (cfg && cfg.model === 'per_person') {
+                const p = cfg.personPrice || prod.price;
+                const maxG = prod.maxGuests || 20;
+                let opts = '';
+                for (let i = 1; i <= maxG; i++) {
+                    opts += `<option value="${i}" ${selectedGuests === i ? 'selected' : ''} style="background-color: #12351d; color: white;">${i} ${i === 1 ? 'huésped' : 'huéspedes'} ($${p.toLocaleString('es-CO')} COP / pers)</option>`;
+                }
+                cardGuestsSelect.innerHTML = opts;
+            } else {
+                const maxG = prod.maxGuests || 20;
+                let opts = '';
+                for (let i = 1; i <= maxG; i++) {
+                    opts += `<option value="${i}" ${selectedGuests === i ? 'selected' : ''} style="background-color: #12351d; color: white;">${i} ${i === 1 ? 'huésped' : 'huéspedes'}</option>`;
+                }
+                cardGuestsSelect.innerHTML = opts;
+            }
+        };
 
         // Actualizar título, subtítulo, metadata
         const pageTitle = document.getElementById('booking-page-product-name');
@@ -1239,8 +2165,127 @@ document.addEventListener('DOMContentLoaded', async () => {
 
         if (pageTitle) pageTitle.textContent = product.title;
         if (pageSubtitle) pageSubtitle.textContent = product.subtitle;
+
+        // SEO Dinámico y Datos Estructurados para Google Rich Snippets
+        const cleanTitle = product.title || 'Experiencia Lago Calima';
+        document.title = `${cleanTitle} | Reserva | Conexión Eco Calima`;
+
+        const metaDescEl = document.getElementById('page-meta-desc');
+        if (metaDescEl && product.subtitle) {
+            metaDescEl.content = product.subtitle;
+        }
+
+        const ogTitleEl = document.getElementById('og-title');
+        if (ogTitleEl) ogTitleEl.content = `${cleanTitle} | Lago Calima`;
+
+        const ogDescEl = document.getElementById('og-desc');
+        if (ogDescEl && product.subtitle) ogDescEl.content = product.subtitle;
+
+        const ogImageEl = document.getElementById('og-image');
+        if (ogImageEl && product.image) {
+            ogImageEl.content = product.image.startsWith('http') ? product.image : (window.location.origin + '/' + product.image);
+        }
+
+        const twTitleEl = document.getElementById('tw-title');
+        if (twTitleEl) twTitleEl.content = `${cleanTitle} | Conexión Eco Calima`;
+
+        const twDescEl = document.getElementById('tw-desc');
+        if (twDescEl && product.subtitle) twDescEl.content = product.subtitle;
+
+        const twImageEl = document.getElementById('tw-image');
+        if (twImageEl && product.image) {
+            twImageEl.content = product.image.startsWith('http') ? product.image : (window.location.origin + '/' + product.image);
+        }
+
+        // Inyectar Schema.org JSON-LD para estrellas doradas en Google y migas de pan
+        const schemaEl = document.getElementById('product-schema-jsonld');
+        if (schemaEl) {
+            const catMap = {
+                'pasadia': { name: 'Pasadías', url: 'https://conexioneco.com/pasadias.html' },
+                'paquetes': { name: 'Paquetes', url: 'https://conexioneco.com/paquetes.html' },
+                'alojamiento': { name: 'Alojamientos', url: 'https://conexioneco.com/alojamientos.html' },
+                'deportes': { name: 'Aventura y Deportes', url: 'https://conexioneco.com/aventura.html' }
+            };
+            const catInfo = catMap[product.category] || { name: 'Catálogo', url: 'https://conexioneco.com/index.html#explorar' };
+            const prodImg = product.image ? (product.image.startsWith('http') ? product.image : (window.location.origin + '/' + product.image)) : "https://conexioneco.com/assets/LOGO.webp";
+
+            const schemaData = {
+                "@context": "https://schema.org",
+                "@graph": [
+                    {
+                        "@type": "Product",
+                        "name": product.title,
+                        "description": product.subtitle || product.description || "Experiencia turística en el Lago Calima",
+                        "image": [prodImg],
+                        "offers": {
+                            "@type": "Offer",
+                            "priceCurrency": "COP",
+                            "price": product.price,
+                            "availability": "https://schema.org/InStock",
+                            "url": window.location.href,
+                            "validFrom": new Date().toISOString().split('T')[0]
+                        },
+                        "aggregateRating": {
+                            "@type": "AggregateRating",
+                            "ratingValue": product.rating ? product.rating.toFixed(1) : "5.0",
+                            "reviewCount": product.reviewsCount ? String(product.reviewsCount) : "1",
+                            "bestRating": "5",
+                            "worstRating": "1"
+                        }
+                    },
+                    {
+                        "@type": "BreadcrumbList",
+                        "itemListElement": [
+                            {
+                                "@type": "ListItem",
+                                "position": 1,
+                                "name": "Inicio",
+                                "item": "https://conexioneco.com/"
+                            },
+                            {
+                                "@type": "ListItem",
+                                "position": 2,
+                                "name": catInfo.name,
+                                "item": catInfo.url
+                            },
+                            {
+                                "@type": "ListItem",
+                                "position": 3,
+                                "name": product.title,
+                                "item": window.location.href
+                            }
+                        ]
+                    }
+                ]
+            };
+            schemaEl.textContent = JSON.stringify(schemaData);
+        }
+
+        const formatDescriptionParagraphs = (rawText) => {
+            if (!rawText) return '';
+            // Si ya contiene saltos de línea explícitos
+            if (rawText.includes('\n')) {
+                return rawText.split(/\r?\n+/).filter(Boolean).map(p => `<p>${p.trim()}</p>`).join('');
+            }
+            // Si es un texto largo continuo sin saltos, estructurarlo en párrafos naturales
+            if (rawText.length > 200) {
+                const sentences = rawText.match(/[^.!?]+[.!?]+/g);
+                if (sentences && sentences.length >= 3) {
+                    const mid = Math.ceil(sentences.length / 2);
+                    const p1 = sentences.slice(0, mid).join(' ').trim();
+                    const p2 = sentences.slice(mid).join(' ').trim();
+                    return `<p>${p1}</p><p>${p2}</p>`;
+                }
+            }
+            return `<p>${rawText}</p>`;
+        };
+
         pageSubtitleCopies.forEach((node) => {
-            node.textContent = product.subtitle;
+            if (node.tagName === 'P') {
+                node.textContent = product.subtitle;
+            } else {
+                node.innerHTML = formatDescriptionParagraphs(product.subtitle);
+            }
         });
 
         // Mostrar centro turístico aliado
@@ -1260,97 +2305,138 @@ document.addEventListener('DOMContentLoaded', async () => {
                 pageSubtitle.parentElement.appendChild(container);
             }
         }
-
-        // Renderizar Highlights (USPs) dinámicos en tarjetas según la categoría
-        const highlightsContainer = document.getElementById('booking-page-highlights');
-        if (highlightsContainer) {
-            let highlightsData = [];
-
-            if (product.category === 'pasadia') {
-                highlightsData = [
-                    {
-                        icon: `<svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"/></svg>`,
-                        title: "Experiencia Guiada & Todo Incluido",
-                        desc: "Punto de encuentro en Calima Darién con acompañamiento de guías locales certificados y logística garantizada."
-                    },
-                    {
-                        icon: `<svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>`,
-                        title: "Operador Certificado & Póliza Médica",
-                        desc: "Cumple con las normas RNT de ecoturismo e incluye seguro médico activo contra todo riesgo."
-                    },
-                    {
-                        icon: `<svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg>`,
-                        title: "Cancelación Flexible",
-                        desc: "Cancela o reprograma de forma gratuita hasta 48 horas antes del inicio de tu pasadía."
-                    }
-                ];
-            } else if (product.category === 'deportes') {
-                highlightsData = [
-                    {
-                        icon: `<svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>`,
-                        title: "Instructores Profesionales & Equipo Completo",
-                        desc: "Equipo náutico de última generación, chalecos salvavidas e instrucción técnica en agua."
-                    },
-                    {
-                        icon: `<svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>`,
-                        title: "Seguridad Náutica & Póliza de Seguro",
-                        desc: "Lancha de apoyo continuo y cobertura médica completa de asistencia en agua."
-                    },
-                    {
-                        icon: `<svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z"/></svg>`,
-                        title: "Garantía Climática de Reprogramación",
-                        desc: "Reprogramación sin costo en caso de condiciones de viento o lluvia no aptas."
-                    }
-                ];
+        // Sincronizar Ficha Rápida (Badges)
+        const specDuration = document.getElementById('spec-duration-val');
+        if (specDuration) {
+            if (product.duration) {
+                specDuration.textContent = product.duration;
             } else if (product.category === 'paquetes') {
-                highlightsData = [
-                    {
-                        icon: `<svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>`,
-                        title: "Paquete Multiexperiencia Integrado",
-                        desc: "Combina estancia, tours en pontón por el lago, gastronomía típica y guianza arqueológica."
-                    },
-                    {
-                        icon: `<svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>`,
-                        title: "Reserva Garantizada & Cobertura Total",
-                        desc: "Atención personalizada 24/7 de nuestro equipo local y seguro de asistencia de viaje."
-                    },
-                    {
-                        icon: `<svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg>`,
-                        title: "Cancelación Flexible",
-                        desc: "Cancela de forma gratuita hasta 48 horas antes del inicio de tu paquete."
-                    }
-                ];
+                const n = product.packageNights || 2;
+                specDuration.textContent = `${n + 1} Días / ${n} ${n === 1 ? 'Noche' : 'Noches'}`;
+            } else if (product.category === 'alojamiento') {
+                specDuration.textContent = 'Por Noche';
             } else {
-                highlightsData = [
-                    {
-                        icon: `<svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>`,
-                        title: "Alojamiento Verificado & Confort Premium",
-                        desc: "Propiedad inspeccionada con excelentes comodidades, privacidad y vistas privilegiadas al Lago Calima."
-                    },
-                    {
-                        icon: `<svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>`,
-                        title: "Operador Certificado",
-                        desc: "Cumple con las normas nacionales de turismo y protocolos de bioseguridad y protección al viajero."
-                    },
-                    {
-                        icon: `<svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg>`,
-                        title: "Cancelación Flexible",
-                        desc: "Cancela de forma gratuita hasta 48 horas antes del check-in."
-                    }
-                ];
+                specDuration.textContent = 'Día Completo';
             }
+        }
+        const specGroup = document.getElementById('spec-group-val');
+        if (specGroup) {
+            specGroup.textContent = product.capacity ? `Hasta ${product.capacity} pers` : '1 - 10 pers';
+        }
 
-            highlightsContainer.innerHTML = highlightsData.map(h => `
-                <div class="highlight-item-card" style="display: flex; gap: 16px; align-items: flex-start; padding: 14px 18px; background: rgba(255,255,255,0.025); border-radius: 12px; transition: transform 0.2s ease;">
-                    <div class="highlight-icon-wrapper" style="width: 42px; height: 42px; border-radius: 10px; background: rgba(251,191,36,0.12); display: flex; align-items: center; justify-content: center; color: var(--accent-gold); flex-shrink: 0; box-shadow: 0 4px 12px rgba(251,191,36,0.15);">
-                        ${h.icon}
-                    </div>
-                    <div class="highlight-text" style="flex: 1;">
-                        <strong style="display: block; color: var(--white); font-size: 0.98rem; font-weight: 700; margin-bottom: 3px;">${h.title}</strong>
-                        <p style="color: rgba(255,255,255,0.7); font-size: 0.86rem; margin: 0; line-height: 1.45;">${h.desc}</p>
-                    </div>
-                </div>
-            `).join('');
+        // Configurar selector de fechas de la tarjeta sticky según el tipo de experiencia
+        const cardCheckinWrap = document.getElementById('card-checkin-wrapper');
+        const cardCheckoutWrap = document.getElementById('card-checkout-wrapper');
+        const cardSingleDateWrap = document.getElementById('card-single-date-wrapper');
+        const isLodging = product.category === 'alojamiento' || (product.priceType === 'night' && product.category !== 'pasadia' && product.category !== 'deportes');
+        const isPackage = product.category === 'paquetes';
+        const isRangeDate = isLodging || isPackage;
+        const pkgNights = getPackageNights(product);
+
+        if (isRangeDate) {
+            if (cardCheckinWrap) cardCheckinWrap.style.display = 'flex';
+            if (cardCheckoutWrap) cardCheckoutWrap.style.display = 'flex';
+            if (cardSingleDateWrap) cardSingleDateWrap.style.display = 'none';
+            const checkinInput = document.getElementById('w-card-checkin');
+            const checkoutInput = document.getElementById('w-card-checkout');
+            if (checkinInput) checkinInput.value = checkoutState.checkin;
+            if (isPackage && checkinInput && checkinInput.value) {
+                const cin = new Date(checkinInput.value + 'T00:00:00');
+                cin.setDate(cin.getDate() + pkgNights);
+                checkoutState.checkout = formatDate(cin);
+            }
+            if (checkoutInput) checkoutInput.value = checkoutState.checkout;
+            if (isPackage && checkoutInput) {
+                checkoutInput.readOnly = true;
+                checkoutInput.style.opacity = '0.9';
+                checkoutInput.style.cursor = 'default';
+                checkoutInput.title = `Salida automática: ${pkgNights} noche(s) de paquete`;
+            }
+        } else {
+            if (cardCheckinWrap) cardCheckinWrap.style.display = 'none';
+            if (cardCheckoutWrap) cardCheckoutWrap.style.display = 'none';
+            if (cardSingleDateWrap) cardSingleDateWrap.style.display = 'flex';
+            const singleDateInput = document.getElementById('w-card-singledate');
+            if (singleDateInput) singleDateInput.value = checkoutState.singleDate;
+        }
+
+        // Listener de cambios en selector de fecha / huéspedes
+        const cardGuestsSelect = document.getElementById('w-card-guests');
+        if (cardGuestsSelect) {
+            populateGuestsDropdown(cardGuestsSelect, product, checkoutState.guests);
+
+            cardGuestsSelect.addEventListener('change', (e) => {
+                const val = parseInt(e.target.value, 10);
+                if (!isNaN(val) && val > 0) {
+                    checkoutState.guests = val;
+                    checkoutState.children = 0;
+                    const lbl = document.getElementById('lbl-adults');
+                    if (lbl) lbl.textContent = val;
+                    const lblC = document.getElementById('lbl-child');
+                    if (lblC) lblC.textContent = 0;
+                    updateStickyCalculator();
+                }
+            });
+        }
+
+        const cardCheckinInput = document.getElementById('w-card-checkin');
+        if (cardCheckinInput) {
+            cardCheckinInput.addEventListener('change', (e) => {
+                checkoutState.checkin = e.target.value;
+                const cout = document.getElementById('w-card-checkout');
+                if (isPackage) {
+                    const cin = new Date(e.target.value + 'T00:00:00');
+                    cin.setDate(cin.getDate() + pkgNights);
+                    const yyyy = cin.getFullYear();
+                    const mm = String(cin.getMonth() + 1).padStart(2, '0');
+                    const dd = String(cin.getDate()).padStart(2, '0');
+                    if (cout) cout.value = `${yyyy}-${mm}-${dd}`;
+                    checkoutState.checkout = `${yyyy}-${mm}-${dd}`;
+                } else if (cout && (!cout.value || cout.value <= e.target.value)) {
+                    const nextDay = new Date(e.target.value + 'T00:00:00');
+                    nextDay.setDate(nextDay.getDate() + 1);
+                    const yyyy = nextDay.getFullYear();
+                    const mm = String(nextDay.getMonth() + 1).padStart(2, '0');
+                    const dd = String(nextDay.getDate()).padStart(2, '0');
+                    cout.value = `${yyyy}-${mm}-${dd}`;
+                    checkoutState.checkout = cout.value;
+                }
+                updateStickyCalculator();
+            });
+        }
+
+        const cardCheckoutInput = document.getElementById('w-card-checkout');
+        if (cardCheckoutInput && !isPackage) {
+            cardCheckoutInput.addEventListener('change', (e) => {
+                checkoutState.checkout = e.target.value;
+                updateStickyCalculator();
+            });
+        }
+
+        const cardSingleDateInput = document.getElementById('w-card-singledate');
+        if (cardSingleDateInput) {
+            cardSingleDateInput.addEventListener('change', (e) => {
+                checkoutState.singleDate = e.target.value;
+                updateStickyCalculator();
+            });
+        }
+
+        // Actualizar cotizador de inmediato
+        updateStickyCalculator();
+
+        // Inicializar interactividad de Acordeones Modulares
+        if (!window._accordionInitialized) {
+            window._accordionInitialized = true;
+            document.addEventListener('click', (e) => {
+                const header = e.target.closest('.accordion-header');
+                if (!header) return;
+                e.preventDefault();
+                const item = header.closest('.accordion-item');
+                if (!item) return;
+                const isOpen = item.classList.contains('is-open');
+                item.classList.toggle('is-open', !isOpen);
+                header.setAttribute('aria-expanded', !isOpen ? 'true' : 'false');
+            });
         }
 
         // Renderizar descripción detallada del servicio con diseño enriquecido
@@ -1362,7 +2448,104 @@ document.addEventListener('DOMContentLoaded', async () => {
             const normalizeText = (str) => (str || '').toLowerCase().replace(/\s+/g, ' ').replace(/[.,;:!\-]/g, '').trim();
             const cleanSubNorm = normalizeText(product.subtitle);
 
-            // Parser Inteligente de Secciones (Ficha Técnica, Incluye, No incluye, Recomendaciones)
+            // Parser Inteligente de Secciones (Ficha Técnica, Incluye, No incluye, Recomendaciones) - Estilo Minimalista Elegante de Lujo (5 Estrellas)
+            const getItemIcon = (text) => {
+                const t = text.toLowerCase();
+                if (t.includes('alojamiento') || t.includes('noche') || t.includes('hotel') || t.includes('habitación') || t.includes('cabaña') || t.includes('glamping')) {
+                    return `<svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 4v16"/><path d="M2 8h18a2 2 0 0 1 2 2v10"/><path d="M2 17h20"/><path d="M6 8v9"/></svg>`;
+                }
+                if (t.includes('desayuno') || t.includes('almuerzo') || t.includes('comida') || t.includes('gastronom') || t.includes('refrigerio') || t.includes('cena')) {
+                    return `<svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8h1a4 4 0 0 1 0 8h-1"/><path d="M2 8h16v9a4 4 0 0 1-4 4H6a4 4 0 0 1-4-4V8z"/><line x1="6" y1="1" x2="6" y2="4"/><line x1="10" y1="1" x2="10" y2="4"/><line x1="14" y1="1" x2="14" y2="4"/></svg>`;
+                }
+                if (t.includes('jetski') || t.includes('moto') || t.includes('lancha') || t.includes('pontón') || t.includes('embarcacion')) {
+                    return `<svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12h20"/><path d="M20 12l-2-5H6L4 12"/><path d="M4 12c2 4 6 4 8 0 2 4 6 4 8 0"/><circle cx="12" cy="7" r="1.5"/></svg>`;
+                }
+                if (t.includes('kayak') || t.includes('paddle') || t.includes('acuátic') || t.includes('agua') || t.includes('lago')) {
+                    return `<svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 6c.6.5 1.2 1 2.5 1C7 7 7 5 9.5 5c2.6 0 2.4 2 5 2 2.5 0 2.5-2 5-2 1.3 0 1.9.5 2.5 1"/><path d="M2 12c.6.5 1.2 1 2.5 1 2.5 0 2.5-2 5-2 2.6 0 2.4 2 5 2 2.5 0 2.5-2 5-2 1.3 0 1.9.5 2.5 1"/><path d="M2 18c.6.5 1.2 1 2.5 1 2.5 0 2.5-2 5-2 2.6 0 2.4 2 5 2 2.5 0 2.5-2 5-2 1.3 0 1.9.5 2.5 1"/></svg>`;
+                }
+                if (t.includes('seguro') || t.includes('póliza') || t.includes('asistencia') || t.includes('médic')) {
+                    return `<svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><polyline points="9 12 11 14 15 10"/></svg>`;
+                }
+                if (t.includes('guía') || t.includes('instructor') || t.includes('orientador') || t.includes('acompañamiento')) {
+                    return `<svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"/></svg>`;
+                }
+                if (t.includes('jacuzzi') || t.includes('piscina') || t.includes('spa') || t.includes('masaje') || t.includes('wellness')) {
+                    return `<svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6 6.5 3.5a1.5 1.5 0 0 0-2.12 0l-.88.88a1.5 1.5 0 0 0 0 2.12L6 9"/><path d="M12 12a4 4 0 0 0 4-4v-1a4 4 0 0 0-8 0v1a4 4 0 0 0 4 4Z"/><path d="M12 16c-3.3 0-6 1.8-6 4v1h12v-1c0-2.2-2.7-4-6-4Z"/></svg>`;
+                }
+                if (t.includes('entrada') || t.includes('museo') || t.includes('reserva') || t.includes('ticket')) {
+                    return `<svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="20" height="14" x="2" y="5" rx="2"/><line x1="2" x2="22" y1="10" y2="10"/></svg>`;
+                }
+                return `<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>`;
+            };
+
+            const getPackIcon = (text) => {
+                const t = text.toLowerCase();
+                if (t.includes('solar') || t.includes('bloqueador') || t.includes('protector')) {
+                    return `<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>`;
+                }
+                if (t.includes('ropa') || t.includes('secado') || t.includes('vestir') || t.includes('cambio')) {
+                    return `<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.38 3.46 16 2a4 4 0 0 1-8 0L3.62 3.46a2 2 0 0 0-1.34 2.23l.58 3.47a1 1 0 0 0 .99.84H6v10c0 1.1.9 2 2 2h8a2 2 0 0 0 2-2V10h2.15a1 1 0 0 0 .99-.84l.58-3.47a2 2 0 0 0-1.34-2.23z"/></svg>`;
+                }
+                if (t.includes('gafas') || t.includes('lentes')) {
+                    return `<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="15" r="4"/><circle cx="18" cy="15" r="4"/><path d="M14 15a2 2 0 0 0-4 0"/><path d="M2.5 13 5 7c.7-1.3 1.4-2 3-2"/><path d="M21.5 13 19 7c-.7-1.3-1.4-2-3-2"/></svg>`;
+                }
+                if (t.includes('cámara') || t.includes('camara') || t.includes('foto')) {
+                    return `<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/><circle cx="12" cy="13" r="3"/></svg>`;
+                }
+                if (t.includes('zapato') || t.includes('calzado') || t.includes('tenis') || t.includes('sandalia')) {
+                    return `<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m3 19 18 0"/><path d="M5 19V9a2 2 0 0 1 2-2h4l4 5h6v7"/></svg>`;
+                }
+                if (t.includes('agua') || t.includes('hidratación') || t.includes('termo')) {
+                    return `<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"/></svg>`;
+                }
+                return `<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg>`;
+            };
+
+            // Iconos inteligentes para waypoints de la ruta
+            const getRouteWaypointIcon = (name, index, isLast) => {
+                const n = (name || '').toLowerCase();
+                if (index === 0 || n.includes('calima darién') || n.includes('punto de partida') || n.includes('inicio')) {
+                    return `<svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#34d399" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/><line x1="4" y1="22" x2="4" y2="15"/></svg>`;
+                }
+                if (n.includes('cascada') || n.includes('río') || n.includes('rio') || n.includes('caimo') || n.includes('encanto') || n.includes('poceta') || n.includes('agua')) {
+                    return `<svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#60a5fa" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"/></svg>`;
+                }
+                if (n.includes('mirador') || n.includes('castillo') || n.includes('tribuna') || n.includes('cima') || n.includes('montaña')) {
+                    return `<svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#dfa135" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m8 3 4 8 5-5 5 15H2L8 3z"/></svg>`;
+                }
+                if (n.includes('vereda') || n.includes('cristalina') || n.includes('bosque') || n.includes('sendero') || n.includes('vergel') || n.includes('santa elena')) {
+                    return `<svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#34d399" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 3.5 1 9.2A7 7 0 0 1 11 20z"/><path d="m5 19 6-6"/></svg>`;
+                }
+                if (isLast) {
+                    return `<svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#dfa135" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="6"/><path d="M15.477 12.89 17 22l-5-3-5 3 1.523-9.11"/></svg>`;
+                }
+                return `<svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#34d399" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="3"/></svg>`;
+            };
+
+            // Iconos inteligentes para ficha técnica de sendero
+            const getTechSpecIcon = (text) => {
+                const t = (text || '').toLowerCase();
+                if (t.includes('altitud') || t.includes('msnm') || t.includes('s. n. m')) {
+                    return `<svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#34d399" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m8 3 4 8 5-5 5 15H2L8 3z"/></svg>`;
+                }
+                if (t.includes('desnivel')) {
+                    return `<svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#dfa135" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 7 13.5 15.5 8.5 10.5 2 17"/><polyline points="16 7 22 7 22 13"/></svg>`;
+                }
+                if (t.includes('distancia') || t.includes('km')) {
+                    return `<svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#60a5fa" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="19" r="3"/><path d="M9 19h8.5a3.5 3.5 0 0 0 0-7h-11a3.5 3.5 0 0 1 0-7H15"/><circle cx="18" cy="5" r="3"/></svg>`;
+                }
+                if (t.includes('duración') || t.includes('duracion') || t.includes('horas') || t.includes('tiempo')) {
+                    return `<svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#a78bfa" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>`;
+                }
+                if (t.includes('dificultad') || t.includes('nivel') || t.includes('exigencia')) {
+                    return `<svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#f87171" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2 3 14h9l-1 8 10-12h-9l1-8z"/></svg>`;
+                }
+                if (t.includes('cupo') || t.includes('salidas') || t.includes('personas') || t.includes('ubicación') || t.includes('ubicacion')) {
+                    return `<svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#34d399" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>`;
+                }
+                return `<svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>`;
+            };
+
             const parseRichDescription = (rawText) => {
                 const lines = rawText.split('\n').map(l => l.trim()).filter(l => l.length > 0);
 
@@ -1372,6 +2555,8 @@ document.addEventListener('DOMContentLoaded', async () => {
                 let incluyeList = [];
                 let noIncluyeList = [];
                 let recomendacionesList = [];
+                let techSpecsList = [];
+                let routeRawLines = [];
                 let generalParagraphs = [];
 
                 let currentSec = 'general';
@@ -1380,8 +2565,23 @@ document.addEventListener('DOMContentLoaded', async () => {
                     const lower = line.toLowerCase();
                     const lineNorm = normalizeText(line);
 
-                    // Evitar repetir la frase del subtítulo si viene al inicio del cuerpo
                     if (cleanSubNorm && (lineNorm === cleanSubNorm || lineNorm.startsWith(cleanSubNorm) || cleanSubNorm.startsWith(lineNorm))) {
+                        return;
+                    }
+
+                    // Detección de Sección Ruta
+                    if (lower.startsWith('ruta:') || lower === 'ruta' || lower.startsWith('ruta del recorrido') || lower.startsWith('📍 ruta')) {
+                        currentSec = 'ruta';
+                        const afterRuta = line.replace(/^[📍\s]*ruta(\s*del\s*recorrido)?[:\-]?\s*/i, '').trim();
+                        if (afterRuta) {
+                            routeRawLines.push(afterRuta);
+                        }
+                        return;
+                    }
+
+                    // Detección de Ficha Técnica / Detalles Técnicos
+                    if (lower.includes('detalles técnicos') || lower.includes('detalles tecnicos') || lower.includes('información del recorrido') || lower.includes('informacion del recorrido') || lower.includes('ficha técnica') || lower.includes('ficha tecnica')) {
+                        currentSec = 'tech_specs';
                         return;
                     }
 
@@ -1398,7 +2598,6 @@ document.addEventListener('DOMContentLoaded', async () => {
                         return;
                     }
 
-                    // Detectar encabezados de sección (verificar 'no incluye' antes de 'incluye')
                     if (lower.includes('no incluye') || lower.includes('no-incluye') || lower.startsWith('❌') || lower.includes('exclusiones')) {
                         currentSec = 'no_incluye';
                         return;
@@ -1407,12 +2606,17 @@ document.addEventListener('DOMContentLoaded', async () => {
                         currentSec = 'incluye';
                         return;
                     }
-                    if (lower.includes('recomendacion') || lower.startsWith('💡')) {
+                    if (lower.includes('recomendacion') || lower.startsWith('💡') || lower.includes('qué llevar') || lower.includes('que llevar')) {
                         currentSec = 'recomendaciones';
                         return;
                     }
 
-                    if (currentSec === 'incluye') {
+                    if (currentSec === 'ruta') {
+                        routeRawLines.push(line);
+                    } else if (currentSec === 'tech_specs') {
+                        const clean = line.replace(/^[\-•●\s]+/, '').trim();
+                        if (clean) techSpecsList.push(clean);
+                    } else if (currentSec === 'incluye') {
                         const clean = line.replace(/^[\-•✅✓\s]+/, '').trim();
                         if (clean) incluyeList.push(clean);
                     } else if (currentSec === 'no_incluye') {
@@ -1422,121 +2626,253 @@ document.addEventListener('DOMContentLoaded', async () => {
                         const clean = line.replace(/^[\-•💡\s]+/, '').trim();
                         if (clean) recomendacionesList.push(clean);
                     } else {
-                        generalParagraphs.push(line);
+                        // Si una línea en general contiene flechas de ruta directas
+                        if (line.includes('→') || line.includes('➔') || line.includes('->')) {
+                            routeRawLines.push(line);
+                            return;
+                        }
+
+                        const cleanLine = line.trim();
+                        // Ignorar subtítulos redundantes como "Descripción del recorrido" o "La experiencia"
+                        const lowerC = cleanLine.toLowerCase();
+                        if (lowerC === 'descripción del recorrido' || lowerC === 'descripcion del recorrido' || lowerC === 'la experiencia') {
+                            return;
+                        }
+                        if (!((lowerC.includes('noche') || lowerC.includes('día')) && cleanLine.length < 30 && !cleanLine.includes('.'))) {
+                            generalParagraphs.push(cleanLine);
+                        }
                     }
                 });
 
+                // Procesar waypoints de la ruta limpia
+                let routeWaypoints = [];
+                if (routeRawLines.length > 0) {
+                    const joinedRoute = routeRawLines.join(' ');
+                    routeWaypoints = joinedRoute
+                        .split(/[→➔\->–]+/)
+                        .map(s => s.replace(/^[\-•●\.\s]+|[\-•●\.\s]+$/g, '').trim())
+                        .filter(s => s.length > 1);
+                }
+
                 let html = '';
 
-                // 1. Párrafos generales introductorios
+                // 1. Párrafos descriptivos editoriales (si existen)
                 if (generalParagraphs.length > 0) {
-                    html += `<div style="margin-bottom: 22px;">${generalParagraphs.map(p => `<p class="description-body" style="font-size: 0.96rem; color: rgba(255,255,255,0.85); line-height: 1.6; margin-bottom: 12px;">${p}</p>`).join('')}</div>`;
+                    html += `
+                    <div style="margin-bottom: 16px;">
+                        ${generalParagraphs.map(p => `<p class="description-body" style="font-size: 0.94rem; color: rgba(255,255,255,0.88); line-height: 1.65; margin-bottom: 9px; font-weight: 400;">${p}</p>`).join('')}
+                    </div>`;
                 }
 
-                // 2. Ficha Técnica Rápida en Layout Equilibrado (Sin bordes de tarjeta)
-                if (timeGeneral || perfil || exigencia) {
-                    html += `<div style="display: flex; flex-direction: column; gap: 12px; margin-bottom: 25px;">`;
+                // 2. PROTAGONISMO DE LA RUTA (Card de Alto Impacto Visual y Travesía)
+                if (routeWaypoints.length > 0) {
+                    const startWaypoint = routeWaypoints[0];
+                    const endWaypoint = routeWaypoints[routeWaypoints.length - 1];
 
-                    // Fila 1: Horario + Exigencia Física (Lado a Lado)
-                    if (timeGeneral || exigencia) {
-                        html += `
-                        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px;">
-                            ${timeGeneral ? `
-                                <div style="background: rgba(255,255,255,0.03); border-radius: 14px; padding: 14px 18px; display: flex; align-items: center; gap: 14px; box-shadow: 0 4px 14px rgba(0,0,0,0.15);">
-                                    <div style="width: 44px; height: 44px; border-radius: 12px; background: rgba(251,191,36,0.12); display: flex; align-items: center; justify-content: center; color: #fbbf24; flex-shrink: 0; box-shadow: 0 4px 12px rgba(251,191,36,0.15);">
-                                        <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
-                                    </div>
-                                    <div>
-                                        <span style="display: block; font-size: 0.72rem; color: #fbbf24; text-transform: uppercase; font-weight: 800; letter-spacing: 0.8px; margin-bottom: 2px;">Horario General</span>
-                                        <strong style="font-size: 0.95rem; color: #fff; font-weight: 700;">${timeGeneral}</strong>
-                                    </div>
-                                </div>` : ''}
-                            ${exigencia ? `
-                                <div style="background: rgba(255,255,255,0.03); border-radius: 14px; padding: 14px 18px; display: flex; align-items: center; gap: 14px; box-shadow: 0 4px 14px rgba(0,0,0,0.15);">
-                                    <div style="width: 44px; height: 44px; border-radius: 12px; background: rgba(251,191,36,0.12); display: flex; align-items: center; justify-content: center; color: #fbbf24; flex-shrink: 0; box-shadow: 0 4px 12px rgba(251,191,36,0.15);">
-                                        <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
-                                    </div>
-                                    <div>
-                                        <span style="display: block; font-size: 0.72rem; color: #fbbf24; text-transform: uppercase; font-weight: 800; letter-spacing: 0.8px; margin-bottom: 2px;">Exigencia Física</span>
-                                        <strong style="font-size: 0.95rem; color: #fff; font-weight: 700;">${exigencia}</strong>
-                                    </div>
-                                </div>` : ''}
-                        </div>`;
-                    }
+                    const getStationDetails = (name, index, total) => {
+                        const n = (name || '').toLowerCase();
+                        const isFirst = index === 0;
+                        const isLast = index === total - 1;
 
-                    // Fila 2: Perfil del Viajero (Tarjeta Ancha)
-                    if (perfil) {
-                        html += `
-                        <div style="background: rgba(255,255,255,0.03); border-radius: 14px; padding: 14px 18px; display: flex; align-items: center; gap: 14px; box-shadow: 0 4px 14px rgba(0,0,0,0.15);">
-                            <div style="width: 44px; height: 44px; border-radius: 12px; background: rgba(52,211,153,0.12); display: flex; align-items: center; justify-content: center; color: #34d399; flex-shrink: 0; box-shadow: 0 4px 12px rgba(52,211,153,0.15);">
-                                <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+                        let role = isFirst ? 'Punto de Encuentro y Salida' : (isLast ? 'Destino Principal' : `Estación ${index + 1}`);
+                        let desc = 'Parada estratégica y guiada dentro del recorrido de naturaleza.';
+
+                        if (isFirst || n.includes('calima darién') || n.includes('partida')) {
+                            role = 'Punto de Encuentro y Salida';
+                            desc = 'Recepción del grupo en Calima Darién, registro, charla técnica de seguridad y abordaje del transporte hacia el sendero.';
+                        } else if (n.includes('cristalina') || n.includes('santa elena') || n.includes('vereda') || n.includes('vergel')) {
+                            role = 'Sendero Rural & Bosque Nativo';
+                            desc = 'Caminata guiada por caminos de montaña, rodeados de vegetación nativa, aire puro y paisajes campesinos tradicionales.';
+                        } else if (n.includes('castillo') || n.includes('tribuna') || n.includes('mirador')) {
+                            role = 'Mirador Panorámico';
+                            desc = 'Punto de contemplación con visual panorámica a la cordillera y valles circundantes. Momento ideal para fotografía.';
+                        } else if (n.includes('caimo') || n.includes('poza') || (n.includes('cascada') && !isLast)) {
+                            role = 'Cascada & Piscina Natural';
+                            desc = 'Inmersión en caída de agua natural y pozos cristalinos. Tiempo para refrescarse y disfrutar de la hidrografía del bosque.';
+                        } else if (isLast || n.includes('encanto')) {
+                            role = 'Destino Principal de la Travesía';
+                            desc = 'Llegada al punto culminante de la expedición: experiencia sensorial, baño de bosque (Shinrin-Yoku) y conexión total.';
+                        }
+
+                        return { role, desc };
+                    };
+
+                    html += `
+                    <div class="exp-route-card">
+                        <div class="exp-route-card-header">
+                            <div class="exp-route-title-wrap">
+                                <span class="exp-route-pin-glow">
+                                    <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2a8 8 0 0 0-8 8c0 5.25 8 12 8 12s8-6.75 8-12a8 8 0 0 0-8-8z"/><circle cx="12" cy="10" r="3"/></svg>
+                                </span>
+                                <div>
+                                    <h4 class="exp-route-main-title">Ruta y Travesía del Recorrido</h4>
+                                    <span class="exp-route-sub-badge">Itinerario Guiado por Estaciones Naturales</span>
+                                </div>
                             </div>
-                            <div style="flex: 1;">
-                                <span style="display: block; font-size: 0.72rem; color: #34d399; text-transform: uppercase; font-weight: 800; letter-spacing: 0.8px; margin-bottom: 2px;">Perfil del Viajero</span>
-                                <span style="font-size: 0.93rem; color: #e4e4e7; font-weight: 600; line-height: 1.4;">${perfil}</span>
-                            </div>
-                        </div>`;
-                    }
+                            <span class="exp-route-count-pill">${routeWaypoints.length} Estaciones Clave</span>
+                        </div>
 
-                    html += `</div>`;
+                        <div class="exp-route-summary-banner">
+                            <div class="exp-route-summary-point">
+                                <span class="exp-route-dot start"></span>
+                                <span class="exp-route-summary-label">Salida:</span>
+                                <strong class="exp-route-summary-val">${startWaypoint}</strong>
+                            </div>
+                            <div class="exp-route-summary-arrow">
+                                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="var(--accent-gold)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+                            </div>
+                            <div class="exp-route-summary-point">
+                                <span class="exp-route-dot end"></span>
+                                <span class="exp-route-summary-label">Destino:</span>
+                                <strong class="exp-route-summary-val gold">${endWaypoint}</strong>
+                            </div>
+                        </div>
+
+                        <div class="exp-route-timeline-track">
+                            ${routeWaypoints.map((wp, idx) => {
+                        const isFirst = idx === 0;
+                        const isLast = idx === routeWaypoints.length - 1;
+                        const stationClass = isFirst ? 'is-start' : (isLast ? 'is-end' : 'is-waypoint');
+                        const iconHtml = getRouteWaypointIcon(wp, idx, isLast);
+                        const { role, desc } = getStationDetails(wp, idx, routeWaypoints.length);
+
+                        return `
+                                <div class="exp-route-station ${stationClass}">
+                                    <div class="exp-station-marker-col">
+                                        <div class="exp-station-node">
+                                            <span>${String(idx + 1).padStart(2, '0')}</span>
+                                        </div>
+                                        ${!isLast ? `<div class="exp-station-connector-line"></div>` : ''}
+                                    </div>
+                                    <div class="exp-station-card">
+                                        <div class="exp-station-card-top">
+                                            <span class="exp-station-role-badge">${role}</span>
+                                            <span class="exp-station-icon-wrap">${iconHtml}</span>
+                                        </div>
+                                        <h5 class="exp-station-title">${wp}</h5>
+                                        <p class="exp-station-desc">${desc}</p>
+                                    </div>
+                                </div>`;
+                    }).join('')}
+                        </div>
+                    </div>`;
                 }
 
-                // 3. Experiencias & Qué Incluye (Tono de fondo uniforme)
+                // 3. Ficha Técnica del Sendero / Información del Recorrido (si existe)
+                if (techSpecsList.length > 0) {
+                    html += `
+                    <div class="exp-tech-specs-card">
+                        <div class="exp-tech-specs-header">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="m12 8 4 4-4 4M8 12h8"/></svg>
+                            Ficha Técnica de la Travesía
+                        </div>
+                        <div class="exp-tech-specs-grid">
+                            ${techSpecsList.map(spec => {
+                        let label = 'Detalle';
+                        let val = spec;
+                        if (spec.includes(':')) {
+                            const parts = spec.split(':');
+                            label = parts[0].trim();
+                            val = parts.slice(1).join(':').trim();
+                        }
+                        return `
+                                <div class="exp-tech-spec-item">
+                                    <div class="exp-tech-spec-icon">
+                                        ${getTechSpecIcon(label + ' ' + val)}
+                                    </div>
+                                    <div class="exp-tech-spec-content">
+                                        <span class="exp-tech-spec-label">${label}</span>
+                                        <span class="exp-tech-spec-value">${val}</span>
+                                    </div>
+                                </div>`;
+                    }).join('')}
+                        </div>
+                    </div>`;
+                }
+
+                // 4. Ficha de Metadata (Actividad y Perfil del Viajero)
+                if (exigencia || perfil) {
+                    html += `
+                    <div class="exp-meta-list">
+                        ${exigencia ? `
+                            <div class="exp-meta-row">
+                                <span class="exp-meta-tag emerald">
+                                    <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+                                    Actividad:
+                                </span>
+                                <span class="exp-meta-val">${exigencia}</span>
+                            </div>` : ''}
+                        ${perfil ? `
+                            <div class="exp-meta-row">
+                                <span class="exp-meta-tag gold">
+                                    <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+                                    Perfil:
+                                </span>
+                                <span class="exp-meta-val">${perfil.replace(/^viajeros\s+interesados\s+en\s+/i, '')}</span>
+                            </div>` : ''}
+                    </div>`;
+                }
+
+                // 5. Experiencias & Servicios Incluidos
                 if (incluyeList.length > 0) {
                     html += `
-                    <div style="margin-bottom: 25px;">
-                        <h4 style="font-size: 1rem; font-weight: 700; color: #fff; margin-bottom: 12px; display: flex; align-items: center; gap: 10px;">
-                            <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#10b981" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
-                            Experiencias & Servicios Incluidos
-                        </h4>
-                        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 10px;">
+                    <div class="exp-inclusions-section">
+                        <div class="exp-inclusions-header">
+                            <h4 class="exp-inclusions-title">
+                                <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+                                Servicios Incluidos
+                            </h4>
+                            <span class="exp-inclusions-badge">Todo Incluido</span>
+                        </div>
+                        <div class="exp-clean-list">
                             ${incluyeList.map(item => `
-                                <div style="background: rgba(255,255,255,0.025); border-radius: 10px; padding: 12px 16px; display: flex; align-items: center; gap: 12px;">
-                                    <span style="width: 22px; height: 22px; border-radius: 50%; background: rgba(16,185,129,0.2); color: #10b981; display: flex; align-items: center; justify-content: center; flex-shrink: 0;">
-                                        <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#10b981" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+                                <div class="exp-clean-item">
+                                    <span class="exp-check-icon">
+                                        <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
                                     </span>
-                                    <span style="font-size: 0.88rem; color: #e4e4e7; font-weight: 500;">${item}</span>
+                                    <span class="exp-cat-icon">
+                                        ${getItemIcon(item)}
+                                    </span>
+                                    <span class="exp-item-text">${item}</span>
                                 </div>
                             `).join('')}
                         </div>
                     </div>`;
                 }
 
-                // 4. No Incluye (Tono de fondo uniforme)
-                if (noIncluyeList.length > 0) {
-                    html += `
-                    <div style="margin-bottom: 25px;">
-                        <h4 style="font-size: 1rem; font-weight: 700; color: rgba(255,255,255,0.8); margin-bottom: 12px; display: flex; align-items: center; gap: 10px;">
-                            <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#ef4444" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/></svg>
-                            No Incluye
-                        </h4>
-                        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 10px;">
-                            ${noIncluyeList.map(item => `
-                                <div style="background: rgba(255,255,255,0.025); border-radius: 10px; padding: 12px 16px; display: flex; align-items: center; gap: 12px;">
-                                    <span style="width: 22px; height: 22px; border-radius: 50%; background: rgba(239,68,68,0.18); color: #ef4444; display: flex; align-items: center; justify-content: center; flex-shrink: 0;">
-                                        <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#ef4444" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
-                                    </span>
-                                    <span style="font-size: 0.86rem; color: rgba(255,255,255,0.7);">${item}</span>
-                                </div>
-                            `).join('')}
-                        </div>
-                    </div>`;
-                }
-
-                // 5. Recomendaciones para el Viajero (Tono de fondo uniforme)
+                // 6. Qué empacar en tu maleta & Tips
                 if (recomendacionesList.length > 0) {
                     html += `
-                    <div style="background: rgba(255,255,255,0.025); border-radius: 14px; padding: 16px 20px; margin-bottom: 20px;">
-                        <h4 style="font-size: 0.95rem; font-weight: 800; color: #fbbf24; margin: 0 0 12px 0; display: flex; align-items: center; gap: 8px;">
-                            <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fbbf24" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 14c.2-1 .7-1.7 1.5-2.5 1-.9 1.5-2.2 1.5-3.5A6 6 0 0 0 6 8c0 1 .2 2.2 1.5 3.5.7.7 1.3 1.5 1.5 2.5"/><path d="M9 18h6"/><path d="M10 22h4"/></svg>
-                            Recomendaciones para el Viajero
+                    <div class="exp-tips-section">
+                        <h4 class="exp-sub-title">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="var(--accent-gold)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 14c.2-1 .7-1.7 1.5-2.5 1-.9 1.5-2.2 1.5-3.5A6 6 0 0 0 6 8c0 1 .2 2.2 1.5 3.5.7.7 1.3 1.5 1.5 2.5"/><path d="M9 18h6"/><path d="M10 22h4"/></svg>
+                            Qué llevar en tu maleta
                         </h4>
-                        <div style="display: flex; flex-wrap: wrap; gap: 10px;">
+                        <div class="exp-tips-list">
                             ${recomendacionesList.map(rec => `
-                                <span style="background: rgba(255,255,255,0.04); border-radius: 20px; padding: 6px 14px; font-size: 0.84rem; color: #fef08a; font-weight: 500; display: inline-flex; align-items: center; gap: 8px;">
-                                    <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#fbbf24" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
-                                    ${rec}
-                                </span>
+                                <div class="exp-tip-item">
+                                    <span class="exp-tip-icon">${getPackIcon(rec)}</span>
+                                    <span>${rec}</span>
+                                </div>
+                            `).join('')}
+                        </div>
+                    </div>`;
+                }
+
+                // 7. No Incluye
+                if (noIncluyeList.length > 0) {
+                    html += `
+                    <div class="exp-no-include-section">
+                        <h4 class="exp-sub-title muted">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/></svg>
+                            No Incluye (Opcionales)
+                        </h4>
+                        <div class="exp-no-include-list">
+                            ${noIncluyeList.map(item => `
+                                <div class="exp-no-item">
+                                    <span class="exp-cross">✕</span>
+                                    <span>${item}</span>
+                                </div>
                             `).join('')}
                         </div>
                     </div>`;
@@ -1549,16 +2885,8 @@ document.addEventListener('DOMContentLoaded', async () => {
 
             if (formattedHtml) {
                 descriptionContainer.innerHTML = formattedHtml;
-                if (descriptionContainer.parentElement) {
-                    descriptionContainer.parentElement.style.display = 'block';
-                }
             } else {
                 descriptionContainer.innerHTML = '';
-                if (descriptionContainer.parentElement) {
-                    descriptionContainer.parentElement.style.borderBottom = 'none';
-                    descriptionContainer.parentElement.style.paddingBottom = '0';
-                    descriptionContainer.parentElement.style.marginBottom = '15px';
-                }
             }
         }
 
@@ -1572,373 +2900,406 @@ document.addEventListener('DOMContentLoaded', async () => {
             node.textContent = guestText;
         });
 
-        // Precios sticky card
-        if (cardPriceAmount) cardPriceAmount.textContent = `$${product.price.toLocaleString('es-CO')} COP`;
+        // Precios sticky card y barra móvil iniciales según modelo de precios
+        let initialDisplayPrice = product.price;
+        let initialUnitText = (product.category === 'alojamiento' || (product.priceType === 'night' && product.category !== 'pasadia' && product.category !== 'deportes')) ? '/ noche' : '/ persona';
+
+        if (pCfg) {
+            if (pCfg.model === 'only_couples' || pCfg.onlyCouples) {
+                initialDisplayPrice = pCfg.couplePrice || product.price;
+                initialUnitText = '/ pareja';
+            } else if (pCfg.model === 'package_couple_or_group' || (pCfg.couplePrice && pCfg.personPrice)) {
+                initialDisplayPrice = pCfg.couplePrice;
+                initialUnitText = '/ pareja';
+            } else if (pCfg.model === 'tiered' && Array.isArray(pCfg.tiers) && pCfg.tiers.length > 0) {
+                initialDisplayPrice = pCfg.tiers[0].price;
+                initialUnitText = '/ persona';
+            } else if (pCfg.model === 'per_person') {
+                initialDisplayPrice = pCfg.personPrice || product.price;
+                initialUnitText = '/ persona';
+            }
+        }
+
+        if (cardPriceAmount) cardPriceAmount.textContent = `$${initialDisplayPrice.toLocaleString('es-CO')} COP`;
         if (cardOldPrice) {
-            cardOldPrice.textContent = `$${Math.round(product.price * 1.25).toLocaleString('es-CO')} COP`;
+            cardOldPrice.textContent = `$${Math.round(initialDisplayPrice * 1.25).toLocaleString('es-CO')} COP`;
             cardOldPrice.style.display = 'inline';
         }
-        const unitText = (product.priceType === 'night' && product.category === 'alojamiento') ? '/ noche' : '/ persona';
-        if (cardPriceUnit) cardPriceUnit.textContent = unitText;
+        if (cardPriceUnit) cardPriceUnit.textContent = initialUnitText;
         if (cardRatingText) cardRatingText.textContent = `${product.rating.toFixed(1)} (${product.reviewsCount})`;
 
-        const calcLabel = document.getElementById('breakdown-calc-label');
-        const calcVal = document.getElementById('breakdown-calc-val');
-        const unitWord = (product.priceType === 'night' && product.category === 'alojamiento') ? 'noche' : 'persona';
-        if (calcLabel) calcLabel.textContent = `$${product.price.toLocaleString('es-CO')} COP x 1 ${unitWord}`;
-        if (calcVal) calcVal.textContent = `$${product.price.toLocaleString('es-CO')} COP`;
+        // Renderizar tabla oficial de tarifas en el contenido del producto
+        renderOfficialPricingWidget(product, checkoutState.guests || 2);
 
         // Mobile bar
-        if (mBarPriceAmount) mBarPriceAmount.textContent = `$${product.price.toLocaleString('es-CO')} COP`;
-        if (mBarPriceUnit) mBarPriceUnit.textContent = unitText;
-        if (mBarPriceUnit) mBarPriceUnit.textContent = unitText;
+        if (mBarPriceAmount) mBarPriceAmount.textContent = `$${initialDisplayPrice.toLocaleString('es-CO')} COP`;
+        if (mBarPriceUnit) mBarPriceUnit.textContent = initialUnitText;
         if (mBarRatingVal) mBarRatingVal.textContent = product.rating.toFixed(1);
 
         document.title = `Reservar ${product.title} | Conexión Eco Calima`;
 
-        // Renderizar fotos del grid
+        // Renderizar fotos del grid / galería
         const photoGrid = document.getElementById('booking-photo-grid');
         if (photoGrid) {
             let images = [];
-            if (product.gallery && Array.isArray(product.gallery)) {
+            if (product.gallery && Array.isArray(product.gallery) && product.gallery.length > 0) {
                 images = [...product.gallery];
+            } else if (product.images) {
+                if (Array.isArray(product.images) && product.images.length > 0) {
+                    images = [...product.images];
+                } else if (typeof product.images === 'string') {
+                    try {
+                        const parsed = JSON.parse(product.images);
+                        if (Array.isArray(parsed) && parsed.length > 0) images = parsed;
+                    } catch (e) { }
+                }
             }
-            if (images.length === 0) {
+            if (images.length === 0 && product.image) {
                 images.push(product.image);
             }
 
-            // Si el servicio es personalizado, no agregamos imágenes de relleno del sistema
-            const isCustom = product.id && product.id.startsWith('custom-');
-            if (!isCustom) {
-                const fallbacks = CATEGORY_GALLERY_FALLBACKS[product.category] || CATEGORY_GALLERY_FALLBACKS.alojamiento;
-                let fbIndex = 0;
-                while (images.length < 5) {
-                    const nextFb = fallbacks[fbIndex % fallbacks.length];
-                    if (!images.includes(nextFb)) {
-                        images.push(nextFb);
-                    } else {
-                        images.push(fallbacks[(fbIndex + 1) % fallbacks.length]);
-                    }
-                    fbIndex++;
+            // Asegurar que toda experiencia cuente con al menos 5 imágenes para galería completa y slider
+            const fallbacks = CATEGORY_GALLERY_FALLBACKS[product.category] || CATEGORY_GALLERY_FALLBACKS.alojamiento;
+            let fbIndex = 0;
+            while (images.length < 5) {
+                const nextFb = fallbacks[fbIndex % fallbacks.length];
+                if (!images.includes(nextFb)) {
+                    images.push(nextFb);
+                } else {
+                    images.push(fallbacks[(fbIndex + 1) % fallbacks.length]);
                 }
+                fbIndex++;
             }
 
-            if (images.length === 1) {
-                // Diseño con una sola imagen (para servicios personalizados)
-                photoGrid.innerHTML = `
-                    <div class="photo-item-main" style="grid-column: 1 / -1; grid-row: 1 / -1; border-radius: 12px; height: 100%;">
-                        <img src="${images[0]}" alt="${product.title} - Principal" style="border-radius: 12px; cursor: default;">
-                    </div>
-                `;
-            } else {
-                // Diseño de grilla de 5 fotos (Airbnb style) para servicios del sistema
-                photoGrid.innerHTML = `
-                    <div class="photo-item-main" style="border-top-left-radius: 12px; border-bottom-left-radius: 12px;">
-                        <img src="${images[0]}" alt="${product.title} - Principal">
-                    </div>
-                    <div class="photo-item-sub">
-                        <img src="${images[1]}" alt="${product.title} - 1">
-                    </div>
-                    <div class="photo-item-sub" style="border-top-right-radius: 12px;">
-                        <img src="${images[2]}" alt="${product.title} - 2">
-                    </div>
-                    <div class="photo-item-sub">
-                        <img src="${images[3]}" alt="${product.title} - 3">
-                    </div>
-                    <div class="photo-item-sub" style="border-bottom-right-radius: 12px;">
-                        <img src="${images[4]}" alt="${product.title} - 4">
-                    </div>
-                    <button type="button" class="btn-show-all-photos" id="btn-show-photos-lightbox" style="position: absolute; bottom: 20px; right: 20px; background: rgba(0,0,0,0.7); border: 1px solid rgba(255,255,255,0.25); color: white; border-radius: 8px; padding: 8px 14px; font-size: 0.85rem; font-weight: 600; cursor: pointer; display: flex; align-items: center; gap: 6px; z-index: 5;">
-                        <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
-                        Mostrar todas las fotos
-                    </button>
-                `;
+            // Inyectar las fotos en la grilla
+            photoGrid.innerHTML = `
+                <div class="photo-item-main" style="border-top-left-radius: 12px; border-bottom-left-radius: 12px;" onclick="if(window.openGalleryAtImage) window.openGalleryAtImage('${images[0]}')">
+                    <img src="${images[0]}" alt="${product.title} - Principal">
+                </div>
+                <div class="photo-item-sub" onclick="if(window.openGalleryAtImage) window.openGalleryAtImage('${images[1]}')">
+                    <img src="${images[1]}" alt="${product.title} - 1">
+                </div>
+                <div class="photo-item-sub" style="border-top-right-radius: 12px;" onclick="if(window.openGalleryAtImage) window.openGalleryAtImage('${images[2]}')">
+                    <img src="${images[2]}" alt="${product.title} - 2">
+                </div>
+                <div class="photo-item-sub" onclick="if(window.openGalleryAtImage) window.openGalleryAtImage('${images[3]}')">
+                    <img src="${images[3]}" alt="${product.title} - 3">
+                </div>
+                <div class="photo-item-sub" style="border-bottom-right-radius: 12px;" onclick="if(window.openGalleryAtImage) window.openGalleryAtImage('${images[4]}')">
+                    <img src="${images[4]}" alt="${product.title} - 4">
+                </div>
+                <button type="button" class="btn-show-all-photos" id="btn-show-photos-lightbox" style="position: absolute; bottom: 20px; right: 20px; background: rgba(0,0,0,0.78); backdrop-filter: blur(10px); border: 1px solid rgba(255,255,255,0.25); color: white; border-radius: 10px; padding: 8px 16px; font-size: 0.85rem; font-weight: 700; cursor: pointer; display: flex; align-items: center; gap: 7px; z-index: 5; box-shadow: 0 4px 15px rgba(0,0,0,0.4);">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
+                    Mostrar todas las fotos
+                </button>
+            `;
 
-                // Slideshow auto-rotation for mobile (scroll-snap native swipeable)
-                let autoScrollInterval = null;
-                let interactionTimeout = null;
+            // Configurar controles móviles interactivos
+            const dotsContainer = document.getElementById('gallery-pagination-dots');
+            const counterBadge = document.getElementById('gallery-mobile-counter');
+            const btnPrev = document.getElementById('gallery-mobile-prev');
+            const btnNext = document.getElementById('gallery-mobile-next');
 
-                const startAutoScroll = () => {
-                    if (autoScrollInterval) clearInterval(autoScrollInterval);
-                    autoScrollInterval = setInterval(() => {
-                        if (window.innerWidth <= 900) {
-                            const scrollWidth = photoGrid.offsetWidth;
-                            const maxScroll = photoGrid.scrollWidth - scrollWidth;
-                            let nextScroll = photoGrid.scrollLeft + scrollWidth;
+            if (dotsContainer) {
+                dotsContainer.innerHTML = images.map((_, i) =>
+                    `<span class="g-dot ${i === 0 ? 'active' : ''}" data-index="${i}"></span>`
+                ).join('');
 
-                            if (nextScroll > maxScroll + 5) {
-                                nextScroll = 0;
-                            }
+                const dots = dotsContainer.querySelectorAll('.g-dot');
+                dots.forEach(dot => {
+                    dot.addEventListener('click', (e) => {
+                        e.stopPropagation();
+                        const idx = parseInt(dot.dataset.index, 10);
+                        const scrollW = photoGrid.offsetWidth;
+                        photoGrid.scrollTo({
+                            left: idx * scrollW,
+                            behavior: 'smooth'
+                        });
+                    });
+                });
+            }
 
-                            photoGrid.scrollTo({
-                                left: nextScroll,
-                                behavior: 'smooth'
-                            });
-                        }
-                    }, 2000);
-                };
+            if (counterBadge) {
+                counterBadge.textContent = `1 / ${images.length}`;
+            }
 
-                // Floating Image Counter Indicator
-                const badge = document.createElement('div');
-                badge.className = 'gallery-counter-badge';
-                badge.textContent = `1 / ${images.length}`;
-                photoGrid.appendChild(badge);
+            const updateMobileGalleryState = () => {
+                const scrollW = photoGrid.offsetWidth;
+                if (scrollW > 0) {
+                    const scrollIndex = Math.min(images.length - 1, Math.max(0, Math.round(photoGrid.scrollLeft / scrollW)));
+                    if (counterBadge) counterBadge.textContent = `${scrollIndex + 1} / ${images.length}`;
 
-                const updateBadge = () => {
-                    if (photoGrid.offsetWidth > 0) {
-                        const scrollIndex = Math.round(photoGrid.scrollLeft / photoGrid.offsetWidth);
-                        badge.textContent = `${scrollIndex + 1} / ${images.length}`;
-                    }
-                };
-
-                photoGrid.addEventListener('scroll', updateBadge);
-
-                // Pause auto scroll on touch/interaction
-                const pauseAutoScroll = () => {
-                    if (autoScrollInterval) {
-                        clearInterval(autoScrollInterval);
-                        autoScrollInterval = null;
-                    }
-                    if (interactionTimeout) clearTimeout(interactionTimeout);
-                    // Restart auto-scroll after 5 seconds of no user interaction
-                    interactionTimeout = setTimeout(startAutoScroll, 5000);
-                };
-
-                photoGrid.addEventListener('touchstart', pauseAutoScroll, { passive: true });
-                photoGrid.addEventListener('mousedown', pauseAutoScroll);
-
-                // Initial start of scroll loop
-                startAutoScroll();
-
-                // Setup Gallery Lightbox Modal
-                const setupGalleryLightbox = () => {
-                    const btnShowAll = document.getElementById('btn-show-photos-lightbox');
-                    const lightbox = document.getElementById('modal-gallery-lightbox');
-                    const lightboxImg = document.getElementById('lightbox-img');
-                    const lightboxCaption = document.getElementById('lightbox-caption');
-                    const closeBtn = document.getElementById('close-gallery-lightbox');
-                    const prevBtn = document.getElementById('lightbox-prev');
-                    const nextBtn = document.getElementById('lightbox-next');
-                    const thumbsContainer = document.getElementById('lightbox-thumbs');
-
-                    if (!lightbox || !lightboxImg || !btnShowAll) return;
-
-                    let currentIdx = 0;
-
-                    // Dynamically populate thumbnails
-                    if (thumbsContainer) {
-                        thumbsContainer.innerHTML = '';
-                        images.forEach((src, idx) => {
-                            const thumbItem = document.createElement('div');
-                            thumbItem.className = 'lightbox-thumb-item';
-                            thumbItem.dataset.index = idx;
-                            thumbItem.innerHTML = `<img src="${src}" alt="Thumbnail ${idx + 1}">`;
-                            thumbItem.addEventListener('click', (e) => {
-                                e.stopPropagation();
-                                updateLightboxImage(idx);
-                            });
-                            thumbsContainer.appendChild(thumbItem);
+                    if (dotsContainer) {
+                        const dots = dotsContainer.querySelectorAll('.g-dot');
+                        dots.forEach((dot, i) => {
+                            dot.classList.toggle('active', i === scrollIndex);
                         });
                     }
+                }
+            };
 
-                    const updateLightboxImage = (index) => {
-                        currentIdx = index;
-                        lightboxImg.style.transform = 'scale(0.97)';
-                        lightboxImg.style.opacity = '0.4';
+            photoGrid.addEventListener('scroll', updateMobileGalleryState, { passive: true });
 
-                        setTimeout(() => {
-                            lightboxImg.src = images[currentIdx];
+            if (btnPrev) {
+                btnPrev.addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    const scrollW = photoGrid.offsetWidth;
+                    const nextLeft = Math.max(0, photoGrid.scrollLeft - scrollW);
+                    photoGrid.scrollTo({ left: nextLeft, behavior: 'smooth' });
+                });
+            }
 
-                            // Update Header Text & Counter
-                            const titleEl = document.getElementById('lightbox-header-title');
-                            const counterEl = document.getElementById('lightbox-header-counter');
-                            if (titleEl) titleEl.textContent = product.title;
-                            if (counterEl) counterEl.textContent = `${currentIdx + 1} / ${images.length}`;
+            if (btnNext) {
+                btnNext.addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    const scrollW = photoGrid.offsetWidth;
+                    const maxScroll = photoGrid.scrollWidth - scrollW;
+                    const nextLeft = photoGrid.scrollLeft + scrollW > maxScroll + 5 ? 0 : photoGrid.scrollLeft + scrollW;
+                    photoGrid.scrollTo({ left: nextLeft, behavior: 'smooth' });
+                });
+            }
 
-                            // Update active thumbnail
-                            if (thumbsContainer) {
-                                const thumbs = thumbsContainer.querySelectorAll('.lightbox-thumb-item');
-                                thumbs.forEach((thumb, tIdx) => {
-                                    if (tIdx === currentIdx) {
-                                        thumb.classList.add('active');
-                                        thumb.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'center' });
-                                    } else {
-                                        thumb.classList.remove('active');
-                                    }
-                                });
-                            }
+            // Exponer helper para abrir imagen específica
+            window.openGalleryAtImage = (imgSrc) => {
+                const fIdx = images.indexOf(imgSrc);
+                const targetIdx = fIdx >= 0 ? fIdx : 0;
+                const btnShow = document.getElementById('btn-show-photos-lightbox');
+                if (btnShow) {
+                    btnShow.click();
+                    setTimeout(() => {
+                        const thumbs = document.querySelectorAll('.lightbox-thumb-item');
+                        if (thumbs && thumbs[targetIdx]) thumbs[targetIdx].click();
+                    }, 50);
+                }
+            };
 
-                            lightboxImg.style.transform = 'translate3d(0, 0, 0) scale(1)';
-                            lightboxImg.style.opacity = '1';
-                        }, 150);
-                    };
+            // Setup Gallery Lightbox Modal
+            const setupGalleryLightbox = () => {
+                const btnShowAll = document.getElementById('btn-show-photos-lightbox');
+                const lightbox = document.getElementById('modal-gallery-lightbox');
+                const lightboxImg = document.getElementById('lightbox-img');
+                const lightboxCaption = document.getElementById('lightbox-caption');
+                const closeBtn = document.getElementById('close-gallery-lightbox');
+                const prevBtn = document.getElementById('lightbox-prev');
+                const nextBtn = document.getElementById('lightbox-next');
+                const thumbsContainer = document.getElementById('lightbox-thumbs');
 
-                    const openLightbox = (index) => {
-                        lightbox.style.display = 'flex';
-                        setTimeout(() => {
-                            lightbox.classList.add('show');
-                        }, 10);
-                        updateLightboxImage(index);
-                        document.body.style.overflow = 'hidden';
-                    };
+                if (!lightbox || !lightboxImg || !btnShowAll) return;
 
-                    const closeLightbox = () => {
-                        lightbox.classList.remove('show');
-                        setTimeout(() => {
-                            lightbox.style.display = 'none';
-                            document.body.style.overflow = '';
-                        }, 350);
-                    };
+                let currentIdx = 0;
 
-                    const showPrev = (e) => {
-                        if (e) e.stopPropagation();
-                        const newIdx = (currentIdx - 1 + images.length) % images.length;
-                        updateLightboxImage(newIdx);
-                    };
-
-                    const showNext = (e) => {
-                        if (e) e.stopPropagation();
-                        const newIdx = (currentIdx + 1) % images.length;
-                        updateLightboxImage(newIdx);
-                    };
-
-                    // Drag/Swipe Logic inside Lightbox
-                    const imgContainer = lightbox.querySelector('.lightbox-image-container');
-                    let swipeStartX = 0;
-                    let swipeStartY = 0;
-                    let swipeThreshold = 60;
-                    let isSwiping = false;
-
-                    // Touch support (mobile)
-                    imgContainer.addEventListener('touchstart', (e) => {
-                        swipeStartX = e.touches[0].clientX;
-                        swipeStartY = e.touches[0].clientY;
-                        isSwiping = true;
-                        lightboxImg.style.transition = 'none';
-                    }, { passive: true });
-
-                    imgContainer.addEventListener('touchmove', (e) => {
-                        if (!isSwiping) return;
-                        const currentX = e.touches[0].clientX;
-                        const currentY = e.touches[0].clientY;
-                        const diffX = currentX - swipeStartX;
-                        const diffY = currentY - swipeStartY;
-
-                        if (Math.abs(diffX) > Math.abs(diffY)) {
-                            lightboxImg.style.transform = `translate3d(${diffX}px, 0, 0) scale(0.98)`;
-                        }
-                    }, { passive: true });
-
-                    imgContainer.addEventListener('touchend', (e) => {
-                        if (!isSwiping) return;
-                        isSwiping = false;
-                        const endX = e.changedTouches[0].clientX;
-                        const diffX = endX - swipeStartX;
-
-                        lightboxImg.style.transition = 'all 0.3s cubic-bezier(0.4, 0, 0.2, 1)';
-
-                        if (Math.abs(diffX) > swipeThreshold) {
-                            if (diffX > 0) {
-                                showPrev();
-                            } else {
-                                showNext();
-                            }
-                        } else {
-                            lightboxImg.style.transform = 'translate3d(0, 0, 0) scale(1)';
-                            lightboxImg.style.opacity = '1';
-                        }
+                // Dynamically populate thumbnails
+                if (thumbsContainer) {
+                    thumbsContainer.innerHTML = '';
+                    images.forEach((src, idx) => {
+                        const thumbItem = document.createElement('div');
+                        thumbItem.className = 'lightbox-thumb-item';
+                        thumbItem.dataset.index = idx;
+                        thumbItem.innerHTML = `<img src="${src}" alt="Thumbnail ${idx + 1}">`;
+                        thumbItem.addEventListener('click', (e) => {
+                            e.stopPropagation();
+                            updateLightboxImage(idx);
+                        });
+                        thumbsContainer.appendChild(thumbItem);
                     });
+                }
 
-                    // Mouse support (desktop drag)
-                    let isDraggingMouse = false;
-                    let mouseStartX = 0;
+                const updateLightboxImage = (index) => {
+                    currentIdx = index;
+                    lightboxImg.style.transform = 'scale(0.97)';
+                    lightboxImg.style.opacity = '0.4';
 
-                    imgContainer.addEventListener('mousedown', (e) => {
-                        e.preventDefault();
-                        isDraggingMouse = true;
-                        mouseStartX = e.clientX;
-                        lightboxImg.style.transition = 'none';
-                    });
+                    setTimeout(() => {
+                        lightboxImg.src = images[currentIdx];
 
-                    imgContainer.addEventListener('mousemove', (e) => {
-                        if (!isDraggingMouse) return;
-                        const diffX = e.clientX - mouseStartX;
+                        // Update Header Text & Counter
+                        const titleEl = document.getElementById('lightbox-header-title');
+                        const counterEl = document.getElementById('lightbox-header-counter');
+                        if (titleEl) titleEl.textContent = product.title;
+                        if (counterEl) counterEl.textContent = `${currentIdx + 1} / ${images.length}`;
+
+                        // Update active thumbnail
+                        if (thumbsContainer) {
+                            const thumbs = thumbsContainer.querySelectorAll('.lightbox-thumb-item');
+                            thumbs.forEach((thumb, tIdx) => {
+                                if (tIdx === currentIdx) {
+                                    thumb.classList.add('active');
+                                    thumb.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'center' });
+                                } else {
+                                    thumb.classList.remove('active');
+                                }
+                            });
+                        }
+
+                        lightboxImg.style.transform = 'translate3d(0, 0, 0) scale(1)';
+                        lightboxImg.style.opacity = '1';
+                    }, 150);
+                };
+
+                const openLightbox = (index) => {
+                    lightbox.style.display = 'flex';
+                    setTimeout(() => {
+                        lightbox.classList.add('show');
+                    }, 10);
+                    updateLightboxImage(index);
+                    document.body.style.overflow = 'hidden';
+                };
+
+                const closeLightbox = () => {
+                    lightbox.classList.remove('show');
+                    setTimeout(() => {
+                        lightbox.style.display = 'none';
+                        document.body.style.overflow = '';
+                    }, 350);
+                };
+
+                const showPrev = (e) => {
+                    if (e) e.stopPropagation();
+                    const newIdx = (currentIdx - 1 + images.length) % images.length;
+                    updateLightboxImage(newIdx);
+                };
+
+                const showNext = (e) => {
+                    if (e) e.stopPropagation();
+                    const newIdx = (currentIdx + 1) % images.length;
+                    updateLightboxImage(newIdx);
+                };
+
+                // Drag/Swipe Logic inside Lightbox
+                const imgContainer = lightbox.querySelector('.lightbox-image-container');
+                let swipeStartX = 0;
+                let swipeStartY = 0;
+                let swipeThreshold = 60;
+                let isSwiping = false;
+
+                // Touch support (mobile)
+                imgContainer.addEventListener('touchstart', (e) => {
+                    swipeStartX = e.touches[0].clientX;
+                    swipeStartY = e.touches[0].clientY;
+                    isSwiping = true;
+                    lightboxImg.style.transition = 'none';
+                }, { passive: true });
+
+                imgContainer.addEventListener('touchmove', (e) => {
+                    if (!isSwiping) return;
+                    const currentX = e.touches[0].clientX;
+                    const currentY = e.touches[0].clientY;
+                    const diffX = currentX - swipeStartX;
+                    const diffY = currentY - swipeStartY;
+
+                    if (Math.abs(diffX) > Math.abs(diffY)) {
                         lightboxImg.style.transform = `translate3d(${diffX}px, 0, 0) scale(0.98)`;
-                    });
+                    }
+                }, { passive: true });
 
-                    const handleMouseUp = (e) => {
-                        if (!isDraggingMouse) return;
-                        isDraggingMouse = false;
-                        const diffX = e.clientX - mouseStartX;
-                        lightboxImg.style.transition = 'all 0.3s cubic-bezier(0.4, 0, 0.2, 1)';
+                imgContainer.addEventListener('touchend', (e) => {
+                    if (!isSwiping) return;
+                    isSwiping = false;
+                    const endX = e.changedTouches[0].clientX;
+                    const diffX = endX - swipeStartX;
 
-                        if (Math.abs(diffX) > swipeThreshold) {
-                            if (diffX > 0) {
-                                showPrev();
-                            } else {
-                                showNext();
-                            }
+                    lightboxImg.style.transition = 'all 0.3s cubic-bezier(0.4, 0, 0.2, 1)';
+
+                    if (Math.abs(diffX) > swipeThreshold) {
+                        if (diffX > 0) {
+                            showPrev();
                         } else {
-                            lightboxImg.style.transform = 'translate3d(0, 0, 0) scale(1)';
-                            lightboxImg.style.opacity = '1';
+                            showNext();
                         }
-                    };
+                    } else {
+                        lightboxImg.style.transform = 'translate3d(0, 0, 0) scale(1)';
+                        lightboxImg.style.opacity = '1';
+                    }
+                });
 
-                    imgContainer.addEventListener('mouseup', handleMouseUp);
-                    imgContainer.addEventListener('mouseleave', handleMouseUp);
+                // Mouse support (desktop drag)
+                let isDraggingMouse = false;
+                let mouseStartX = 0;
 
-                    // Bind click to the "Show all photos" button
-                    btnShowAll.addEventListener('click', () => openLightbox(0));
+                imgContainer.addEventListener('mousedown', (e) => {
+                    e.preventDefault();
+                    isDraggingMouse = true;
+                    mouseStartX = e.clientX;
+                    lightboxImg.style.transition = 'none';
+                });
 
-                    // Bind click to each image in the grid
-                    const gridImages = photoGrid.querySelectorAll('img');
-                    gridImages.forEach((img, idx) => {
-                        let isDraggingGrid = false;
-                        let startX = 0;
-                        img.addEventListener('touchstart', (e) => {
-                            startX = e.touches[0].clientX;
-                            isDraggingGrid = false;
-                        }, { passive: true });
-                        img.addEventListener('touchmove', (e) => {
-                            if (Math.abs(e.touches[0].clientX - startX) > 10) {
-                                isDraggingGrid = true;
-                            }
-                        }, { passive: true });
-                        img.addEventListener('touchend', (e) => {
-                            if (!isDraggingGrid) {
-                                openLightbox(idx);
-                            }
-                        });
-                        img.addEventListener('click', () => {
-                            if (window.innerWidth > 900) {
-                                openLightbox(idx);
-                            }
-                        });
-                    });
+                imgContainer.addEventListener('mousemove', (e) => {
+                    if (!isDraggingMouse) return;
+                    const diffX = e.clientX - mouseStartX;
+                    lightboxImg.style.transform = `translate3d(${diffX}px, 0, 0) scale(0.98)`;
+                });
 
-                    // Navigation and close events
-                    closeBtn.addEventListener('click', closeLightbox);
-                    prevBtn.addEventListener('click', showPrev);
-                    nextBtn.addEventListener('click', showNext);
-                    lightbox.addEventListener('click', closeLightbox);
-                    imgContainer.addEventListener('click', (e) => e.stopPropagation());
+                const handleMouseUp = (e) => {
+                    if (!isDraggingMouse) return;
+                    isDraggingMouse = false;
+                    const diffX = e.clientX - mouseStartX;
+                    lightboxImg.style.transition = 'all 0.3s cubic-bezier(0.4, 0, 0.2, 1)';
 
-                    // Keyboard navigation
-                    document.addEventListener('keydown', (e) => {
-                        if (lightbox.classList.contains('show')) {
-                            if (e.key === 'Escape') closeLightbox();
-                            if (e.key === 'ArrowLeft') showPrev(e);
-                            if (e.key === 'ArrowRight') showNext(e);
+                    if (Math.abs(diffX) > swipeThreshold) {
+                        if (diffX > 0) {
+                            showPrev();
+                        } else {
+                            showNext();
                         }
-                    });
+                    } else {
+                        lightboxImg.style.transform = 'translate3d(0, 0, 0) scale(1)';
+                        lightboxImg.style.opacity = '1';
+                    }
                 };
 
+                imgContainer.addEventListener('mouseup', handleMouseUp);
+                imgContainer.addEventListener('mouseleave', handleMouseUp);
+
+                // Bind click to the "Show all photos" button
+                btnShowAll.addEventListener('click', () => openLightbox(0));
+
+                // Bind click to each image in the grid
+                const gridImages = photoGrid.querySelectorAll('img');
+                gridImages.forEach((img, idx) => {
+                    let isDraggingGrid = false;
+                    let startX = 0;
+                    img.addEventListener('touchstart', (e) => {
+                        startX = e.touches[0].clientX;
+                        isDraggingGrid = false;
+                    }, { passive: true });
+                    img.addEventListener('touchmove', (e) => {
+                        if (Math.abs(e.touches[0].clientX - startX) > 10) {
+                            isDraggingGrid = true;
+                        }
+                    }, { passive: true });
+                    img.addEventListener('touchend', (e) => {
+                        if (!isDraggingGrid) {
+                            openLightbox(idx);
+                        }
+                    });
+                    img.addEventListener('click', () => {
+                        if (window.innerWidth > 900) {
+                            openLightbox(idx);
+                        }
+                    });
+                });
+
+                // Navigation and close events
+                closeBtn.addEventListener('click', closeLightbox);
+                prevBtn.addEventListener('click', showPrev);
+                nextBtn.addEventListener('click', showNext);
+                lightbox.addEventListener('click', closeLightbox);
+                imgContainer.addEventListener('click', (e) => e.stopPropagation());
+
+                // Keyboard navigation
+                document.addEventListener('keydown', (e) => {
+                    if (lightbox.classList.contains('show')) {
+                        if (e.key === 'Escape') closeLightbox();
+                        if (e.key === 'ArrowLeft') showPrev(e);
+                        if (e.key === 'ArrowRight') showNext(e);
+                    }
+                });
                 setupGalleryLightbox();
             }
         }
 
-        // Renderizar Itinerario Journey Stories
-        const itineraryContainer = document.getElementById('journey-stories-container');
+        // Renderizar Itinerario
+        const itineraryContainer = document.getElementById('booking-page-timeline-grid') || document.getElementById('journey-stories-container');
         if (itineraryContainer) {
             const getTagIconSvg = (tagName) => {
                 const clean = (tagName || '').toLowerCase();
@@ -2462,40 +3823,63 @@ document.addEventListener('DOMContentLoaded', async () => {
             }
 
             if (timelineGridEl) {
-                timelineGridEl.innerHTML = steps.map((s) => {
-                    const highlightsHtml = (s.highlights || []).map(h => `
+                let lastTimelineDay = '';
+                let timelineHtml = '';
+
+                steps.forEach((s) => {
+                    const stepDay = s.day || (s.time && s.time.includes('Día') ? s.time.split('•')[0].trim() : '');
+                    if (stepDay && stepDay !== lastTimelineDay) {
+                        lastTimelineDay = stepDay;
+                        timelineHtml += `
+                            <div class="timeline-day-header" style="grid-column: 1 / -1; width: 100%; margin: 24px 0 14px; padding: 14px 20px; border-radius: 12px; background: linear-gradient(135deg, rgba(52,211,153,0.12), rgba(223,161,53,0.08)); border-left: 4px solid #34d399; display: flex; align-items: center; justify-content: space-between; border-top: 1px solid rgba(255,255,255,0.05);">
+                                <div>
+                                    <strong style="color: #34d399; font-size: 1.1rem; letter-spacing: -0.01em; display: inline-flex; align-items: center; gap: 8px;">
+                                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#34d399" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 3.5 1 9.2A7 7 0 0 1 11 20z"/><path d="m5 19 6-6"/></svg>
+                                        ${stepDay} ${s.dayTheme ? '· ' + s.dayTheme : ''}
+                                    </strong>
+                                    ${s.daySub ? `<p style="margin: 3px 0 0; font-size: 0.85rem; color: var(--text-light);">${s.daySub}</p>` : ''}
+                                </div>
+                                <span class="badge" style="background: rgba(52,211,153,0.2); color: #34d399; font-size: 0.78rem; font-weight: 700;">Jornada ${stepDay}</span>
+                            </div>
+                        `;
+                    }
+
+                    const cleanTitle = s.title.replace(/^(Paso\s*\d+:|\d+\s*•)\s*/i, '').trim();
+                    const highlightsHtml = (s.highlights || []).slice(0, 2).map(h => `
                         <span class="step-highlight-tag">
-                            <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+                            <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
                             ${h}
                         </span>
                     `).join('');
 
-                    return `
+                    timelineHtml += `
                         <div class="timeline-step-item" data-step="${s.step}">
-                            <div class="step-node-marker">${s.step}</div>
                             <div class="step-info-col">
                                 <div class="step-meta-row">
-                                    <span class="step-time-pill">${s.time}</span>
-                                    <span class="step-tag-pill">${getTagIconSvg(s.tag)} ${s.tag}</span>
+                                    <span class="step-num-badge">Paso ${s.step}</span>
+                                    <span class="step-time-pill">
+                                        <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>
+                                        ${s.time}
+                                    </span>
                                 </div>
-                                <h4 class="step-heading">${s.title}</h4>
+                                <h4 class="step-heading">${cleanTitle}</h4>
                                 <p class="step-description">${s.description}</p>
-                                <div class="step-highlights-list">
-                                    ${highlightsHtml}
-                                </div>
+                                ${highlightsHtml ? `<div class="step-highlights-list">${highlightsHtml}</div>` : ''}
                             </div>
                             <div class="step-media-col" onclick="if(window.openGalleryAtImage) window.openGalleryAtImage('${s.image}')">
-                                <img class="step-media-img" src="${s.image}" alt="${s.title}" loading="lazy">
+                                <img class="step-media-img" src="${s.image}" alt="${cleanTitle}" loading="lazy">
                                 <div class="step-media-overlay">
-                                    <span class="step-media-badge">${s.badge || 'Ver en detalle'}</span>
-                                    <div class="step-media-zoom-icon">
-                                        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/><line x1="11" y1="8" x2="11" y2="14"/><line x1="8" y1="11" x2="14" y2="11"/></svg>
-                                    </div>
+                                    <span class="step-media-badge">
+                                        <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/><line x1="11" y1="8" x2="11" y2="14"/><line x1="8" y1="11" x2="14" y2="11"/></svg>
+                                        Ampliar foto
+                                    </span>
                                 </div>
                             </div>
                         </div>
                     `;
-                }).join('');
+                });
+
+                timelineGridEl.innerHTML = timelineHtml;
 
                 // Renderizar nodos de progreso
                 const progressNodesContainer = document.getElementById('timeline-progress-nodes');
@@ -2575,28 +3959,35 @@ document.addEventListener('DOMContentLoaded', async () => {
 
         // Renderizar comodidades
         const amenitiesGrid = document.getElementById('booking-page-amenities-grid');
-        if (amenitiesGrid) {
-            const amenityIconMap = {
-                "Vista al Lago": `<svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>`,
-                "Jacuzzi Privado": `<svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 2v6"/><path d="M21 16v-2a4 4 0 0 0-4-4H7a4 4 0 0 0-4 4v2"/></svg>`,
-                "Malla Catamarán": `<svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"/><path d="M9 3v18"/><path d="M15 3v18"/><path d="M3 9h18"/><path d="M3 15h18"/></svg>`,
-                "Desayuno Incluido": `<svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v20"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>`,
-                "Wifi Premium": `<svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.55a11 11 0 0 1 14.08 0"/><path d="M1.42 9a16 16 0 0 1 21.16 0"/><path d="M8.53 16.11a6 6 0 0 1 6.94 0"/><circle cx="12" cy="20" r="1"/></svg>`,
-                "Fogata": `<svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z"/></svg>`,
-                "Piscina Climatizada": `<svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 6h20"/><path d="M22 6c0 4.418-4 8-10 8S2 10.418 2 6"/><path d="M2 18h20"/><path d="M22 18c0 2.209-4 4-10 4s-10-1.791-10-4"/></svg>`,
-                "Zonas Verdes": `<svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2L2 22h20L12 2z"/></svg>`,
-                "Restaurante": `<svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 2v20"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>`,
-                "Parqueadero": `<svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M9 17V7h4a3 3 0 0 1 0 6H9"/></svg>`,
-                "Sendero Ecológico": `<svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 22H4a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2z"/></svg>`,
-                "Cocina Equipada": `<svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 2v20"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>`,
-                "Asador BBQ": `<svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/></svg>`,
-                "Piscina Privada": `<svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 6h20"/><path d="M22 6c0 4.418-4 8-10 8S2 10.418 2 6"/></svg>`,
-                "Admite Mascotas": `<svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/></svg>`,
-                "default": `<svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>`
-            };
+        const accItemAmenities = document.getElementById('acc-item-amenities') || (amenitiesGrid ? amenitiesGrid.closest('.accordion-item') : null);
+        const hasFeatures = product.features && Array.isArray(product.features) && product.features.length > 0;
 
-            let amenitiesHtml = '';
-            if (product.features && Array.isArray(product.features)) {
+        if (accItemAmenities) {
+            accItemAmenities.style.display = hasFeatures ? '' : 'none';
+        }
+
+        if (amenitiesGrid) {
+            if (hasFeatures) {
+                const amenityIconMap = {
+                    "Vista al Lago": `<svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>`,
+                    "Jacuzzi Privado": `<svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 2v6"/><path d="M21 16v-2a4 4 0 0 0-4-4H7a4 4 0 0 0-4 4v2"/></svg>`,
+                    "Malla Catamarán": `<svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"/><path d="M9 3v18"/><path d="M15 3v18"/><path d="M3 9h18"/><path d="M3 15h18"/></svg>`,
+                    "Desayuno Incluido": `<svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v20"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>`,
+                    "Wifi Premium": `<svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.55a11 11 0 0 1 14.08 0"/><path d="M1.42 9a16 16 0 0 1 21.16 0"/><path d="M8.53 16.11a6 6 0 0 1 6.94 0"/><circle cx="12" cy="20" r="1"/></svg>`,
+                    "Fogata": `<svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z"/></svg>`,
+                    "Piscina Climatizada": `<svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 6h20"/><path d="M22 6c0 4.418-4 8-10 8S2 10.418 2 6"/><path d="M2 18h20"/><path d="M22 18c0 2.209-4 4-10 4s-10-1.791-10-4"/></svg>`,
+                    "Zonas Verdes": `<svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2L2 22h20L12 2z"/></svg>`,
+                    "Restaurante": `<svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 2v20"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>`,
+                    "Parqueadero": `<svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"/><path d="M9 17V7h4a3 3 0 0 1 0 6H9"/></svg>`,
+                    "Sendero Ecológico": `<svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 22H4a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2z"/></svg>`,
+                    "Cocina Equipada": `<svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 2v20"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>`,
+                    "Asador BBQ": `<svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/></svg>`,
+                    "Piscina Privada": `<svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 6h20"/><path d="M22 6c0 4.418-4 8-10 8S2 10.418 2 6"/></svg>`,
+                    "Admite Mascotas": `<svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/></svg>`,
+                    "default": `<svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>`
+                };
+
+                let amenitiesHtml = '';
                 product.features.forEach(f => {
                     const icon = amenityIconMap[f] || amenityIconMap.default;
                     amenitiesHtml += `
@@ -2606,10 +3997,10 @@ document.addEventListener('DOMContentLoaded', async () => {
                         </div>
                     `;
                 });
+                amenitiesGrid.innerHTML = amenitiesHtml;
             } else {
-                amenitiesHtml = '<p style="color: var(--text-light); font-style: italic;">No se especificaron comodidades.</p>';
+                amenitiesGrid.innerHTML = '';
             }
-            amenitiesGrid.innerHTML = amenitiesHtml;
         }
 
         // Renderizar comentarios desde la base de datos
@@ -2691,6 +4082,19 @@ document.addEventListener('DOMContentLoaded', async () => {
             updateStars(5);
         }
 
+        // Toggle Formulario de Reseña
+        const btnToggleReview = document.getElementById('btn-toggle-review-form');
+        const reviewContainer = document.getElementById('review-form-container');
+        if (btnToggleReview && reviewContainer) {
+            btnToggleReview.addEventListener('click', () => {
+                const isHidden = reviewContainer.style.display === 'none' || !reviewContainer.style.display;
+                reviewContainer.style.display = isHidden ? 'block' : 'none';
+                btnToggleReview.innerHTML = isHidden
+                    ? `<svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg><span>Cerrar formulario</span>`
+                    : `<svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg><span>Escribir reseña</span>`;
+            });
+        }
+
         // Enviar reseña
         const reviewForm = document.getElementById('review-form');
         if (reviewForm) {
@@ -2759,8 +4163,12 @@ document.addEventListener('DOMContentLoaded', async () => {
         const checkoutWrapper = document.getElementById('card-checkout-wrapper');
         const singleDateWrapper = document.getElementById('card-single-date-wrapper');
 
-        // Mostrar u ocultar campos según tipo de tarifa
-        if (product.priceType === 'night') {
+        // Mostrar u ocultar campos según tipo de tarifa / paquete
+        const isMultiDayExperience = (product.category === 'alojamiento' || (product.priceType === 'night' && product.category !== 'pasadia' && product.category !== 'deportes')) || product.category === 'paquetes';
+        const isPkg = product.category === 'paquetes';
+        const pkgNightsCount = getPackageNights(product);
+
+        if (isMultiDayExperience) {
             if (checkinWrapper) checkinWrapper.style.display = 'flex';
             if (checkoutWrapper) checkoutWrapper.style.display = 'flex';
             if (singleDateWrapper) singleDateWrapper.style.display = 'none';
@@ -2770,8 +4178,17 @@ document.addEventListener('DOMContentLoaded', async () => {
                 cardCheckin.value = checkoutState.checkin;
             }
             if (cardCheckout) {
+                if (isPkg && cardCheckin && cardCheckin.value) {
+                    const cin = new Date(cardCheckin.value + 'T00:00:00');
+                    cin.setDate(cin.getDate() + pkgNightsCount);
+                    checkoutState.checkout = formatDate(cin);
+                }
                 cardCheckout.min = formatDate(tomorrow);
                 cardCheckout.value = checkoutState.checkout;
+                if (isPkg) {
+                    cardCheckout.readOnly = true;
+                    cardCheckout.style.opacity = '0.9';
+                }
             }
         } else {
             if (checkinWrapper) checkinWrapper.style.display = 'none';
@@ -2784,20 +4201,9 @@ document.addEventListener('DOMContentLoaded', async () => {
             }
         }
 
-        // Llenar selector de huéspedes dinámicamente hasta la capacidad máxima
+        // Sincronizar selector de huéspedes con el estado y configuración del producto
         if (cardGuests) {
-            cardGuests.innerHTML = '';
-            for (let i = 1; i <= product.maxGuests; i++) {
-                const opt = document.createElement('option');
-                opt.value = i;
-                opt.textContent = `${i} ${i === 1 ? 'huésped' : 'huéspedes'}`;
-                if (i === checkoutState.guests) {
-                    opt.selected = true;
-                }
-                opt.style.backgroundColor = '#12351d';
-                opt.style.color = 'white';
-                cardGuests.appendChild(opt);
-            }
+            populateGuestsDropdown(cardGuests, product, checkoutState.guests);
         }
 
         // ----------------- CALENDARIO INTERACTIVO DE DETALLES -----------------
@@ -2867,7 +4273,11 @@ document.addEventListener('DOMContentLoaded', async () => {
                     }
 
                     // Comprobar estados de selección
-                    if (product.priceType === 'night') {
+                    const isRangeDate = (product.category === 'alojamiento' || (product.priceType === 'night' && product.category !== 'pasadia' && product.category !== 'deportes')) || product.category === 'paquetes';
+                    const isPackage = product.category === 'paquetes';
+                    const pkgNights = getPackageNights(product);
+
+                    if (isRangeDate) {
                         if (checkoutState.checkin === dayStr) {
                             classes.push("selected-range-start");
                         } else if (checkoutState.checkout === dayStr) {
@@ -2895,41 +4305,59 @@ document.addEventListener('DOMContentLoaded', async () => {
             const dayEls = calGrids.querySelectorAll('.cal-day:not(.empty):not(.disabled)');
             dayEls.forEach(dayEl => {
                 const dateStr = dayEl.dataset.date;
+                const isPackage = product.category === 'paquetes';
+                const pkgNights = getPackageNights(product);
 
                 dayEl.addEventListener('click', () => {
-                    if (product.priceType === 'night') {
-                        // Selección de rango
+                    if (isPackage) {
+                        // Paquete: Selección con duración fija de noches
+                        checkoutState.checkin = dateStr;
+                        const cin = new Date(dateStr + 'T00:00:00');
+                        cin.setDate(cin.getDate() + pkgNights);
+                        checkoutState.checkout = formatDate(cin);
+
+                        const cardCheckin = document.getElementById('w-card-checkin');
+                        const cardCheckout = document.getElementById('w-card-checkout');
+                        const wCheckin = document.getElementById('w-checkin');
+                        const wCheckout = document.getElementById('w-checkout');
+                        if (cardCheckin) cardCheckin.value = checkoutState.checkin;
+                        if (cardCheckout) cardCheckout.value = checkoutState.checkout;
+                        if (wCheckin) wCheckin.value = checkoutState.checkin;
+                        if (wCheckout) wCheckout.value = checkoutState.checkout;
+                    } else if (product.category === 'alojamiento' || (product.priceType === 'night' && product.category !== 'pasadia' && product.category !== 'deportes')) {
+                        // Selección de rango libre para alojamiento
                         if (!checkoutState.checkin || (checkoutState.checkin && checkoutState.checkout)) {
-                            // Primer click: establecer checkin, limpiar checkout
                             checkoutState.checkin = dateStr;
                             checkoutState.checkout = '';
                         } else {
-                            // Segundo click: establecer checkout
                             if (dateStr > checkoutState.checkin) {
                                 checkoutState.checkout = dateStr;
                             } else if (dateStr < checkoutState.checkin) {
-                                // Resetear checkin si hace click en fecha anterior
                                 checkoutState.checkin = dateStr;
                             } else {
-                                // Click en el mismo día: limpiar selección
                                 checkoutState.checkin = '';
                                 checkoutState.checkout = '';
                             }
                         }
 
-                        // Sincronizar con los inputs de la tarjeta
                         const cardCheckin = document.getElementById('w-card-checkin');
                         const cardCheckout = document.getElementById('w-card-checkout');
+                        const wCheckin = document.getElementById('w-checkin');
+                        const wCheckout = document.getElementById('w-checkout');
                         if (cardCheckin) cardCheckin.value = checkoutState.checkin || '';
                         if (cardCheckout) cardCheckout.value = checkoutState.checkout || '';
+                        if (wCheckin) wCheckin.value = checkoutState.checkin || '';
+                        if (wCheckout) wCheckout.value = checkoutState.checkout || '';
                     } else {
-                        // Selección única
+                        // Selección única para pasadía o actividad
                         checkoutState.singleDate = dateStr;
                         const cardSingleDate = document.getElementById('w-card-singledate');
+                        const wSingleDate = document.getElementById('w-singledate');
                         if (cardSingleDate) cardSingleDate.value = dateStr;
+                        if (wSingleDate) wSingleDate.value = dateStr;
                     }
 
-                    // Recalcular precios e internamente se re-renderizará el calendario para actualizar las marcas visuales
+                    // Recalcular precios y refrescar calendario
                     updateStickyCalculator();
                 });
 
@@ -2988,17 +4416,42 @@ document.addEventListener('DOMContentLoaded', async () => {
                 const inVal = new Date(cardCheckin.value);
                 const minOut = new Date(inVal);
                 minOut.setDate(minOut.getDate() + 1);
+                const minOutStr = formatDate(minOut);
                 if (cardCheckout) {
-                    cardCheckout.min = formatDate(minOut);
+                    cardCheckout.min = minOutStr;
                     if (new Date(cardCheckout.value) <= inVal) {
-                        cardCheckout.value = cardCheckout.min;
+                        cardCheckout.value = minOutStr;
                     }
+                }
+                const wCheckin = document.getElementById('w-checkin');
+                const wCheckout = document.getElementById('w-checkout');
+                if (wCheckin) wCheckin.value = cardCheckin.value;
+                if (wCheckout && cardCheckout) {
+                    wCheckout.min = minOutStr;
+                    wCheckout.value = cardCheckout.value;
                 }
                 updateStickyCalculator();
             });
-            if (cardCheckout) cardCheckout.addEventListener(evt, updateStickyCalculator);
-            if (cardSingleDate) cardSingleDate.addEventListener(evt, updateStickyCalculator);
-            if (cardGuests) cardGuests.addEventListener(evt, updateStickyCalculator);
+            if (cardCheckout) cardCheckout.addEventListener(evt, () => {
+                const wCheckout = document.getElementById('w-checkout');
+                if (wCheckout) wCheckout.value = cardCheckout.value;
+                updateStickyCalculator();
+            });
+            if (cardSingleDate) cardSingleDate.addEventListener(evt, () => {
+                const wSingleDate = document.getElementById('w-singledate');
+                if (wSingleDate) wSingleDate.value = cardSingleDate.value;
+                updateStickyCalculator();
+            });
+            if (cardGuests) cardGuests.addEventListener(evt, () => {
+                const total = parseInt(cardGuests.value, 10) || 1;
+                if (total > checkoutState.children) {
+                    checkoutState.guests = total - checkoutState.children;
+                } else {
+                    checkoutState.guests = 1;
+                    checkoutState.children = total - 1;
+                }
+                updateStickyCalculator();
+            });
         });
 
         // Inicializar cotización
@@ -3006,8 +4459,36 @@ document.addEventListener('DOMContentLoaded', async () => {
 
         // Controlar envío de reservas (Sticky Card y Mobile Bottom Bar)
         const triggerCheckoutModal = () => {
-            // Validate dates from the inline card (which is now visible on both desktop & mobile)
-            if (product.priceType === 'night') {
+            const inlineContainer = document.getElementById('inline-wizard-container');
+            const isWizardOpen = inlineContainer && inlineContainer.style.display === 'block';
+
+            // Si el wizard ya está abierto en la vista, avanzar al siguiente paso
+            if (isWizardOpen) {
+                const step1 = document.getElementById('w-step-1');
+                const step2 = document.getElementById('w-step-2');
+                const step3 = document.getElementById('w-step-3');
+                const step4 = document.getElementById('w-step-4');
+
+                if (step1 && step1.style.display !== 'none') {
+                    const btnGoto2 = document.getElementById('w-btn-goto-2');
+                    if (btnGoto2) btnGoto2.click();
+                } else if (step2 && step2.style.display !== 'none') {
+                    const btnGoto3 = document.getElementById('w-btn-goto-3');
+                    if (btnGoto3) btnGoto3.click();
+                } else if (step3 && step3.style.display !== 'none') {
+                    const btnGoto4 = document.getElementById('w-btn-goto-4');
+                    if (btnGoto4) btnGoto4.click();
+                } else if (step4 && step4.style.display !== 'none') {
+                    const btnGateway = document.getElementById('w-btn-gateway');
+                    if (btnGateway) btnGateway.click();
+                }
+                inlineContainer.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                return;
+            }
+
+            // Validate dates from the inline card
+            const isRange = (product.category === 'alojamiento' || (product.priceType === 'night' && product.category !== 'pasadia' && product.category !== 'deportes')) || product.category === 'paquetes';
+            if (isRange) {
                 const cin = document.getElementById('w-card-checkin').value;
                 const cout = document.getElementById('w-card-checkout').value;
                 if (!cin || !cout) {
@@ -3049,7 +4530,6 @@ document.addEventListener('DOMContentLoaded', async () => {
 
             // Mostrar wizard en la vista (inline)
             const detailsContent = document.getElementById('details-content');
-            const inlineContainer = document.getElementById('inline-wizard-container');
 
             if (detailsContent && inlineContainer) {
                 // Fade out del contenido de detalles
@@ -3085,18 +4565,93 @@ document.addEventListener('DOMContentLoaded', async () => {
         if (btnSticky) btnSticky.addEventListener('click', triggerCheckoutModal);
         if (btnMobile) btnMobile.addEventListener('click', triggerCheckoutModal);
 
-        // Controlar cerrar modal de checkout
-        const closeCheckoutModal = document.querySelector('.close-checkout-modal');
-        const checkoutModal = document.getElementById('modal-checkout-flow');
-        if (closeCheckoutModal && checkoutModal) {
-            closeCheckoutModal.addEventListener('click', () => {
-                checkoutModal.classList.remove('show');
-                setTimeout(() => {
-                    checkoutModal.style.display = 'none';
-                    document.body.style.overflow = 'auto';
-                }, 300);
+        // ----------------- EXPERIENCIAS SIMILARES RECOMENDADAS -----------------
+        const renderSimilarExperiences = () => {
+            const track = document.getElementById('similar-carousel-track');
+            if (!track) return;
+
+            const allProducts = window.BookingData.getProducts();
+            if (!allProducts || allProducts.length === 0) return;
+
+            // Filtrar el producto actual
+            let similar = allProducts.filter(p => p.id !== product.id);
+
+            // Ordenar: primero los de la misma categoría, luego por rating
+            similar.sort((a, b) => {
+                if (a.category === product.category && b.category !== product.category) return -1;
+                if (b.category === product.category && a.category !== product.category) return 1;
+                return (b.rating || 4.9) - (a.rating || 4.9);
             });
-        }
+
+            // Mostrar hasta 8 experiencias
+            similar = similar.slice(0, 8);
+
+            const categoryLabels = {
+                alojamiento: 'Alojamiento Exclusivo',
+                pasadia: 'Pasadía y Aventura',
+                deportes: 'Deportes Náuticos',
+                paquetes: 'Paquete Completo'
+            };
+
+            track.innerHTML = similar.map(p => {
+                const imgUrl = (window.formatGoogleDriveUrl ? window.formatGoogleDriveUrl(p.image) : p.image) || 'assets/PAISAJE-LAGO-CALIMA.webp';
+                const reviewsCount = p.reviewsCount || p.reviews_count || 48;
+                const ratingVal = (p.rating || 4.9).toFixed(1);
+                const priceUnit = p.priceType === 'night' ? 'noche' : 'persona';
+                const isPkgSim = (p.category === 'paquetes');
+                const pkgNightsSim = isPkgSim ? (p.packageNights || (p.duration && p.duration.match(/(\d+)\s*Noche/i) ? parseInt(p.duration.match(/(\d+)\s*Noche/i)[1]) : 2)) : 0;
+                const tag = isPkgSim ? `Paquete · ${pkgNightsSim} ${pkgNightsSim === 1 ? 'Noche' : 'Noches'}` : (categoryLabels[p.category] || 'Experiencia Calima');
+
+                return `
+                    <a href="booking.html?product=${encodeURIComponent(p.id)}" class="similar-card">
+                        <div class="similar-card-img-wrap">
+                            <img src="${imgUrl}" alt="${p.title}" loading="lazy" onerror="this.src='assets/PAISAJE-LAGO-CALIMA.webp'">
+                            <span class="similar-card-badge">
+                                <svg width="10" height="10" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+                                Destacado
+                            </span>
+                            ${isPkgSim ? `<span class="similar-card-nights" style="position:absolute;bottom:10px;left:10px;background:rgba(8,28,12,0.9);color:var(--accent-gold);border:1px solid rgba(223,161,53,0.4);border-radius:50px;padding:3px 8px;font-size:0.72rem;font-weight:800;display:inline-flex;align-items:center;gap:4px;"><svg xmlns="http://www.w3.org/2000/svg" width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"></path></svg>${pkgNightsSim} ${pkgNightsSim === 1 ? 'Noche' : 'Noches'}</span>` : ''}
+                            <button type="button" class="similar-wishlist-btn" onclick="event.preventDefault(); event.stopPropagation(); this.classList.toggle('active');" aria-label="Guardar en favoritos">
+                                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/></svg>
+                            </button>
+                        </div>
+                        <div class="similar-card-body">
+                            <h3 class="similar-card-title">${p.title}</h3>
+                            <div class="similar-card-rating-row">
+                                <span class="similar-rating-num">${ratingVal}</span>
+                                <span class="similar-rating-stars">★★★★★</span>
+                                <span>(${reviewsCount})</span>
+                            </div>
+                            <div class="similar-card-meta-tag">${tag}</div>
+                            <div class="similar-card-price-row">
+                                <span class="similar-price-prefix">Desde</span>
+                                <span class="similar-price-val">$${p.price.toLocaleString('es-CO')}</span>
+                                <span class="similar-price-unit">COP / ${priceUnit}</span>
+                            </div>
+                        </div>
+                    </a>
+                `;
+            }).join('');
+
+            // Flechas de navegación del carrusel
+            const prevBtn = document.getElementById('similar-prev-btn');
+            const nextBtn = document.getElementById('similar-next-btn');
+
+            if (prevBtn) {
+                prevBtn.addEventListener('click', (e) => {
+                    e.preventDefault();
+                    track.scrollBy({ left: -300, behavior: 'smooth' });
+                });
+            }
+            if (nextBtn) {
+                nextBtn.addEventListener('click', (e) => {
+                    e.preventDefault();
+                    track.scrollBy({ left: 300, behavior: 'smooth' });
+                });
+            }
+        };
+
+        renderSimilarExperiences();
     };
 
     // Calcular valores y renderizar recibo final del Paso 4
@@ -3107,7 +4662,8 @@ document.addEventListener('DOMContentLoaded', async () => {
         let childTotal = 0;
         let adultTotal = 0;
 
-        if (product.priceType === 'night') {
+        const isLodgingPlan = product.category === 'alojamiento' || (product.priceType === 'night' && product.category !== 'pasadia' && product.category !== 'deportes');
+        if (isLodgingPlan) {
             // Alojamiento: Calcular diferencia de días
             const date1 = new Date(checkoutState.checkin);
             const date2 = new Date(checkoutState.checkout);
@@ -3116,16 +4672,12 @@ document.addEventListener('DOMContentLoaded', async () => {
 
             // Habitación se cobra plana por noche
             baseTotal = product.price * nights;
+            adultTotal = baseTotal;
         } else {
-            // Pasadía / Deporte: Cobro unitario por persona
-            // Adultos
-            adultTotal = product.price * checkoutState.guests;
-
-            // Niños (con descuento)
-            const discount = product.childDiscountRate || 0;
-            childTotal = (product.price * (1 - discount)) * checkoutState.children;
-
-            baseTotal = adultTotal + childTotal;
+            const dynamic = calculateDynamicProductPrice(product, checkoutState.guests, checkoutState.children);
+            baseTotal = dynamic.baseTotal;
+            adultTotal = dynamic.adultTotal;
+            childTotal = dynamic.childTotal;
         }
 
         // Adicionales
@@ -3170,12 +4722,24 @@ document.addEventListener('DOMContentLoaded', async () => {
 
         const product = checkoutState.product;
         const totals = calculateTotals();
+        const dynamic = calculateDynamicProductPrice(product, checkoutState.guests, checkoutState.children);
 
         let datesHtml = '';
-        if (product.priceType === 'night') {
+        const isPackage = product.category === 'paquetes';
+        const isLodging = product.category === 'alojamiento' || (product.priceType === 'night' && product.category !== 'pasadia' && product.category !== 'deportes');
+        const pkgNights = getPackageNights(product);
+
+        if (isLodging) {
             datesHtml = `
                 <div class="receipt-line">
                     <span>Estadía (${totals.nights} ${totals.nights === 1 ? 'noche' : 'noches'}):</span>
+                    <span>${checkoutState.checkin} al ${checkoutState.checkout}</span>
+                </div>
+            `;
+        } else if (isPackage) {
+            datesHtml = `
+                <div class="receipt-line">
+                    <span>Estadía del Paquete (${pkgNights} ${pkgNights === 1 ? 'noche' : 'noches'} / ${pkgNights + 1} días):</span>
                     <span>${checkoutState.checkin} al ${checkoutState.checkout}</span>
                 </div>
             `;
@@ -3189,11 +4753,18 @@ document.addEventListener('DOMContentLoaded', async () => {
         }
 
         let basePriceBreakdown = '';
-        if (product.priceType === 'night') {
+        if (isLodging) {
             basePriceBreakdown = `
                 <div class="receipt-line">
                     <span>Tarifa Base Hotel:</span>
                     <span>$${product.price.toLocaleString('es-CO')} COP x Noche</span>
+                </div>
+            `;
+        } else if (dynamic.isCouplePlan) {
+            basePriceBreakdown = `
+                <div class="receipt-line">
+                    <span>Tarifa Pareja (2 pers):</span>
+                    <span>$${totals.baseTotal.toLocaleString('es-CO')} COP</span>
                 </div>
             `;
         } else {
@@ -3281,6 +4852,9 @@ document.addEventListener('DOMContentLoaded', async () => {
 
             if (product.priceType === 'night') {
                 message += `*Estadía:* ${checkoutState.checkin} al ${checkoutState.checkout} (${totals.nights} noches)\n`;
+            } else if (product.category === 'paquetes') {
+                const pkgN = getPackageNights(product);
+                message += `*Estadía del Paquete:* ${checkoutState.checkin} al ${checkoutState.checkout} (${pkgN} ${pkgN === 1 ? 'noche' : 'noches'} / ${pkgN + 1} días)\n`;
             } else {
                 message += `*Fecha:* ${checkoutState.singleDate}\n`;
             }
@@ -3409,10 +4983,12 @@ document.addEventListener('DOMContentLoaded', async () => {
             // Registrar reserva en la base de datos MySQL
             const product = checkoutState.product;
             const totals = calculateTotals();
+            const isPackage = product.category === 'paquetes';
+            const isLodging = product.category === 'alojamiento' || (product.priceType === 'night' && product.category !== 'pasadia' && product.category !== 'deportes');
             const bookingPayload = {
                 productId: product.id,
-                checkIn: product.priceType === 'night' ? checkoutState.checkin : checkoutState.singleDate,
-                checkOut: product.priceType === 'night' ? checkoutState.checkout : checkoutState.singleDate,
+                checkIn: (isLodging || isPackage) ? checkoutState.checkin : checkoutState.singleDate,
+                checkOut: (isLodging || isPackage) ? checkoutState.checkout : checkoutState.singleDate,
                 guests: checkoutState.guests,
                 children: checkoutState.children,
                 totalPrice: totals.finalTotal,
@@ -3470,8 +5046,12 @@ document.addEventListener('DOMContentLoaded', async () => {
         document.getElementById('t-title').textContent = product.title;
         document.getElementById('t-category').textContent = product.category;
 
-        if (product.priceType === 'night') {
+        const isLodgingTicket = product.category === 'alojamiento' || (product.priceType === 'night' && product.category !== 'pasadia' && product.category !== 'deportes');
+        if (isLodgingTicket) {
             document.getElementById('t-date').textContent = `${checkoutState.checkin} al ${checkoutState.checkout} (${totals.nights} n)`;
+        } else if (product.category === 'paquetes') {
+            const pkgN = getPackageNights(product);
+            document.getElementById('t-date').textContent = `${checkoutState.checkin} al ${checkoutState.checkout} (${pkgN} n / ${pkgN + 1} d)`;
         } else {
             document.getElementById('t-date').textContent = checkoutState.singleDate;
         }
@@ -3587,6 +5167,81 @@ document.addEventListener('DOMContentLoaded', async () => {
             }
         });
     });
+
+    // --- 8. Slider Interactivo de Testimonios ---
+    const testimoniosSlider = document.getElementById('testimonios-slider');
+    const prevTestimoniosBtn = document.querySelector('.prev-testimonios');
+    const nextTestimoniosBtn = document.querySelector('.next-testimonios');
+    if (testimoniosSlider && prevTestimoniosBtn && nextTestimoniosBtn) {
+        prevTestimoniosBtn.addEventListener('click', () => {
+            testimoniosSlider.scrollBy({ left: -320, behavior: 'smooth' });
+        });
+        nextTestimoniosBtn.addEventListener('click', () => {
+            testimoniosSlider.scrollBy({ left: 320, behavior: 'smooth' });
+        });
+    }
+
+    // --- 9. Gestor de Cotización & Reserva Airbnb Luxe (#contacto) ---
+    const contactBookingForm = document.getElementById('booking-form');
+    const contactFeedback = document.getElementById('form-feedback');
+    const feedbackWhatsappLink = document.getElementById('feedback-whatsapp-link');
+    const btnResetContact = document.getElementById('btn-reset-form');
+    const formDateInput = document.getElementById('form-date');
+
+    if (formDateInput) {
+        formDateInput.min = new Date().toISOString().split('T')[0];
+    }
+
+    if (contactBookingForm && contactFeedback) {
+        contactBookingForm.addEventListener('submit', (e) => {
+            e.preventDefault();
+
+            const name = document.getElementById('form-name')?.value.trim() || 'Viajero';
+            const phone = document.getElementById('form-phone')?.value.trim() || 'No especificado';
+            const email = document.getElementById('form-email')?.value.trim() || 'No especificado';
+            const planSelect = document.getElementById('form-plan');
+            const plan = planSelect ? (planSelect.options[planSelect.selectedIndex]?.text || planSelect.value) : 'Plan no especificado';
+            const guests = document.getElementById('form-guests')?.value || '2 personas';
+            const date = document.getElementById('form-date')?.value || 'Por definir';
+            const message = document.getElementById('form-message')?.value.trim() || 'Sin notas adicionales';
+
+            // Armar mensaje directo y limpio para WhatsApp
+            const waText = `🌿 *Solicitud de Cotización - Conexión Eco Calima*\n\n` +
+                `👤 *Nombre:* ${name}\n` +
+                `📱 *WhatsApp:* ${phone}\n` +
+                `✉️ *Correo:* ${email}\n` +
+                `✨ *Plan de Interés:* ${plan}\n` +
+                `👥 *Viajeros:* ${guests}\n` +
+                `📅 *Fecha Estimada:* ${date}\n` +
+                `📝 *Requerimientos:* ${message}\n\n` +
+                `_Hola Eco Calima, quedo atento a su confirmación de disponibilidad e itinerario._`;
+
+            const waUrl = `https://wa.me/573158191414?text=${encodeURIComponent(waText)}`;
+
+            if (feedbackWhatsappLink) {
+                feedbackWhatsappLink.href = waUrl;
+            }
+
+            // Transición elegante de formulario a estado de éxito
+            contactBookingForm.style.display = 'none';
+            contactFeedback.classList.remove('hidden');
+
+            // Abrir WhatsApp en pestaña nueva
+            try {
+                window.open(waUrl, '_blank');
+            } catch (err) {
+                console.log('Popup prevented, user can click the direct WhatsApp button.');
+            }
+        });
+
+        if (btnResetContact) {
+            btnResetContact.addEventListener('click', () => {
+                contactBookingForm.reset();
+                contactBookingForm.style.display = 'flex';
+                contactFeedback.classList.add('hidden');
+            });
+        }
+    }
 
     // Inicializar explorer al cargar
     initExplorer();

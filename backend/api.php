@@ -1,7 +1,26 @@
 <?php
 // Conexión Eco Calima - API Backend en PHP para MySQL
+ini_set('memory_limit', '512M');
 header('Content-Type: application/json');
 require_once 'config.php';
+
+// Helper para convertir datos base64 en archivos físicos y optimizar consumo de RAM y base de datos
+function save_base64_image_if_needed($imgString, $targetDir) {
+    if (empty($imgString) || !is_string($imgString)) return $imgString;
+    if (preg_match('/^data:image\/(\w+);base64,(.+)$/s', $imgString, $matches)) {
+        $ext = strtolower($matches[1]);
+        if ($ext === 'jpeg') $ext = 'jpg';
+        if (!in_array($ext, ['jpg', 'png', 'webp', 'avif', 'gif'])) $ext = 'webp';
+        $data = base64_decode($matches[2]);
+        if ($data !== false) {
+            $filename = 'img_' . time() . '_' . rand(1000, 9999) . '.' . $ext;
+            if (!file_exists($targetDir)) mkdir($targetDir, 0755, true);
+            file_put_contents($targetDir . $filename, $data);
+            return 'uploads/' . $filename;
+        }
+    }
+    return $imgString;
+}
 
 // Función para asegurar la existencia de la tabla reviews
 function ensureReviewsTableExists($pdo) {
@@ -72,6 +91,15 @@ function ensureDescriptionColumnExists($pdo) {
         }
         if (!in_array('status', $columns)) {
             $pdo->exec("ALTER TABLE products ADD COLUMN status VARCHAR(20) NOT NULL DEFAULT 'active'");
+        }
+        if (!in_array('duration', $columns)) {
+            $pdo->exec("ALTER TABLE products ADD COLUMN duration VARCHAR(100) NULL");
+        }
+        if (!in_array('package_nights', $columns)) {
+            $pdo->exec("ALTER TABLE products ADD COLUMN package_nights INT NULL DEFAULT NULL");
+        }
+        if (!in_array('pricing_config', $columns)) {
+            $pdo->exec("ALTER TABLE products ADD COLUMN pricing_config TEXT NULL");
         }
     } catch (\Exception $e) {
         // Ignorar errores en caso de que la tabla aún no haya sido creada
@@ -170,7 +198,7 @@ $DEFAULT_PRODUCTS = [
         'reviews_count' => 76,
         'price' => 85000,
         'price_type' => 'person',
-        'image' => 'https://images.unsplash.com/photo-1433086966358-54859d0ed716?q=80&w=1200&auto=format&fit=crop',
+        'image' => 'uploads/mujer_cascada.webp',
         'max_guests' => 25,
         'child_discount_rate' => 0.3,
         'features' => ["Guía Local Certificado", "Entrada a Reserva Natural", "Seguro de Asistencia Médica", "Refrigerio Tradicional", "Baño de Cascada"],
@@ -270,6 +298,17 @@ switch ($action) {
                 $p['partnerLogo'] = $p['partner_logo'];
                 $p['partnerCommission'] = $p['partner_commission'] ? (float)$p['partner_commission'] : 0;
                 
+                // Noches y Duración para paquetes
+                $p['packageNights'] = (isset($p['package_nights']) && $p['package_nights'] !== null) ? (int)$p['package_nights'] : ($p['category'] === 'paquetes' ? 2 : null);
+                if (empty($p['duration'])) {
+                    if ($p['category'] === 'paquetes') {
+                        $nights = $p['packageNights'] ?: 2;
+                        $p['duration'] = ($nights + 1) . ' Días / ' . $nights . ($nights === 1 ? ' Noche' : ' Noches');
+                    } else {
+                        $p['duration'] = 'Día Completo';
+                    }
+                }
+                
                 // Galería e Itinerario guardados en MySQL
                 if (!empty($p['images'])) {
                     $decodedImages = json_decode($p['images'], true);
@@ -288,6 +327,14 @@ switch ($action) {
                     if (is_array($decodedItinerary)) {
                         $p['itinerary'] = $decodedItinerary;
                     }
+                }
+
+                // Configuración avanzada de precios (Tarifas escalonadas, tarifa pareja, notas)
+                if (!empty($p['pricing_config'])) {
+                    $decodedPricing = json_decode($p['pricing_config'], true);
+                    $p['pricingConfig'] = is_array($decodedPricing) ? $decodedPricing : null;
+                } else {
+                    $p['pricingConfig'] = null;
                 }
 
                 // Comprobar si es un servicio del sistema modificado (override)
@@ -317,10 +364,12 @@ switch ($action) {
                 unset($p['reviews_count']);
                 unset($p['max_guests']);
                 unset($p['child_discount_rate']);
+                unset($p['package_nights']);
                 unset($p['partner_id']);
                 unset($p['partner_name']);
                 unset($p['partner_logo']);
                 unset($p['partner_commission']);
+                unset($p['pricing_config']);
             }
 
             echo json_encode($products);
@@ -337,12 +386,36 @@ switch ($action) {
                 throw new \Exception("Datos de entrada inválidos.");
             }
 
+            $targetUploadsDir = __DIR__ . '/../uploads/';
+
+            // Normalizar imágenes en base64 para evitar consumo excesivo de memoria y optimizar MySQL
+            if (!empty($input['image'])) {
+                $input['image'] = save_base64_image_if_needed($input['image'], $targetUploadsDir);
+            }
+            if (!empty($input['images']) && is_array($input['images'])) {
+                foreach ($input['images'] as &$img) {
+                    $img = save_base64_image_if_needed($img, $targetUploadsDir);
+                }
+            }
+            if (!empty($input['itinerary']) && is_array($input['itinerary'])) {
+                foreach ($input['itinerary'] as &$step) {
+                    if (isset($step['image'])) {
+                        $step['image'] = save_base64_image_if_needed($step['image'], $targetUploadsDir);
+                    }
+                }
+            }
+
             // Iniciar Transacción para asegurar consistencia
             $pdo->beginTransaction();
 
+            $category = !empty($input['category']) ? $input['category'] : 'pasadia';
+            $packageNights = isset($input['packageNights']) ? (int)$input['packageNights'] : ($category === 'paquetes' ? 2 : null);
+            $duration = !empty($input['duration']) ? $input['duration'] : ($category === 'paquetes' && $packageNights ? ($packageNights + 1 . ' Días / ' . $packageNights . ' Noches') : 'Día Completo');
+            $pricingConfig = isset($input['pricingConfig']) ? (is_string($input['pricingConfig']) ? $input['pricingConfig'] : json_encode($input['pricingConfig'], JSON_UNESCAPED_UNICODE)) : (isset($input['pricing_config']) ? (is_string($input['pricing_config']) ? $input['pricing_config'] : json_encode($input['pricing_config'], JSON_UNESCAPED_UNICODE)) : null);
+
             // Insertar o actualizar tabla principal de productos
-            $sql = "INSERT INTO products (id, partner_id, category, title, subtitle, rating, reviews_count, price, price_type, image, images, itinerary, max_guests, child_discount_rate, description)
-                    VALUES (:id, :partner_id, :category, :title, :subtitle, :rating, :reviews_count, :price, :price_type, :image, :images, :itinerary, :max_guests, :child_discount_rate, :description)
+            $sql = "INSERT INTO products (id, partner_id, category, title, subtitle, rating, reviews_count, price, price_type, image, images, itinerary, max_guests, child_discount_rate, description, package_nights, duration, pricing_config)
+                    VALUES (:id, :partner_id, :category, :title, :subtitle, :rating, :reviews_count, :price, :price_type, :image, :images, :itinerary, :max_guests, :child_discount_rate, :description, :package_nights, :duration, :pricing_config)
                     ON DUPLICATE KEY UPDATE 
                         partner_id = VALUES(partner_id),
                         category = VALUES(category),
@@ -355,25 +428,31 @@ switch ($action) {
                         itinerary = VALUES(itinerary),
                         max_guests = VALUES(max_guests),
                         child_discount_rate = VALUES(child_discount_rate),
-                        description = VALUES(description)";
+                        description = VALUES(description),
+                        package_nights = VALUES(package_nights),
+                        duration = VALUES(duration),
+                        pricing_config = VALUES(pricing_config)";
             
             $stmt = $pdo->prepare($sql);
             $stmt->execute([
                 ':id' => $input['id'],
                 ':partner_id' => (!empty($input['partnerId']) && trim($input['partnerId']) !== '') ? $input['partnerId'] : null,
-                ':category' => !empty($input['category']) ? $input['category'] : 'pasadia',
+                ':category' => $category,
                 ':title' => !empty($input['title']) ? $input['title'] : 'Pasadía Lago Calima',
                 ':subtitle' => !empty($input['subtitle']) ? $input['subtitle'] : 'Experiencia ecoturística inolvidable',
                 ':rating' => isset($input['rating']) ? (float)$input['rating'] : 5.0,
                 ':reviews_count' => isset($input['reviewsCount']) ? (int)$input['reviewsCount'] : 1,
                 ':price' => isset($input['price']) ? (int)$input['price'] : 95000,
-                ':price_type' => !empty($input['priceType']) ? $input['priceType'] : 'person',
+                ':price_type' => ($category === 'alojamiento') ? 'night' : (!empty($input['priceType']) && $input['priceType'] === 'night' && $category !== 'pasadia' && $category !== 'deportes' ? 'night' : 'person'),
                 ':image' => !empty($input['image']) ? $input['image'] : 'https://conexioneco.com/wp-content/uploads/2026/06/PONTON.webp',
                 ':images' => isset($input['images']) && is_array($input['images']) ? json_encode($input['images']) : null,
                 ':itinerary' => isset($input['itinerary']) && is_array($input['itinerary']) ? json_encode($input['itinerary']) : null,
                 ':max_guests' => isset($input['maxGuests']) ? (int)$input['maxGuests'] : 15,
                 ':child_discount_rate' => isset($input['childDiscountRate']) ? (float)$input['childDiscountRate'] : 0.5,
-                ':description' => isset($input['description']) ? $input['description'] : null
+                ':description' => isset($input['description']) ? $input['description'] : null,
+                ':package_nights' => $packageNights,
+                ':duration' => $duration,
+                ':pricing_config' => $pricingConfig
             ]);
 
             // Guardar comodidades (Features)
@@ -506,13 +585,28 @@ switch ($action) {
             
             $file = $_FILES['image'];
             if ($file['error'] !== UPLOAD_ERR_OK) {
-                throw new \Exception("Error al subir el archivo: " . $file['error']);
+                $errMap = [
+                    UPLOAD_ERR_INI_SIZE => "El archivo supera el tamaño máximo permitido por el servidor.",
+                    UPLOAD_ERR_FORM_SIZE => "El archivo supera el tamaño máximo permitido por el formulario.",
+                    UPLOAD_ERR_PARTIAL => "El archivo se subió solo parcialmente.",
+                    UPLOAD_ERR_NO_FILE => "No se subió ningún archivo.",
+                    UPLOAD_ERR_NO_TMP_DIR => "Falta la carpeta temporal en el servidor.",
+                    UPLOAD_ERR_CANT_WRITE => "No se pudo escribir el archivo en el disco."
+                ];
+                $errMsg = isset($errMap[$file['error']]) ? $errMap[$file['error']] : ("Error de subida: " . $file['error']);
+                throw new \Exception($errMsg);
             }
             
-            // Validar extensión
-            $allowedTypes = ['image/jpeg', 'image/png', 'image/webp'];
-            if (!in_array($file['type'], $allowedTypes)) {
-                throw new \Exception("Tipo de archivo no permitido. Solo se aceptan imágenes JPG, PNG y WEBP.");
+            // Validar por extensión y/o tipo MIME
+            $rawExt = strtolower(pathinfo($file['name'], PATHINFO_EXTENSION));
+            $allowedExts = ['jpg', 'jpeg', 'png', 'webp', 'avif', 'gif', 'bmp'];
+            $allowedMimes = ['image/jpeg', 'image/pjpeg', 'image/png', 'image/x-png', 'image/webp', 'image/x-webp', 'image/avif', 'image/gif', 'application/octet-stream'];
+            
+            $mimeValid = isset($file['type']) && in_array(strtolower($file['type']), $allowedMimes);
+            $extValid = in_array($rawExt, $allowedExts);
+            
+            if (!$extValid && !$mimeValid) {
+                throw new \Exception("Formato no permitido ($rawExt). Solo se aceptan imágenes JPG, PNG, WEBP y AVIF.");
             }
             
             // Carpeta de subidas
@@ -521,11 +615,18 @@ switch ($action) {
                 mkdir($targetDir, 0755, true);
             }
             
-            // Generar nombre de archivo único
-            $ext = pathinfo($file['name'], PATHINFO_EXTENSION);
-            if (empty($ext)) {
-                $ext = $file['type'] === 'image/png' ? 'png' : ($file['type'] === 'image/webp' ? 'webp' : 'jpg');
+            // Determinar extensión final limpia
+            $ext = $rawExt;
+            if (empty($ext) || !in_array($ext, $allowedExts)) {
+                $ext = 'webp';
+                if (isset($file['type'])) {
+                    if (strpos($file['type'], 'png') !== false) $ext = 'png';
+                    elseif (strpos($file['type'], 'jpeg') !== false || strpos($file['type'], 'jpg') !== false) $ext = 'jpg';
+                    elseif (strpos($file['type'], 'avif') !== false) $ext = 'avif';
+                }
             }
+            if ($ext === 'jpeg') $ext = 'jpg';
+            
             $filename = 'img_' . time() . '_' . rand(1000, 9999) . '.' . $ext;
             $targetPath = $targetDir . $filename;
             
@@ -536,10 +637,10 @@ switch ($action) {
                     'message' => 'Imagen subida exitosamente.'
                 ]);
             } else {
-                throw new \Exception("No se pudo guardar la imagen en el servidor.");
+                throw new \Exception("No se pudo guardar la imagen en el directorio de subidas.");
             }
         } catch (\Exception $e) {
-            http_response_code(500);
+            http_response_code(200);
             echo json_encode(['status' => 'error', 'message' => $e->getMessage()]);
         }
         break;

@@ -4,13 +4,54 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Paquetes Multiexperiencia en Lago Calima | Conexión Eco Calima</title>
+    <title>Paquetes Turísticos Todo Incluido en Lago Calima | Conexión Eco</title>
     <link rel="icon" type="image/webp" href="assets/LOGO.webp">
-    <meta name="description" content="Descubre nuestros paquetes completos en Lago Calima: combinaciones de hospedaje, pontón, gastronomía y expediciones naturales.">
+    <meta name="description" content="Paquetes turísticos completos en Lago Calima de 1 y 2 noches: alojamiento, moto acuática jetski, kayak, paseos en pontón, museos y expediciones en la naturaleza.">
+    <meta name="keywords" content="paquetes turisticos calima, planes parejas calima, paquete adrenalina calima, paquetes todo incluido lago calima, planes fin de semana calima">
+    <meta name="robots" content="index, follow">
+    <link rel="canonical" href="https://conexioneco.com/paquetes.html">
+
+    <!-- Open Graph / Redes Sociales -->
+    <meta property="og:title" content="Paquetes Turísticos en Lago Calima | Todo Incluido">
+    <meta property="og:description" content="Paquetes completos con hospedaje, actividades náuticas, gastronomía y recorridos guiados en el Lago Calima.">
+    <meta property="og:image" content="https://conexioneco.com/uploads/img_1790008632_5845.webp">
+    <meta property="og:url" content="https://conexioneco.com/paquetes.html">
+    <meta property="og:type" content="website">
+    <meta property="og:locale" content="es_CO">
+    <meta property="og:site_name" content="Conexión Eco Calima">
+
+    <!-- Twitter Cards -->
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="Paquetes Turísticos en Lago Calima">
+    <meta name="twitter:description" content="Hospedaje, jetski, kayak y naturaleza en paquetes de 1 y 2 noches en Calima.">
+    <meta name="twitter:image" content="https://conexioneco.com/uploads/img_1790008632_5845.webp">
+
+    <!-- Schema.org BreadcrumbList -->
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "Inicio",
+          "item": "https://conexioneco.com/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "Paquetes",
+          "item": "https://conexioneco.com/paquetes.html"
+        }
+      ]
+    }
+    </script>
+
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;800&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="assets/css/styles.css?v=4.0">
+    <link rel="stylesheet" href="assets/css/styles.css?v=4.5">
 </head>
 
 <body class="catalog-page" data-catalog-category="paquetes">
@@ -79,17 +120,20 @@
                     <form id="airbnb-search-bar" class="search-bar-container">
                         <div class="search-col"><label for="search-input">¿Qué buscas?</label><input type="text" id="search-input" placeholder="Ej: Paquete pareja, río bravo, pontón" autocomplete="off"></div>
                         <div class="search-col"><label for="search-date">Fecha de viaje</label><input type="date" id="search-date"></div>
-                        <div class="search-col"><label for="search-guests">Personas</label><select id="search-guests"><option value="1">1 Persona</option><option value="2" selected>2 Personas</option><option value="4">4 Personas</option><option value="6">6 Personas</option><option value="10">10+ Personas</option></select></div>
+                        <div class="search-col"><label for="search-guests">Personas</label><select id="search-guests"><option value="0" selected>Cualquier grupo</option><option value="1">1 Persona</option><option value="2">2 Personas</option><option value="4">4 Personas</option><option value="6">6 Personas</option><option value="10">10+ Personas</option></select></div>
                         <button type="submit" class="search-submit-btn" aria-label="Buscar paquetes"><svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg><span>Buscar</span></button>
                     </form>
                 </div>
             </div>
         </section>
 
-        <section id="explorar" class="explorer-section">
+        <section id="explorar" class="explorer-section airbnb-luxe">
             <div class="container">
-                <h2 class="section-title">Todos los Paquetes Integrados</h2>
-                <p class="section-subtitle" style="text-align: center; color: var(--text-light); margin-top: -15px; margin-bottom: 40px; font-size: 1.1rem;">Disfruta de la mejor experiencia sin preocuparte por detalles de logística ni costos adicionales.</p>
+                <div class="explorer-header-luxe">
+                    <span class="explorer-tagline">PLANES TODO INCLUIDO</span>
+                    <h2 class="explorer-title-luxe">Todos los Paquetes Integrados</h2>
+                    <p class="explorer-subtitle-luxe">Disfruta de la mejor experiencia sin preocuparte por detalles de logística ni costos adicionales.</p>
+                </div>
                 <div class="explorer-grid" id="explorer-grid-container"></div>
                 <div id="no-results-msg" class="no-results hidden"><div class="no-results-icon">🔍</div><h3>No se encontraron resultados</h3><p>Prueba con otra búsqueda o cambia los filtros.</p></div>
             </div>
@@ -104,7 +148,7 @@
 
     <script src="assets/js/booking-data.js?v=4.0"></script>
     <script src="assets/js/lang-switcher.js?v=4.0"></script>
-    <script src="assets/js/script.js?v=4.0"></script>
+    <script src="assets/js/script.js?v=4.5"></script>
 </body>
 
 </html>

@@ -4,13 +4,54 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Alojamientos en Lago Calima | Conexión Eco Calima</title>
+    <title>Alojamientos en Lago Calima | Glamping, Hoteles y Chalets | Conexión Eco</title>
     <link rel="icon" type="image/webp" href="assets/LOGO.webp">
-    <meta name="description" content="Explora todos los alojamientos de Conexión Eco Calima: glampings, eco-hoteles, chalets y escapadas cerca del Lago Calima.">
+    <meta name="description" content="Encuentra los mejores alojamientos en el Lago Calima: glampings con jacuzzi, eco-hoteles campestres, fincas y chalets familiares en Calima el Darién.">
+    <meta name="keywords" content="alojamientos lago calima, glamping calima, hotel lago calima, cabañas calima, fincas calima el darien, chalet lago calima, hospedaje calima">
+    <meta name="robots" content="index, follow">
+    <link rel="canonical" href="https://conexioneco.com/alojamientos.html">
+
+    <!-- Open Graph / Redes Sociales -->
+    <meta property="og:title" content="Alojamientos en Lago Calima | Glamping, Hoteles y Chalets">
+    <meta property="og:description" content="Glampings exclusivos con vista panorámica, eco-hoteles campestres y chalets en el Lago Calima. Reserva directa y segura.">
+    <meta property="og:image" content="https://conexioneco.com/uploads/img_1788312738_3459.webp">
+    <meta property="og:url" content="https://conexioneco.com/alojamientos.html">
+    <meta property="og:type" content="website">
+    <meta property="og:locale" content="es_CO">
+    <meta property="og:site_name" content="Conexión Eco Calima">
+
+    <!-- Twitter Cards -->
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="Alojamientos en Lago Calima | Glamping y Hoteles">
+    <meta name="twitter:description" content="Glampings con jacuzzi, eco-hoteles campestres y chalets en el Lago Calima.">
+    <meta name="twitter:image" content="https://conexioneco.com/uploads/img_1788312738_3459.webp">
+
+    <!-- Schema.org BreadcrumbList -->
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "Inicio",
+          "item": "https://conexioneco.com/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "Alojamientos",
+          "item": "https://conexioneco.com/alojamientos.html"
+        }
+      ]
+    }
+    </script>
+
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;800&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="assets/css/styles.css?v=3.2">
+    <link rel="stylesheet" href="assets/css/styles.css?v=4.5">
 </head>
 
 <body class="catalog-page" data-catalog-category="alojamiento">
@@ -95,7 +136,7 @@
                             <label for="search-guests">Personas</label>
                             <select id="search-guests">
                                 <option value="1">1 Persona</option>
-                                <option value="2" selected>2 Personas</option>
+                                <option value="0" selected>Cualquier grupo</option><option value="2">2 Personas</option>
                                 <option value="4">4 Personas</option>
                                 <option value="6">6 Personas</option>
                                 <option value="10">10+ Personas</option>
@@ -110,10 +151,13 @@
             </div>
         </section>
 
-        <section id="explorar" class="explorer-section">
+        <section id="explorar" class="explorer-section airbnb-luxe">
             <div class="container">
-                <h2 class="section-title">Todos los alojamientos</h2>
-                <p class="section-subtitle" style="text-align: center; color: var(--text-light); margin-top: -15px; margin-bottom: 40px; font-size: 1.1rem;">Explora opciones para dormir frente al lago, en medio del bosque o en espacios pensados para desconectar.</p>
+                <div class="explorer-header-luxe">
+                    <span class="explorer-tagline">ESTADÍAS SELECTAS</span>
+                    <h2 class="explorer-title-luxe">Todos los Alojamientos</h2>
+                    <p class="explorer-subtitle-luxe">Explora opciones para dormir frente al lago, en medio del bosque o en espacios pensados para desconectar.</p>
+                </div>
                 <div class="explorer-grid" id="explorer-grid-container"></div>
                 <div id="no-results-msg" class="no-results hidden">
                     <div class="no-results-icon">🔍</div>
