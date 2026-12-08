@@ -3,7 +3,7 @@
         xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">
   <url>
     <loc>https://conexioneco.com/</loc>
-    <lastmod>2026-09-21</lastmod>
+    <lastmod>2026-12-04</lastmod>
     <changefreq>daily</changefreq>
     <priority>1.0</priority>
     <image:image>
@@ -13,32 +13,192 @@
   </url>
   <url>
     <loc>https://conexioneco.com/pasadias.html</loc>
-    <lastmod>2026-09-21</lastmod>
+    <lastmod>2026-12-04</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.9</priority>
+    <image:image>
+      <image:loc>https://conexioneco.com/uploads/mujer_cascada.webp</image:loc>
+      <image:title>Pasadías en Lago Calima</image:title>
+    </image:image>
   </url>
   <url>
     <loc>https://conexioneco.com/paquetes.html</loc>
-    <lastmod>2026-09-21</lastmod>
+    <lastmod>2026-12-04</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.9</priority>
+    <image:image>
+      <image:loc>https://conexioneco.com/uploads/img_1790008632_5845.webp</image:loc>
+      <image:title>Paquetes Todo Incluido Lago Calima</image:title>
+    </image:image>
   </url>
   <url>
     <loc>https://conexioneco.com/alojamientos.html</loc>
-    <lastmod>2026-09-21</lastmod>
+    <lastmod>2026-12-04</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.9</priority>
+    <image:image>
+      <image:loc>https://conexioneco.com/uploads/img_1788312738_3459.webp</image:loc>
+      <image:title>Alojamientos y Glamping en Lago Calima</image:title>
+    </image:image>
   </url>
   <url>
     <loc>https://conexioneco.com/aventura.html</loc>
-    <lastmod>2026-09-21</lastmod>
+    <lastmod>2026-12-04</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.9</priority>
+    <image:image>
+      <image:loc>https://conexioneco.com/uploads/img_1788528783_7003.webp</image:loc>
+      <image:title>Deportes Náuticos en Lago Calima</image:title>
+    </image:image>
   </url>
   <url>
-    <loc>https://conexioneco.com/booking.html</loc>
-    <lastmod>2026-09-21</lastmod>
-    <changefreq>daily</changefreq>
+    <loc>https://conexioneco.com/booking.html?product=custom-1788283203257</loc>
+    <lastmod>2026-12-04</lastmod>
+    <changefreq>weekly</changefreq>
     <priority>0.8</priority>
+    <image:image>
+      <image:loc>https://conexioneco.com/uploads/img_1788288188_2603.webp</image:loc>
+      <image:title>LAS 12 CASCADAS DEL DUENDE</image:title>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://conexioneco.com/booking.html?product=custom-1788313000664</loc>
+    <lastmod>2026-12-04</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+    <image:image>
+      <image:loc>https://conexioneco.com/uploads/img_1788312723_9908.webp</image:loc>
+      <image:title>ENCANTO CALIMA</image:title>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://conexioneco.com/booking.html?product=custom-1788528679324</loc>
+    <lastmod>2026-12-04</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+    <image:image>
+      <image:loc>https://conexioneco.com/uploads/img_1788528777_6464.webp</image:loc>
+      <image:title>Pasadía Conexión</image:title>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://conexioneco.com/booking.html?product=custom-1788529028806</loc>
+    <lastmod>2026-12-04</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+    <image:image>
+      <image:loc>https://conexioneco.com/uploads/img_1788528942_9077.webp</image:loc>
+      <image:title>Pasadía Explorer</image:title>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://conexioneco.com/booking.html?product=custom-1788529455244</loc>
+    <lastmod>2026-12-04</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+    <image:image>
+      <image:loc>https://conexioneco.com/uploads/img_1788529528_1546.webp</image:loc>
+      <image:title>Pasadía 10 Cascadas</image:title>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://conexioneco.com/booking.html?product=custom-1788530377248</loc>
+    <lastmod>2026-12-04</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+    <image:image>
+      <image:loc>https://conexioneco.com/uploads/img_1788530323_4868.webp</image:loc>
+      <image:title>Pasadía Cascadas el Encanto</image:title>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://conexioneco.com/booking.html?product=custom-1788530656586</loc>
+    <lastmod>2026-12-04</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+    <image:image>
+      <image:loc>https://conexioneco.com/uploads/img_1788530576_8910.webp</image:loc>
+      <image:title>Pasadía Mirador Tribunas</image:title>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://conexioneco.com/booking.html?product=custom-pasadia-1787588735327</loc>
+    <lastmod>2026-12-04</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+    <image:image>
+      <image:loc>https://conexioneco.com/uploads/img_1790008632_5845.webp</image:loc>
+      <image:title>Paquete Adrenalina</image:title>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://conexioneco.com/booking.html?product=custom-pasadia-1788279545034</loc>
+    <lastmod>2026-12-04</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+    <image:image>
+      <image:loc>https://conexioneco.com/uploads/img_1788279225_2567.webp</image:loc>
+      <image:title>Paquete Aventura</image:title>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://conexioneco.com/booking.html?product=custom-pasadia-1788280055394</loc>
+    <lastmod>2026-12-04</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+    <image:image>
+      <image:loc>https://conexioneco.com/uploads/img_1788279899_9187.webp</image:loc>
+      <image:title>Paquete Relax</image:title>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://conexioneco.com/booking.html?product=deporte-paddle-kayak</loc>
+    <lastmod>2026-12-04</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+    <image:image>
+      <image:loc>https://conexioneco.com/uploads/img_1788528783_7003.webp</image:loc>
+      <image:title>Tour en Kayak &amp; Stand Up Paddle</image:title>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://conexioneco.com/booking.html?product=deporte-windsurf-kitesurf</loc>
+    <lastmod>2026-12-04</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+    <image:image>
+      <image:loc>https://conexioneco.com/uploads/img_1787589302_4799.webp</image:loc>
+      <image:title>Clase de Kitesurf &amp; Windsurf</image:title>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://conexioneco.com/booking.html?product=glamping-altavista</loc>
+    <lastmod>2026-12-04</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+    <image:image>
+      <image:loc>https://conexioneco.com/uploads/img_1788312738_3459.webp</image:loc>
+      <image:title>Glamping Altavista Lago Calima</image:title>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://conexioneco.com/booking.html?product=hotel-campestre-calima</loc>
+    <lastmod>2026-12-04</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+    <image:image>
+      <image:loc>https://conexioneco.com/uploads/img_1788312750_8222.webp</image:loc>
+      <image:title>Eco-Hotel Campestre Lago Calima</image:title>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://conexioneco.com/booking.html?product=pasadia-paraiso-lago-calima</loc>
+    <lastmod>2026-12-04</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+    <image:image>
+      <image:loc>https://conexioneco.com/uploads/img_1788529009_2435.webp</image:loc>
+      <image:title>Pasadía Paraíso Lago Calima</image:title>
+    </image:image>
   </url>
 </urlset>

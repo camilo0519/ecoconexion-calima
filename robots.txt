@@ -1,7 +1,12 @@
 User-agent: *
 Allow: /
+Allow: /backend/api.php?action=get_products
+Allow: /backend/api.php?action=get_addons
+Allow: /backend/api.php?action=get_partners
+Allow: /backend/api.php?action=get_reviews
 Disallow: /backend/
 Disallow: /database/
 Disallow: /admin.html
+Disallow: /checkout.html
 
 Sitemap: https://conexioneco.com/sitemap.xml

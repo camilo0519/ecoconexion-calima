@@ -1,0 +1,1091 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Checkout Seguro | Eco Conexión Calima</title>
+    <link rel="icon" type="image/webp" href="assets/LOGO.webp">
+    <meta name="description"
+        content="Finaliza tu reserva de forma segura en Eco Conexión Calima. Cifrado bancario SSL 256-bit, póliza de asistencia médica incluida y confirmación inmediata.">
+    <meta name="robots" content="noindex, follow">
+
+    <!-- Fuentes y Tipografía Oficial -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800;900&display=swap"
+        rel="stylesheet">
+
+    <!-- Hojas de Estilo del Proyecto y del Checkout -->
+    <link rel="stylesheet" href="assets/css/styles.css?v=8.2">
+    <link rel="stylesheet" href="assets/css/checkout.css?v=9.3">
+</head>
+
+<body class="checkout-body">
+
+    <!-- ==========================================================================
+         CABECERA DE CHECKOUT SEGURO (FOCUSED CHECKOUT HEADER)
+         ========================================================================== -->
+    <header class="checkout-header">
+        <div class="checkout-header-inner">
+            <div class="checkout-brand-wrap">
+                <a href="javascript:history.back()" class="checkout-back-link" id="btn-back-nav"
+                    aria-label="Volver a la experiencia">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"
+                        stroke-linecap="round" stroke-linejoin="round">
+                        <line x1="19" y1="12" x2="5" y2="12"></line>
+                        <polyline points="12 19 5 12 12 5"></polyline>
+                    </svg>
+                    <span>Volver</span>
+                </a>
+                <a href="index.html" class="checkout-logo-link" title="Ir al Inicio">
+                    <img src="assets/LOGO.webp" alt="Eco Conexión Calima" class="checkout-logo-img">
+                </a>
+            </div>
+
+            <div class="checkout-security-pill" title="Conexión Encriptada SSL">
+                <svg class="checkout-lock-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"
+                    stroke-linecap="round" stroke-linejoin="round">
+                    <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+                    <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+                </svg>
+                <div class="checkout-security-text">
+                    <span class="checkout-security-title">Checkout 100% Seguro</span>
+                    <span class="checkout-security-sub">Cifrado Bancario SSL 256-bit</span>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- ==========================================================================
+         INDICADOR DE PROGRESO DEL EMBUDO (FUNNEL STEPPER)
+         ========================================================================== -->
+    <div class="checkout-stepper-wrap">
+        <div class="checkout-stepper">
+            <div class="step-indicator completed">
+                <span class="step-circle">✓</span>
+                <span class="step-text">1. Experiencia</span>
+            </div>
+            <div class="step-divider-line active"></div>
+            <div class="step-indicator active">
+                <span class="step-circle">2</span>
+                <span class="step-text">2. Datos y Pago</span>
+            </div>
+            <div class="step-divider-line"></div>
+            <div class="step-indicator">
+                <span class="step-circle">3</span>
+                <span class="step-text">3. Confirmación</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==========================================================================
+         CONTENEDOR PRINCIPAL: 2 COLUMNAS (FORMULARIO + RESUMEN STICKY)
+         ========================================================================== -->
+    <main class="checkout-main-container">
+        <div class="checkout-grid">
+
+            <!-- ==============================================================
+                 COLUMNA IZQUIERDA: FORMULARIOS DE DATOS Y PAGO
+                 ============================================================== -->
+            <div class="checkout-left-column">
+
+                <!-- PASO 1: DATOS PERSONALES DEL TITULAR -->
+                <section class="checkout-card" id="card-personal-data">
+                    <div class="checkout-card-header">
+                        <div class="checkout-card-title-wrap">
+                            <span class="checkout-step-badge">Paso 1 de 2</span>
+                            <div>
+                                <h1 class="checkout-card-title">Datos del Titular de la Reserva</h1>
+                                <p class="checkout-card-sub">Información oficial para la expedición de tu reserva y la
+                                    póliza médica.</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <form id="checkout-form" novalidate onsubmit="return false;">
+                        <!-- 1. IDENTIDAD DEL TITULAR -->
+                        <div class="form-subcard">
+                            <div class="form-subcard-header">
+                                <div class="form-subcard-icon">
+                                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                        stroke-width="2.3">
+                                        <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" />
+                                        <circle cx="12" cy="7" r="4" />
+                                    </svg>
+                                </div>
+                                <h3 class="form-subcard-title">1. Identidad del Titular</h3>
+                                <span class="form-subcard-sub">Póliza médica y confirmación</span>
+                            </div>
+
+                            <!-- Fila 1: Nombres y Apellidos -->
+                            <div class="form-grid-2">
+                                <div class="form-group">
+                                    <label class="form-label" for="cust-firstname">
+                                        <span>Nombres <strong class="form-label-required">*</strong></span>
+                                    </label>
+                                    <div class="input-box">
+                                        <svg class="input-icon-left" viewBox="0 0 24 24" fill="none"
+                                            stroke="currentColor" stroke-width="2">
+                                            <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" />
+                                            <circle cx="12" cy="7" r="4" />
+                                        </svg>
+                                        <input type="text" id="cust-firstname" class="input-control"
+                                            placeholder="Ej: Carlos Andrés" required autocomplete="given-name">
+                                    </div>
+                                </div>
+
+                                <div class="form-group">
+                                    <label class="form-label" for="cust-lastname">
+                                        <span>Apellidos <strong class="form-label-required">*</strong></span>
+                                    </label>
+                                    <div class="input-box">
+                                        <svg class="input-icon-left" viewBox="0 0 24 24" fill="none"
+                                            stroke="currentColor" stroke-width="2">
+                                            <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" />
+                                            <circle cx="12" cy="7" r="4" />
+                                        </svg>
+                                        <input type="text" id="cust-lastname" class="input-control"
+                                            placeholder="Ej: Gómez Restrepo" required autocomplete="family-name">
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Fila 2: Documento de Identidad (Tipo + Número) -->
+                            <div class="form-grid-doc" style="margin-top: 14px;">
+                                <div class="form-group">
+                                    <label class="form-label" for="cust-doctype">
+                                        <span>Tipo de Doc. <strong class="form-label-required">*</strong></span>
+                                    </label>
+                                    <div class="input-box">
+                                        <svg class="input-icon-left" viewBox="0 0 24 24" fill="none"
+                                            stroke="currentColor" stroke-width="2">
+                                            <rect x="3" y="4" width="18" height="16" rx="2" />
+                                            <line x1="7" y1="8" x2="17" y2="8" />
+                                            <line x1="7" y1="12" x2="17" y2="12" />
+                                            <line x1="7" y1="16" x2="12" y2="16" />
+                                        </svg>
+                                        <select id="cust-doctype" class="input-control" required>
+                                            <option value="CC" selected>Cédula Ciudadanía (CC)</option>
+                                            <option value="CE">Cédula Extranjería (CE)</option>
+                                            <option value="Pasaporte">Pasaporte</option>
+                                            <option value="TI">Tarjeta Identidad (TI)</option>
+                                            <option value="NIT">NIT Persona Jurídica</option>
+                                        </select>
+                                    </div>
+                                </div>
+
+                                <div class="form-group">
+                                    <label class="form-label" for="cust-docnum">
+                                        <span>Número de Documento <strong class="form-label-required">*</strong></span>
+                                    </label>
+                                    <div class="input-box">
+                                        <svg class="input-icon-left" viewBox="0 0 24 24" fill="none"
+                                            stroke="currentColor" stroke-width="2">
+                                            <path d="M4 7h16" />
+                                            <path d="M4 12h16" />
+                                            <path d="M4 17h10" />
+                                        </svg>
+                                        <input type="text" id="cust-docnum" class="input-control"
+                                            placeholder="Ej: 1012345678" required inputmode="numeric">
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Fila 3: Fecha de Nacimiento alineada a la grilla de 2 columnas -->
+                            <div class="form-grid-2" style="margin-top: 14px;">
+                                <div class="form-group">
+                                    <label class="form-label" for="cust-dob">
+                                        <span>Fecha de Nacimiento <strong class="form-label-required">*</strong></span>
+                                    </label>
+                                    <div class="input-box">
+                                        <input type="date" id="cust-dob" class="input-control input-control--plain" required>
+                                    </div>
+                                    <span class="field-subnote">
+                                        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                            stroke-width="2.5" aria-hidden="true">
+                                            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
+                                        </svg>
+                                        Requerida para la expedición de tu seguro médico turístico.
+                                    </span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- 2. CONTACTO Y NOTIFICACIONES -->
+                        <div class="form-subcard">
+                            <div class="form-subcard-header">
+                                <div class="form-subcard-icon">
+                                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                        stroke-width="2.3">
+                                        <path
+                                            d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07A19.5 19.5 0 0 1 4.69 12 19.79 19.79 0 0 1 1.61 3.38 2 2 0 0 1 3.58 1h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L7.91 8.5a16 16 0 0 0 6.29 6.29l.92-.92a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z" />
+                                    </svg>
+                                </div>
+                                <h3 class="form-subcard-title">2. Contacto y Notificaciones</h3>
+                                <span class="form-subcard-sub">Envío inmediato de comprobante</span>
+                            </div>
+
+                            <div class="form-grid-2">
+                                <div class="form-group">
+                                    <label class="form-label" for="cust-phone">
+                                        <span>WhatsApp / Celular <strong class="form-label-required">*</strong></span>
+                                    </label>
+                                    <div class="input-box">
+                                        <svg class="input-icon-left" viewBox="0 0 24 24" fill="none" stroke="#66bb6a"
+                                            stroke-width="2">
+                                            <path
+                                                d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07A19.5 19.5 0 0 1 4.69 12 19.79 19.79 0 0 1 1.61 3.38 2 2 0 0 1 3.58 1h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L7.91 8.5a16 16 0 0 0 6.29 6.29l.92-.92a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z" />
+                                        </svg>
+                                        <input type="tel" id="cust-phone" class="input-control"
+                                            placeholder="312 345 6789" required autocomplete="tel" inputmode="tel">
+                                    </div>
+                                    <span class="field-subnote">Recibirás confirmación y ubicación por WhatsApp.</span>
+                                </div>
+
+                                <div class="form-group">
+                                    <label class="form-label" for="cust-email">
+                                        <span>Correo Electrónico <strong class="form-label-required">*</strong></span>
+                                    </label>
+                                    <div class="input-box">
+                                        <svg class="input-icon-left" viewBox="0 0 24 24" fill="none"
+                                            stroke="currentColor" stroke-width="2">
+                                            <path
+                                                d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z" />
+                                            <polyline points="22,6 12,13 2,6" />
+                                        </svg>
+                                        <input type="email" id="cust-email" class="input-control"
+                                            placeholder="tu@correo.com" required autocomplete="email" inputmode="email">
+                                    </div>
+                                    <span class="field-subnote">Te enviaremos el voucher en PDF y factura
+                                        electrónica.</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- 3. LUGAR DE RESIDENCIA -->
+                        <div class="form-subcard">
+                            <div class="form-subcard-header">
+                                <div class="form-subcard-icon">
+                                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                        stroke-width="2.3">
+                                        <circle cx="12" cy="12" r="10" />
+                                        <line x1="2" y1="12" x2="22" y2="12" />
+                                        <path
+                                            d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z" />
+                                    </svg>
+                                </div>
+                                <h3 class="form-subcard-title">3. Lugar de Residencia</h3>
+                                <span class="form-subcard-sub">Registro de huéspedes</span>
+                            </div>
+
+                            <!-- Fila 1: País (Con ancho amplio) -->
+                            <div class="form-group" style="margin-bottom: 14px;">
+                                <label class="form-label" for="cust-country">
+                                    <span>País de Residencia <strong class="form-label-required">*</strong></span>
+                                </label>
+                                <div class="input-box">
+                                    <svg class="input-icon-left" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                        stroke-width="2" aria-hidden="true">
+                                        <circle cx="12" cy="12" r="10" />
+                                        <line x1="2" y1="12" x2="22" y2="12" />
+                                        <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z" />
+                                    </svg>
+                                    <select id="cust-country" class="input-control" required>
+                                        <option value="Colombia" selected>Colombia</option>
+                                        <option value="Estados Unidos">Estados Unidos</option>
+                                        <option value="España">España</option>
+                                        <option value="México">México</option>
+                                        <option value="Canadá">Canadá</option>
+                                        <option value="Chile">Chile</option>
+                                        <option value="Argentina">Argentina</option>
+                                        <option value="Perú">Perú</option>
+                                        <option value="Ecuador">Ecuador</option>
+                                        <option value="Panamá">Panamá</option>
+                                        <option value="Otro">Otro País</option>
+                                    </select>
+                                </div>
+                            </div>
+
+                            <!-- Fila 2: Departamento y Ciudad en 2 columnas con espacio holgado -->
+                            <div class="form-grid-2">
+                                <div class="form-group" id="dept-wrapper">
+                                    <label class="form-label" for="cust-dept">
+                                        <span>Departamento <strong class="form-label-required">*</strong></span>
+                                    </label>
+                                    <div class="input-box">
+                                        <svg class="input-icon-left" viewBox="0 0 24 24" fill="none"
+                                            stroke="currentColor" stroke-width="2">
+                                            <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z" />
+                                            <circle cx="12" cy="10" r="3" />
+                                        </svg>
+                                        <select id="cust-dept" class="input-control">
+                                            <option value="" disabled selected>Selecciona departamento</option>
+                                        </select>
+                                    </div>
+                                </div>
+
+                                <div class="form-group" id="city-wrapper">
+                                    <label class="form-label" for="cust-city">
+                                        <span>Ciudad / Municipio <strong class="form-label-required">*</strong></span>
+                                    </label>
+                                    <div class="input-box">
+                                        <svg class="input-icon-left" viewBox="0 0 24 24" fill="none"
+                                            stroke="currentColor" stroke-width="2">
+                                            <path
+                                                d="M3 21h18M19 21v-8a2 2 0 0 0-2-2H7a2 2 0 0 0-2 2v8M9 21v-4a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v4M14 2h-4L6 6h12z" />
+                                        </svg>
+                                        <select id="cust-city" class="input-control">
+                                            <option value="" disabled selected>Selecciona municipio</option>
+                                        </select>
+                                    </div>
+                                </div>
+
+                                <div class="form-group col-full" id="foreign-city-wrapper" style="display: none;">
+                                    <label class="form-label" for="cust-foreign-city">
+                                        <span>Ciudad y Estado / Región <strong
+                                                class="form-label-required">*</strong></span>
+                                    </label>
+                                    <div class="input-box">
+                                        <svg class="input-icon-left" viewBox="0 0 24 24" fill="none"
+                                            stroke="currentColor" stroke-width="2">
+                                            <path d="M3 21h18M19 21v-8a2 2 0 0 0-2-2H7a2 2 0 0 0-2 2v8" />
+                                        </svg>
+                                        <input type="text" id="cust-foreign-city" class="input-control"
+                                            placeholder="Ej: Miami, Florida, USA">
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- 4. PETICIONES ESPECIALES (OPCIONAL) -->
+                        <div class="form-subcard">
+                            <div class="form-subcard-header">
+                                <div class="form-subcard-icon">
+                                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                        stroke-width="2.3">
+                                        <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
+                                    </svg>
+                                </div>
+                                <h3 class="form-subcard-title">4. Peticiones Especiales</h3>
+                                <span class="form-subcard-sub">Opcional</span>
+                            </div>
+
+                            <div class="form-group">
+                                <label class="form-label" for="cust-notes">
+                                    <span>Notas para el anfitrión o logística</span>
+                                </label>
+                                <div class="input-box" style="align-items: flex-start;">
+                                    <svg class="input-icon-left" style="margin-top: 14px;" viewBox="0 0 24 24"
+                                        fill="none" stroke="currentColor" stroke-width="2">
+                                        <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7" />
+                                        <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z" />
+                                    </svg>
+                                    <textarea id="cust-notes" class="input-control"
+                                        placeholder="Escribe aquí cualquier indicación o preferencia..."></textarea>
+                                </div>
+
+                                <!-- Chips de sugerencias interactivas rápidas -->
+                                <div class="quick-chips-wrap">
+                                    <button type="button" class="quick-chip"
+                                        onclick="window.addNoteChip('🎂 Celebración / Aniversario', this)">
+                                        <svg class="chip-svg-icon" width="14" height="14" viewBox="0 0 24 24" fill="none"
+                                            stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                                            <path d="M12 2l2.4 7.4H22l-6 4.6 2.3 7.2L12 16.8 5.7 21.2 8 14l-6-4.6h7.6z" />
+                                        </svg>
+                                        <span>Celebración Especial</span>
+                                    </button>
+                                    <button type="button" class="quick-chip"
+                                        onclick="window.addNoteChip('⏰ Llegada en la tarde (después de 3 PM)', this)">
+                                        <svg class="chip-svg-icon" width="14" height="14" viewBox="0 0 24 24" fill="none"
+                                            stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                                            <circle cx="12" cy="12" r="10" />
+                                            <polyline points="12 6 12 12 16 14" />
+                                        </svg>
+                                        <span>Llegada tarde (>3PM)</span>
+                                    </button>
+                                    <button type="button" class="quick-chip"
+                                        onclick="window.addNoteChip('🥗 Menú Vegetariano / Alergia', this)">
+                                        <svg class="chip-svg-icon" width="14" height="14" viewBox="0 0 24 24" fill="none"
+                                            stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                                            <path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z" />
+                                            <path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12" />
+                                        </svg>
+                                        <span>Menú / Alergia</span>
+                                    </button>
+                                    <button type="button" class="quick-chip"
+                                        onclick="window.addNoteChip('🐾 Viajamos con Mascota', this)">
+                                        <svg class="chip-svg-icon" width="14" height="14" viewBox="0 0 24 24" fill="currentColor">
+                                            <circle cx="4.5" cy="9.5" r="2.5" />
+                                            <circle cx="9" cy="5.5" r="2.5" />
+                                            <circle cx="15" cy="5.5" r="2.5" />
+                                            <circle cx="19.5" cy="9.5" r="2.5" />
+                                            <path
+                                                d="M17.34 14.86c-.87-1.02-2.16-1.63-3.54-1.63s-2.67.61-3.54 1.63c-1.39 1.63-2.12 3.86-1.12 5.64.71 1.27 2.15 2.05 3.73 2.05h1.86c1.58 0 3.02-.78 3.73-2.05 1-1.78.27-4.01-1.12-5.64z" />
+                                        </svg>
+                                        <span>Con Mascota</span>
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </form>
+                </section>
+
+                <!-- PASO 2: FORMA DE PAGO Y GARANTÍAS (INTUITIVO & ESCANEABLE) -->
+                <section class="checkout-card" id="card-payment-methods">
+                    <div class="checkout-card-header">
+                        <div class="checkout-card-title-wrap">
+                            <span class="checkout-step-badge">Paso 2 de 2</span>
+                            <div>
+                                <h2 class="checkout-card-title">Forma de Pago</h2>
+                                <p class="checkout-card-sub">Selecciona cómo deseas formalizar tu reserva.</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- SELECTOR DE MODALIDAD: CONTROL SEGMENTADO TÁCTIL (APPLE / REVOLUT LUXE) -->
+                    <div class="luxe-payment-selector-wrap">
+
+                        <!-- Barra Segmentada de Selección Symmetrical -->
+                        <div class="luxe-segmented-nav" role="radiogroup" aria-label="Modalidad de Pago">
+
+                            <!-- Opción 1: Pago Total 100% -->
+                            <div class="luxe-segment-btn pm-radio-card selected" data-method="gateway" role="radio"
+                                aria-checked="true" tabindex="0">
+                                <div class="luxe-segment-left">
+                                    <div class="luxe-seg-icon icon-gateway">
+                                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none"
+                                            stroke="currentColor" stroke-width="2.2" aria-hidden="true">
+                                            <rect x="3" y="11" width="18" height="11" rx="2" ry="2" />
+                                            <path d="M7 11V7a5 5 0 0 1 10 0v4" />
+                                        </svg>
+                                    </div>
+                                    <div class="luxe-seg-text">
+                                        <div class="luxe-seg-header">
+                                            <span class="luxe-seg-title">Pago Total en Línea</span>
+                                            <span class="luxe-pill-tag tag-gold">
+                                                <svg width="9" height="9" viewBox="0 0 24 24" fill="currentColor">
+                                                    <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2" />
+                                                </svg>
+                                                Recomendado
+                                            </span>
+                                        </div>
+                                        <span class="luxe-seg-desc">100% Protegido · Confirmación Inmediata</span>
+                                    </div>
+                                </div>
+                                <div class="pm-custom-radio">
+                                    <svg class="pm-radio-check" width="10" height="10" viewBox="0 0 24 24"
+                                        fill="none" stroke="currentColor" stroke-width="3.5" aria-hidden="true">
+                                        <polyline points="20 6 9 17 4 12" />
+                                    </svg>
+                                </div>
+                            </div>
+
+                            <!-- Opción 2: Anticipo 50% WhatsApp -->
+                            <div class="luxe-segment-btn pm-radio-card" data-method="whatsapp" role="radio"
+                                aria-checked="false" tabindex="0">
+                                <div class="luxe-segment-left">
+                                    <div class="luxe-seg-icon icon-whatsapp">
+                                        <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"
+                                            aria-hidden="true">
+                                            <path
+                                                d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347z" />
+                                            <path
+                                                d="M11.95 2C6.448 2 2 6.448 2 11.95c0 1.862.518 3.6 1.421 5.082L2 22l5.104-1.397A9.9 9.9 0 0 0 11.95 22C17.452 22 22 17.552 22 11.95 22 6.448 17.452 2 11.95 2zm0 18.087a8.04 8.04 0 0 1-4.09-1.118l-.294-.174-3.028.828.844-3.003-.192-.31A8.07 8.07 0 0 1 3.913 11.95c0-4.43 3.607-8.037 8.037-8.037 4.43 0 8.037 3.607 8.037 8.037 0 4.43-3.607 8.037-8.037 8.037z" />
+                                        </svg>
+                                    </div>
+                                    <div class="luxe-seg-text">
+                                        <div class="luxe-seg-header">
+                                            <span class="luxe-seg-title">Reserva VIP con Anticipo</span>
+                                            <span class="luxe-pill-tag tag-emerald">
+                                                <svg width="9" height="9" viewBox="0 0 24 24" fill="currentColor">
+                                                    <path
+                                                        d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z" />
+                                                </svg>
+                                                Flexible 50%
+                                            </span>
+                                        </div>
+                                        <span class="luxe-seg-desc">50% Hoy · Saldo al Llegar</span>
+                                    </div>
+                                </div>
+                                <div class="pm-custom-radio">
+                                    <svg class="pm-radio-check" width="10" height="10" viewBox="0 0 24 24"
+                                        fill="none" stroke="currentColor" stroke-width="3.5" aria-hidden="true">
+                                        <polyline points="20 6 9 17 4 12" />
+                                    </svg>
+                                </div>
+                            </div>
+
+                        </div>
+
+                        <!-- PANEL DINÁMICO 1: PASARELA TOTAL 100% -->
+                        <div id="gateway-info-box" class="luxe-showcase-panel active" role="region"
+                            aria-label="Detalles de pago en línea">
+                            <div class="luxe-panel-glass">
+
+                                <!-- Header con Monto en Vivo Destacado -->
+                                <div class="luxe-panel-top">
+                                    <div class="luxe-panel-intro">
+                                        <div class="luxe-status-chip gold">
+                                            <span class="pulse-dot-gold"></span>
+                                            Pasarela Segura SSL Certificada
+                                        </div>
+                                        <h3 class="luxe-panel-heading">Pago Total Inmediato</h3>
+                                        <p class="luxe-panel-sub">Tu reserva queda 100% formalizada en tiempo real con
+                                             emisión de voucher digital QR.</p>
+                                    </div>
+                                    <div class="luxe-live-price-box">
+                                        <span class="price-box-caption">Total a pagar ahora</span>
+                                        <span class="price-box-amount" id="dyn-gateway-total">$0 COP</span>
+                                        <span class="price-box-sub">0% cargos por servicio</span>
+                                    </div>
+                                </div>
+
+                                <!-- Grid de Medios de Pago Oficiales con Logos Auténticos -->
+                                <div class="luxe-brand-strip">
+                                    <span class="brand-strip-label">Aceptamos todos los medios:</span>
+                                    <div class="brand-strip-badges">
+                                        <!-- Visa Oficial -->
+                                        <div class="official-brand-pill pill-visa" title="Visa">
+                                            <img src="assets/logos/visa_dark.svg?v=2.0" alt="Visa" class="brand-img-logo logo-visa">
+                                        </div>
+                                        <!-- Mastercard Oficial -->
+                                        <div class="official-brand-pill pill-mc" title="Mastercard">
+                                            <img src="assets/logos/mastercard.svg?v=2.0" alt="Mastercard" class="brand-img-logo logo-mc">
+                                        </div>
+                                        <!-- PSE Oficial -->
+                                        <div class="official-brand-pill pill-pse" title="PSE Pagos Seguros en Línea">
+                                            <img src="assets/logos/pse_badge.png?v=2.0" alt="PSE" class="brand-img-logo logo-pse">
+                                        </div>
+                                        <!-- Bancolombia Oficial -->
+                                        <div class="official-brand-pill pill-bancolombia" title="Bancolombia">
+                                            <img src="assets/logos/bancolombia_dark.svg?v=2.0" alt="Bancolombia" class="brand-img-logo logo-bancolombia">
+                                        </div>
+                                        <!-- Nequi Oficial -->
+                                        <div class="official-brand-pill pill-nequi" title="Nequi">
+                                            <img src="assets/logos/nequi_dark.svg?v=2.0" alt="Nequi" class="brand-img-logo logo-nequi">
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- Micro-Puntos de Confianza -->
+                                <div class="luxe-trust-row">
+                                    <div class="luxe-trust-point">
+                                        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#66bb6a"
+                                            stroke-width="2.5">
+                                            <polyline points="20 6 9 17 4 12" />
+                                        </svg>
+                                        <span>Confirmación instantánea</span>
+                                    </div>
+                                    <div class="luxe-trust-point">
+                                        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#dfa135"
+                                            stroke-width="2.5">
+                                            <rect x="3" y="11" width="18" height="11" rx="2" ry="2" />
+                                            <path d="M7 11V7a5 5 0 0 1 10 0v4" />
+                                        </svg>
+                                        <span>Cifrado bancario 256-bit</span>
+                                    </div>
+                                    <div class="luxe-trust-point">
+                                        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#38bdf8"
+                                            stroke-width="2.5">
+                                            <circle cx="12" cy="12" r="10" />
+                                            <polyline points="12 6 12 12 16 14" />
+                                        </svg>
+                                        <span>Cupo bloqueado en vivo</span>
+                                    </div>
+                                </div>
+
+                            </div>
+                        </div>
+
+                        <!-- PANEL DINÁMICO 2: ANTICIPO FLEXIBLE 50% WHATSAPP -->
+                        <div id="whatsapp-info-box" class="luxe-showcase-panel" style="display: none;" role="region"
+                            aria-label="Detalles de anticipo con WhatsApp">
+                            <div class="luxe-panel-glass glass-emerald">
+
+                                <!-- Header con Monto en Vivo Destacado -->
+                                <div class="luxe-panel-top">
+                                    <div class="luxe-panel-intro">
+                                        <div class="luxe-status-chip emerald">
+                                            <span class="pulse-dot-emerald"></span>
+                                            Anticipo Flexible · Asesor VIP
+                                        </div>
+                                        <h3 class="luxe-panel-heading">Paga el 50% Hoy y Saldo al Llegar</h3>
+                                        <p class="luxe-panel-sub">Congela tu fecha ahora mismo con la mitad. El restante
+                                            se liquida el día de tu check-in.</p>
+                                    </div>
+                                    <div class="luxe-live-price-box price-box-emerald">
+                                        <span class="price-box-caption">Pagas hoy (50%)</span>
+                                        <span class="price-box-amount text-emerald" id="dyn-whatsapp-half">$0 COP</span>
+                                        <span class="price-box-sub">Saldo al llegar en recepción</span>
+                                    </div>
+                                </div>
+
+                                <!-- TIMELINE GRÁFICO DE PAGO (SIMÉTRICO & SIN TEXTO APLASTADO) -->
+                                <div class="luxe-payment-timeline">
+                                    <div class="timeline-step step-today">
+                                        <div class="step-num-circle">1</div>
+                                        <div class="step-content">
+                                            <div class="step-header-meta">
+                                                <span class="step-pill tag-emerald">50% HOY</span>
+                                                <span class="step-amount" id="dyn-split-step1">$0 COP</span>
+                                            </div>
+                                            <span class="step-desc">Abono inicial · Congela tu reserva y emite voucher</span>
+                                        </div>
+                                    </div>
+
+                                    <div class="timeline-connector">
+                                        <div class="connector-line"></div>
+                                        <div class="connector-icon">
+                                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none"
+                                                stroke="currentColor" stroke-width="2.5">
+                                                <polyline points="9 18 15 12 9 6" />
+                                            </svg>
+                                        </div>
+                                    </div>
+
+                                    <div class="timeline-step step-arrival">
+                                        <div class="step-num-circle arrival">2</div>
+                                        <div class="step-content">
+                                            <div class="step-header-meta">
+                                                <span class="step-pill tag-arrival">50% AL LLEGAR</span>
+                                                <span class="step-amount" id="dyn-split-step2">$0 COP</span>
+                                            </div>
+                                            <span class="step-desc">Saldo restante · En recepción (efectivo, PSE o tarjeta)</span>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- Opciones de Transferencia Directa con Logos Oficiales -->
+                                <div class="luxe-brand-strip">
+                                    <span class="brand-strip-label">Transfiere fácilmente a:</span>
+                                    <div class="brand-strip-badges">
+                                        <!-- Bancolombia Oficial -->
+                                        <div class="official-brand-pill pill-bancolombia" title="Cuenta Bancolombia">
+                                            <img src="assets/logos/bancolombia_dark.svg?v=2.0" alt="Bancolombia" class="brand-img-logo logo-bancolombia">
+                                        </div>
+                                        <!-- Nequi Oficial -->
+                                        <div class="official-brand-pill pill-nequi" title="Nequi Directo">
+                                            <img src="assets/logos/nequi_dark.svg?v=2.0" alt="Nequi" class="brand-img-logo logo-nequi">
+                                        </div>
+                                        <!-- DaviPlata Oficial -->
+                                        <div class="official-brand-pill pill-daviplata" title="DaviPlata Directo">
+                                            <img src="assets/logos/daviplata_dark.svg?v=2.0" alt="DaviPlata" class="brand-img-logo logo-daviplata">
+                                        </div>
+                                        <!-- Asesor Concierge 1 a 1 VIP Oficial -->
+                                        <div class="official-brand-pill pill-wa-vip" title="Asesor Personal">
+                                            <img src="assets/whatsapp.svg?v=2.0" alt="WhatsApp" class="brand-img-logo logo-wa">
+                                            <span class="wa-vip-name">Asesor 1 a 1</span>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- Micro-Puntos de Confianza -->
+                                <div class="luxe-trust-row">
+                                    <div class="luxe-trust-point">
+                                        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#25d366"
+                                            stroke-width="2.5">
+                                            <polyline points="20 6 9 17 4 12" />
+                                        </svg>
+                                        <span>Atención por WhatsApp en &lt; 5 min</span>
+                                    </div>
+                                    <div class="luxe-trust-point">
+                                        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#25d366"
+                                            stroke-width="2.5">
+                                            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
+                                        </svg>
+                                        <span>Voucher oficial de confirmación</span>
+                                    </div>
+                                    <div class="luxe-trust-point">
+                                        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#25d366"
+                                            stroke-width="2.5">
+                                            <circle cx="12" cy="12" r="10" />
+                                            <polyline points="12 6 12 12 16 14" />
+                                        </svg>
+                                        <span>Flexibilidad para cambios</span>
+                                    </div>
+                                </div>
+
+                            </div>
+                        </div>
+
+                    </div>
+
+                    <!-- 4 Garantías Visuales Escaneables -->
+                    <div class="checkout-compact-guarantees">
+                        <div class="compact-guarantee-badge">
+                            <div class="compact-g-icon" style="color: var(--accent-gold);">
+                                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                    stroke-width="2" aria-hidden="true">
+                                    <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
+                                </svg>
+                            </div>
+                            <div class="compact-g-text">
+                                <strong>Voucher Digital QR</strong>
+                                <span>Confirmación al instante</span>
+                            </div>
+                        </div>
+
+                        <div class="compact-guarantee-badge">
+                            <div class="compact-g-icon" style="color: var(--primary-green-light);">
+                                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                    stroke-width="2" aria-hidden="true">
+                                    <rect x="3" y="4" width="18" height="18" rx="2" ry="2" />
+                                    <line x1="16" y1="2" x2="16" y2="6" />
+                                    <line x1="8" y1="2" x2="8" y2="6" />
+                                    <line x1="3" y1="10" x2="21" y2="10" />
+                                </svg>
+                            </div>
+                            <div class="compact-g-text">
+                                <strong>Cambio Flexible</strong>
+                                <span>Hasta 48h antes</span>
+                            </div>
+                        </div>
+
+                        <div class="compact-guarantee-badge">
+                            <div class="compact-g-icon" style="color: #38bdf8;">
+                                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                    stroke-width="2" aria-hidden="true">
+                                    <path d="M22 12h-4l-3 9L9 3l-3 9H2" />
+                                </svg>
+                            </div>
+                            <div class="compact-g-text">
+                                <strong>Seguro Médico</strong>
+                                <span>Cobertura y rescate</span>
+                            </div>
+                        </div>
+
+                        <div class="compact-guarantee-badge">
+                            <div class="compact-g-icon" style="color: #25d366;">
+                                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                    stroke-width="2" aria-hidden="true">
+                                    <circle cx="12" cy="12" r="10" />
+                                    <path d="M12 6v6l4 2" />
+                                </svg>
+                            </div>
+                            <div class="compact-g-text">
+                                <strong>Concierge Calima</strong>
+                                <span>Asistencia local 24/7</span>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+            </div>
+
+            <!-- ==============================================================
+                 COLUMNA DERECHA: RESUMEN STICKY DE LA RESERVA (ORDER SUMMARY)
+                 ============================================================== -->
+            <aside class="checkout-right-column">
+                <div class="checkout-summary-card">
+                    <!-- Preview del Producto -->
+                    <div class="summary-product-row">
+                        <div class="summary-img-wrap">
+                            <img id="summary-product-img" src="assets/PAISAJE-LAGO-CALIMA.webp" alt="Foto experiencia"
+                                class="summary-img">
+                        </div>
+                        <div class="summary-product-info">
+                            <span class="summary-badge-category" id="summary-product-cat">Alojamiento Exclusivo</span>
+                            <h2 class="summary-product-title" id="summary-product-title">Cargando experiencia...</h2>
+                            <div class="summary-product-rating" id="summary-product-rating">
+                                <svg width="14" height="14" viewBox="0 0 24 24" fill="#dfa135">
+                                    <polygon
+                                        points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2" />
+                                </svg>
+                                <strong>4.9</strong> · <span>(42 reseñas)</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Meta de Fechas y Viajeros -->
+                    <div class="summary-meta-box">
+                        <div class="summary-meta-item">
+                            <div class="summary-meta-label">
+                                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                    stroke-width="2.2">
+                                    <rect x="3" y="4" width="18" height="18" rx="2" ry="2" />
+                                    <line x1="16" y1="2" x2="16" y2="6" />
+                                    <line x1="8" y1="2" x2="8" y2="6" />
+                                    <line x1="3" y1="10" x2="21" y2="10" />
+                                </svg>
+                                <span>Fechas de Estadía</span>
+                            </div>
+                            <div style="display: flex; align-items: center; gap: 8px;">
+                                <span class="summary-meta-val" id="summary-dates-val">Cargando...</span>
+                                <button type="button" class="summary-edit-btn" id="btn-edit-dates">Modificar</button>
+                            </div>
+                        </div>
+
+                        <div class="summary-meta-item">
+                            <div class="summary-meta-label">
+                                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                    stroke-width="2.2">
+                                    <circle cx="12" cy="12" r="10" />
+                                    <polyline points="12 6 12 12 16 14" />
+                                </svg>
+                                <span>Duración</span>
+                            </div>
+                            <span class="summary-meta-val" id="summary-nights-val">1 Noche</span>
+                        </div>
+
+                        <div class="summary-meta-item">
+                            <div class="summary-meta-label">
+                                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                    stroke-width="2.2">
+                                    <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2" />
+                                    <circle cx="9" cy="7" r="4" />
+                                    <path d="M23 21v-2a4 4 0 0 0-3-3.87" />
+                                    <path d="M16 3.13a4 4 0 0 1 0 7.75" />
+                                </svg>
+                                <span>Viajeros</span>
+                            </div>
+                            <span class="summary-meta-val" id="summary-guests-val">2 Adultos</span>
+                        </div>
+                    </div>
+
+                    <!-- Desglose Transparente de Precios -->
+                    <div class="summary-breakdown">
+                        <div class="breakdown-row">
+                            <span id="summary-rate-title">Tarifa de alojamiento</span>
+                            <strong id="summary-base-price-val">$0 COP</strong>
+                        </div>
+
+                        <div class="breakdown-row discount" id="summary-discount-row" style="display: none;">
+                            <span>Descuento Niños</span>
+                            <strong id="summary-discount-val">-$0 COP</strong>
+                        </div>
+
+                        <div class="breakdown-row">
+                            <span>Póliza y Asistencia Médica</span>
+                            <span class="breakdown-badge-included">INCLUIDO ($0)</span>
+                        </div>
+
+                        <div class="breakdown-row">
+                            <span>Tarifa de Servicio Eco Conexión</span>
+                            <span class="breakdown-badge-included">INCLUIDO ($0)</span>
+                        </div>
+
+                        <div class="summary-divider"></div>
+
+                        <div class="summary-total-row">
+                            <div class="summary-total-label">
+                                <strong>Total a Pagar</strong>
+                                <span>Impuestos y tasas incluidos</span>
+                            </div>
+                            <strong class="summary-total-amount" id="summary-total-val">$0 COP</strong>
+                        </div>
+                    </div>
+
+                    <!-- Términos y Condiciones -->
+                    <label class="terms-agreement-box">
+                        <input type="checkbox" id="terms-agreement" checked>
+                        <span>He leído y acepto los <a href="#" class="terms-link">Términos del Servicio</a> y las <a
+                                href="#" class="terms-link">Políticas de Cancelación Flexible</a> de Eco Conexión
+                            Calima.</span>
+                    </label>
+
+                    <!-- Botón CTA Principal -->
+                    <button type="button" class="btn-submit-checkout mode-gateway" id="btn-submit-checkout">
+                        <div class="cta-top-row">
+                            <div class="cta-lead-wrap">
+                                <span class="cta-icon" id="btn-submit-icon">
+                                    <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                        stroke-width="2.4" aria-hidden="true">
+                                        <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+                                        <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+                                    </svg>
+                                </span>
+                                <span class="cta-action-title" id="btn-submit-label">Continuar al Pago</span>
+                            </div>
+                            <div class="cta-price-badge">
+                                <span class="badge-price" id="btn-submit-price">$0 COP</span>
+                            </div>
+                        </div>
+                    </button>
+
+                    <!-- Garantía de Confianza Micro-Texto -->
+                    <div class="checkout-trust-guarantee-row" id="btn-submit-sub">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                            stroke-width="2.3" aria-hidden="true">
+                            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
+                            <polyline points="9 12 11 14 15 10" />
+                        </svg>
+                        <span>Pasarela SSL 256-bit · Confirmación Inmediata</span>
+                    </div>
+                </div>
+            </aside>
+
+        </div>
+    </main>
+
+    <!-- ==========================================================================
+         MODAL DE EDICIÓN RÁPIDA DE FECHAS Y HUÉSPEDES
+         ========================================================================== -->
+    <div class="modal-edit-dates" id="modal-edit-dates" role="dialog" aria-modal="true"
+        aria-labelledby="modal-edit-title">
+        <div class="modal-edit-content">
+            <div style="display: flex; justify-content: space-between; align-items: center;">
+                <h3 id="modal-edit-title" style="margin: 0; color: #fff; font-size: 1.25rem; font-weight: 800;">
+                    Modificar Fechas y Viajeros</h3>
+                <button type="button" id="close-modal-edit"
+                    style="background:none; border:none; color: var(--text-light); font-size: 1.5rem; cursor: pointer;">&times;</button>
+            </div>
+
+            <div id="edit-group-range" style="display: flex; flex-direction: column; gap: 12px;">
+                <div class="form-group">
+                    <label class="form-label" for="edit-checkin">Fecha de Llegada (Check-in)</label>
+                    <div class="input-box">
+                        <input type="date" id="edit-checkin" class="input-control">
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label class="form-label" for="edit-checkout">Fecha de Salida (Check-out)</label>
+                    <div class="input-box">
+                        <input type="date" id="edit-checkout" class="input-control">
+                    </div>
+                </div>
+            </div>
+
+            <div id="edit-group-single" style="display: none;">
+                <div class="form-group">
+                    <label class="form-label" for="edit-singledate">Fecha de la Experiencia</label>
+                    <div class="input-box">
+                        <input type="date" id="edit-singledate" class="input-control">
+                    </div>
+                </div>
+            </div>
+
+            <div class="form-grid-2">
+                <div class="form-group">
+                    <label class="form-label" for="edit-guests">Adultos</label>
+                    <div class="input-box">
+                        <input type="number" id="edit-guests" class="input-control" min="1" max="25" value="2">
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label class="form-label" for="edit-children">Niños (4 a 10 años)</label>
+                    <div class="input-box">
+                        <input type="number" id="edit-children" class="input-control" min="0" max="10" value="0">
+                    </div>
+                </div>
+            </div>
+
+            <button type="button" class="btn-submit-checkout" id="btn-save-dates"
+                style="padding: 12px; margin-top: 8px;">
+                <span>Actualizar Resumen</span>
+            </button>
+        </div>
+    </div>
+
+    <!-- ==========================================================================
+         MODAL VOUCHER / BOARDING PASS DE CONFIRMACIÓN EXITOSA
+         ========================================================================== -->
+    <div class="voucher-modal" id="voucher-modal" role="dialog" aria-modal="true">
+        <div class="voucher-card-boarding-pass">
+            <!-- Header del Ticket -->
+            <div class="voucher-header">
+                <div class="voucher-notch-left"></div>
+                <div class="voucher-notch-right"></div>
+                <img src="assets/LOGO.webp" alt="Eco Conexión Logo" style="height: 52px;">
+                <div style="text-align: right;">
+                    <span
+                        style="font-size: 0.72rem; color: var(--accent-gold); font-weight: 800; text-transform: uppercase; letter-spacing: 1px;">Voucher
+                        de Reserva</span>
+                    <h3 style="margin: 2px 0 0; color: #fff; font-size: 1.3rem; font-weight: 900; letter-spacing: 0.5px;"
+                        id="voucher-code">EC-982415</h3>
+                </div>
+            </div>
+
+            <!-- Cuerpo del Ticket -->
+            <div class="voucher-body">
+                <div>
+                    <span class="voucher-field-label">Aventura / Estadía</span>
+                    <strong style="color: #fff; font-size: 1.25rem; font-weight: 800; display: block; margin-top: 2px;"
+                        id="voucher-product-title">Glamping Altavista Lago Calima</strong>
+                    <span
+                        style="color: var(--accent-gold); font-size: 0.78rem; font-weight: 700; text-transform: uppercase;"
+                        id="voucher-category">Alojamiento</span>
+                </div>
+
+                <div class="voucher-detail-grid">
+                    <div class="voucher-field">
+                        <span class="voucher-field-label">Fechas</span>
+                        <span class="voucher-field-val" id="voucher-dates">24 Oct - 26 Oct</span>
+                    </div>
+                    <div class="voucher-field">
+                        <span class="voucher-field-label">Viajeros</span>
+                        <span class="voucher-field-val" id="voucher-guests">2 Adultos</span>
+                    </div>
+                    <div class="voucher-field">
+                        <span class="voucher-field-label">Estado</span>
+                        <span class="voucher-field-val" style="color: var(--success-green); font-weight: 800;">✓
+                            CONFIRMADO</span>
+                    </div>
+                </div>
+
+                <div class="voucher-detail-grid">
+                    <div class="voucher-field">
+                        <span class="voucher-field-label">Titular</span>
+                        <span class="voucher-field-val" id="voucher-holder-name">Carlos Gómez</span>
+                    </div>
+                    <div class="voucher-field">
+                        <span class="voucher-field-label">Documento</span>
+                        <span class="voucher-field-val" id="voucher-holder-doc">CC 1012345678</span>
+                    </div>
+                    <div class="voucher-field">
+                        <span class="voucher-field-label">Teléfono</span>
+                        <span class="voucher-field-val" id="voucher-holder-phone">312 345 6789</span>
+                    </div>
+                </div>
+
+                <!-- QR y Total -->
+                <div class="voucher-qr-row">
+                    <div>
+                        <span class="voucher-field-label">Método de Pago</span>
+                        <span style="color: #fff; font-size: 0.88rem; font-weight: 700; display: block;"
+                            id="voucher-payment-method">Tarjeta Bancaria</span>
+                        <span class="voucher-field-label" style="margin-top: 8px; display: block;">Total Abonado</span>
+                        <strong style="color: var(--accent-gold); font-size: 1.35rem; font-weight: 900;"
+                            id="voucher-total">$560.000 COP</strong>
+                    </div>
+                    <img id="voucher-qr-img" src="" alt="Código QR de Reserva" class="voucher-qr-img">
+                </div>
+            </div>
+
+            <!-- Acciones del Voucher -->
+            <div class="voucher-actions-row">
+                <button type="button" class="btn-submit-checkout" id="btn-print-voucher"
+                    style="flex: 1; padding: 12px;">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                        stroke-width="2.2">
+                        <polyline points="6 9 6 2 18 2 18 9"></polyline>
+                        <path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"></path>
+                        <rect x="6" y="14" width="12" height="8"></rect>
+                    </svg>
+                    <span>Imprimir / Guardar PDF</span>
+                </button>
+                <button type="button" class="btn-submit-checkout" id="btn-share-whatsapp-voucher"
+                    style="background: #25d366; color: #07130a; flex: 1; padding: 12px; border-color: rgba(255,255,255,0.2);">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor">
+                        <path
+                            d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347z" />
+                        <path
+                            d="M11.95 2C6.448 2 2 6.448 2 11.95c0 1.862.518 3.6 1.421 5.082L2 22l5.104-1.397A9.9 9.9 0 0 0 11.95 22C17.452 22 22 17.552 22 11.95 22 6.448 17.452 2 11.95 2zm0 18.087a8.04 8.04 0 0 1-4.09-1.118l-.294-.174-3.028.828.844-3.003-.192-.31A8.07 8.07 0 0 1 3.913 11.95c0-4.43 3.607-8.037 8.037-8.037 4.43 0 8.037 3.607 8.037 8.037 0 4.43-3.607 8.037-8.037 8.037z" />
+                    </svg>
+                    <span>Enviar a WhatsApp</span>
+                </button>
+            </div>
+            <div style="text-align: center; padding-bottom: 14px;">
+                <button type="button" id="close-voucher-modal"
+                    style="background:none; border:none; color: var(--text-light); text-decoration: underline; font-size: 0.82rem; cursor: pointer;">Finalizar
+                    y Volver al Catálogo</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Scripts Esenciales -->
+    <script src="assets/js/booking-data.js?v=8.2"></script>
+    <script src="assets/js/checkout.js?v=4.0"></script>
+</body>
+
+</html>

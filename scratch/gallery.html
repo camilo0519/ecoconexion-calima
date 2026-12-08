@@ -1,0 +1,21 @@
+import os, glob
+
+html = '''<!DOCTYPE html><html><head><style>
+body { font-family: sans-serif; background: #111; color: #fff; }
+.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 10px; padding: 20px; }
+.card { background: #222; border-radius: 8px; overflow: hidden; font-size: 11px; word-break: break-all; }
+.card img { width: 100%; height: 140px; object-fit: cover; display: block; }
+.card div { padding: 6px; }
+</style></head><body>
+<h2>Uploads & Assets Gallery</h2>
+<div class="grid">
+'''
+
+for f in sorted(glob.glob('uploads/*.webp'))[:60]:
+    html += f'<div class="card"><img src="../{f}"><div>{os.path.basename(f)}</div></div>'
+
+html += '</div></body></html>'
+
+with open('scratch/gallery.html', 'w', encoding='utf-8') as out:
+    out.write(html)
+print('Gallery written')

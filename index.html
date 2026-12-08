@@ -18,7 +18,7 @@
     <!-- Open Graph / Compartir en WhatsApp, Facebook, Instagram -->
     <meta property="og:title" content="Conexión Eco Calima | Pasadías y Ecoturismo en el Lago Calima">
     <meta property="og:description"
-        content="Tours ecológicos, pasadías todo incluido, baños de bosque y deportes de aventura en Calima el Darién. Vive la magia de la naturaleza con guías locales certificados.">
+        content="Tours ecológicos, pasadías todo incluido, baños de bosque y ecoturismo en Calima el Darién. Vive la magia de la naturaleza con guías locales nativos.">
     <meta property="og:image" content="https://conexioneco.com/assets/LOGO.webp">
     <meta property="og:url" content="https://conexioneco.com/">
     <meta property="og:type" content="website">
@@ -122,7 +122,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;800&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="assets/css/styles.css?v=3.2">
+    <link rel="stylesheet" href="assets/css/styles.css?v=10.8">
 </head>
 
 <body data-catalog-mode="featured">
@@ -139,8 +139,8 @@
                 <button class="mobile-menu-btn" aria-label="Abrir menú">☰</button>
                 <ul class="nav-links">
                     <li><a href="#inicio">Inicio</a></li>
-                    <li><a href="#pilares">Nosotros</a></li>
-                    <li><a href="#explorar">Buscar Aventuras</a></li>
+                    <li hidden style="display: none;"><a href="#pilares">Nosotros</a></li>
+                    <li><a href="#explorar">Experiencias</a></li>
                     <li><a href="#faqs">FAQs</a></li>
                     <li><a href="#contacto" class="nav-cta">Contacto</a></li>
                 </ul>
@@ -205,17 +205,18 @@
 
     <!-- Hero Section -->
     <section id="inicio" class="hero-section">
-        <video class="hero-video" autoplay loop muted playsinline poster="assets/PAISAJE-LAGO-CALIMA.webp"
-            preload="auto">
-            <source src="assets/calima_paraiso.webm" type="video/webm">
+        <video class="hero-video" autoplay loop muted playsinline width="960" height="540"
+            poster="assets/PAISAJE-LAGO-CALIMA.webp" preload="metadata">
             <source src="assets/calima_paraiso.mp4" type="video/mp4">
+            <source src="assets/calima_paraiso.webm" type="video/webm">
             Tu navegador no soporta el tag de video.
         </video>
         <div class="hero-overlay"></div>
         <div class="hero-content">
-            <h1><span class="hero-brand-tag">Conexión Eco Calima</span>Conectamos tu Corazón con la Magia de la
-                Naturaleza</h1>
-            <h3>Vive una aventura natural que renueva cuerpo, mente y espíritu en el Lago Calima.</h3>
+            <p class="hero-brand-tag">Conexión Eco Calima</p>
+            <h1>Conectamos tu Corazón con la Magia de la Naturaleza en el Lago Calima</h1>
+            <p class="hero-subtitle">Vive una aventura natural que renueva cuerpo, mente y espíritu en el Lago Calima.
+            </p>
             <a href="#explorar" class="cta-button">Reserva tu Aventura</a>
         </div>
         <div class="scroll-down">
@@ -258,10 +259,11 @@
                     </label>
                     <select id="search-category">
                         <option value="todos">Todos los servicios</option>
-                        <option value="alojamiento">Alojamientos</option>
-                        <option value="pasadia">Pasadías Ecoturismo</option>
-                        <option value="deportes">Aventura y Agua</option>
-                        <option value="paquetes">Paquetes Completos</option>
+                        <option value="glamping">Glamping Luxe</option>
+                        <option value="hoteles">Hoteles Boutique</option>
+                        <option value="pasadia">Pasadías & Senderismo</option>
+                        <option value="paquetes">Paquetes Todo Incluido</option>
+                        <option value="deportes">Deportes Náuticos</option>
                     </select>
                 </div>
                 <!-- Columna 3: Fecha -->
@@ -295,7 +297,7 @@
                     <select id="search-guests">
                         <option value="0" selected>Cualquier grupo</option>
                         <option value="1">1 Persona</option>
-                        <option value="2">2 Personas</option>
+                        <option value="2">2 Personas (Pareja)</option>
                         <option value="4">4 Personas</option>
                         <option value="6">6 Personas</option>
                         <option value="10">10+ Personas</option>
@@ -314,304 +316,313 @@
         </div>
     </div>
 
-    <!-- Sección Pilares (¿Por qué elegirnos?) -->
-    <section id="pilares" class="pilares-section">
+    <!-- Cinta de Garantías Institucionales & Confianza RNT -->
+    <section class="trust-strip-luxe" aria-label="Garantías institucionales y Registro Nacional de Turismo">
+        <div class="container trust-strip-inner">
+            <div class="trust-pill">
+                <div class="trust-pill-icon-box">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none"
+                        stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
+                    </svg>
+                </div>
+                <div class="trust-pill-text">
+                    <strong>RNT Oficial MinComercio</strong>
+                    <span>Operador turístico oficial registrado en Calima</span>
+                </div>
+            </div>
+            <div class="trust-pill-divider"></div>
+            <div class="trust-pill">
+                <div class="trust-pill-icon-box">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none"
+                        stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+                        <path
+                            d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z" />
+                    </svg>
+                </div>
+                <div class="trust-pill-text">
+                    <strong>Póliza Médica Incluida</strong>
+                    <span>Asistencia integral en tierra y agua</span>
+                </div>
+            </div>
+            <div class="trust-pill-divider"></div>
+            <div class="trust-pill">
+                <div class="trust-pill-icon-box">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none"
+                        stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+                        <circle cx="12" cy="12" r="10" />
+                        <path d="m9 12 2 2 4-4" />
+                    </svg>
+                </div>
+                <div class="trust-pill-text">
+                    <strong>Aliados Oficiales Insignia</strong>
+                    <span>La Huerta Hotel · Mystic Paradise</span>
+                </div>
+            </div>
+            <div class="trust-pill-divider"></div>
+            <div class="trust-pill">
+                <div class="trust-pill-icon-box">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none"
+                        stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M12 2v20" />
+                        <path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6" />
+                    </svg>
+                </div>
+                <div class="trust-pill-text">
+                    <strong>Tarifa Directa Garantizada</strong>
+                    <span>Sin intermediarios ni cobros ocultos</span>
+                </div>
+            </div>
+        </div>
+    </section>
+
+
+
+    <section id="pilares" class="pilares-section" hidden style="display: none;" aria-hidden="true">
         <div class="container">
             <div class="pilares-header-luxe">
                 <span class="pilares-tagline">VALOR &amp; CONFIANZA</span>
                 <h2 class="pilares-title-luxe">¿Por qué conectar con nosotros?</h2>
-                <p class="pilares-subtitle-luxe">Seguridad certificada, guías locales nativos y turismo consciente para
-                    vivir el Lago Calima con absoluta tranquilidad.</p>
+                <p class="pilares-subtitle-luxe">Experiencias seguras, intérpretes locales nativos y turismo consciente
+                    para vivir el Lago Calima con absoluta tranquilidad.</p>
             </div>
-            <div class="grid-3-cols">
-                <div class="pilar-card">
-                    <div class="pilar-card-bg" style="background-image: url('uploads/img_1787589242_4321.webp');">
-                    </div>
-                    <div class="pilar-card-overlay"></div>
-                    <div class="pilar-card-content">
+
+            <div class="pilares-cards-grid">
+
+                <!-- Pilar 01 -->
+                <div class="pilar-glass-card">
+                    <div class="pilar-card-top">
+                        <span class="pilar-index">01</span>
                         <div class="pilar-icon-container">
-                            <svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24"
-                                fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"
+                            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24"
+                                fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round"
                                 stroke-linejoin="round" class="pilar-svg">
                                 <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
                             </svg>
                         </div>
-                        <h3>Aventura Segura</h3>
-                        <p>Contamos con guías e intérpretes locales certificados y póliza de asistencia médica para que
-                            vivas la experiencia con total tranquilidad.</p>
                     </div>
+                    <span class="pilar-kicker">SEGURIDAD &amp; RESPALDO</span>
+                    <h3>Aventura Segura</h3>
+                    <p>Acompañamiento cercano con intérpretes locales nativos y póliza de asistencia médica para que
+                        vivas tu experiencia con total tranquilidad y respaldo.</p>
+                    <ul class="pilar-features">
+                        <li><span>✓</span> Intérpretes locales nativos</li>
+                        <li><span>✓</span> Póliza médica contra todo riesgo</li>
+                        <li><span>✓</span> Protocolos de rescate náutico</li>
+                    </ul>
                 </div>
-                <div class="pilar-card">
-                    <div class="pilar-card-bg" style="background-image: url('uploads/img_1788282695_9363.webp');">
-                    </div>
-                    <div class="pilar-card-overlay"></div>
-                    <div class="pilar-card-content">
+
+                <!-- Pilar 02 -->
+                <div class="pilar-glass-card">
+                    <div class="pilar-card-top">
+                        <span class="pilar-index">02</span>
                         <div class="pilar-icon-container">
-                            <svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24"
-                                fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"
+                            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24"
+                                fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round"
                                 stroke-linejoin="round" class="pilar-svg">
                                 <path d="m17 14-5-5-5 5h10Z" />
                                 <path d="m18 9-6-6-6 6h12Z" />
                                 <path d="M12 14v8" />
                             </svg>
                         </div>
-                        <h3>Turismo Sostenible</h3>
-                        <p>Respetamos y protegemos el ecosistema del Lago Calima. Promovemos prácticas que reducen el
-                            impacto ambiental y apoyan la comunidad local.</p>
                     </div>
+                    <span class="pilar-kicker">IMPACTO POSITIVO</span>
+                    <h3>Turismo Sostenible</h3>
+                    <p>Respetamos y protegemos el ecosistema del Lago Calima. Promovemos prácticas que reducen el
+                        impacto ambiental y apoyan la comunidad local.</p>
+                    <ul class="pilar-features">
+                        <li><span>✓</span> Apoyo directo a familias locales</li>
+                        <li><span>✓</span> Rutas con huella de carbono neutral</li>
+                        <li><span>✓</span> Educación botánica y de cuencas</li>
+                    </ul>
                 </div>
-                <div class="pilar-card">
-                    <div class="pilar-card-bg" style="background-image: url('uploads/img_1787589328_7092.webp');">
-                    </div>
-                    <div class="pilar-card-overlay"></div>
-                    <div class="pilar-card-content">
+
+                <!-- Pilar 03 -->
+                <div class="pilar-glass-card">
+                    <div class="pilar-card-top">
+                        <span class="pilar-index">03</span>
                         <div class="pilar-icon-container">
-                            <svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24"
-                                fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"
+                            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24"
+                                fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round"
                                 stroke-linejoin="round" class="pilar-svg">
                                 <path
                                     d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z" />
                             </svg>
                         </div>
-                        <h3>Conexión & Bienestar</h3>
-                        <p>Nuestros planes van más allá de la aventura; integramos baños de bosque (Shinrin-Yoku) y
-                            caminatas conscientes para renovar cuerpo, mente y alma.</p>
                     </div>
+                    <span class="pilar-kicker">SLOW ADVENTURE</span>
+                    <h3>Conexión &amp; Bienestar</h3>
+                    <p>Nuestros planes van más allá de la aventura; integramos baños de bosque (Shinrin-Yoku) y
+                        caminatas conscientes para renovar cuerpo, mente y alma.</p>
+                    <ul class="pilar-features">
+                        <li><span>✓</span> Baños de bosque guiados (Shinrin-Yoku)</li>
+                        <li><span>✓</span> Meditación junto al río y cascadas</li>
+                        <li><span>✓</span> Desconexión digital consciente</li>
+                    </ul>
                 </div>
+
             </div>
         </div>
     </section>
 
-    <!-- Sección Categorías Principales (Servicios) -->
-    <section id="servicios" class="servicios-section">
+    <!-- Sección: Portal de Experiencias y Estadías (5 Vertical Story Cards Luxe) -->
+    <section id="explora-categorias" class="stories-showcase-section"
+        aria-label="Categorías Principales de Turismo en Lago Calima">
         <div class="container">
-            <div class="grid-3-cols">
-                <!-- Tarjeta Pasadías -->
-                <div class="servicio-card">
-                    <img src="uploads/img_1788529641_6406.webp"
-                        alt="Pasadías de aventura y ecoturismo en el Lago Calima" class="servicio-bg">
-                    <div class="servicio-overlay"></div>
-                    <div class="servicio-brand-badge">
-                        <img src="assets/LOGO.webp" alt="Conexión Eco Calima" class="brand-badge-logo-img">
-                    </div>
-                    <div class="servicio-content">
-                        <h3>PASADÍAS</h3>
-                        <a href="pasadias.html" class="servicio-btn">SABER MÁS →</a>
-                    </div>
-                </div>
-                <!-- Tarjeta Alojamiento -->
-                <div class="servicio-card">
-                    <img src="uploads/img_1788312738_3459.webp" alt="Hoteles y opciones de alojamiento en Calima Darién"
-                        class="servicio-bg">
-                    <div class="servicio-overlay"></div>
-                    <div class="servicio-brand-badge">
-                        <img src="assets/LOGO.webp" alt="Conexión Eco Calima" class="brand-badge-logo-img">
-                    </div>
-                    <div class="servicio-content">
-                        <h3>ALOJAMIENTO</h3>
-                        <a href="alojamientos.html" class="servicio-btn">SABER MÁS →</a>
-                    </div>
-                </div>
-                <!-- Tarjeta Paquetes -->
-                <div class="servicio-card">
-                    <img src="uploads/img_1787589328_7092.webp"
-                        alt="Paquetes turísticos con todo incluido en el Lago Calima" class="servicio-bg">
-                    <div class="servicio-overlay"></div>
-                    <div class="servicio-brand-badge">
-                        <img src="assets/LOGO.webp" alt="Conexión Eco Calima" class="brand-badge-logo-img">
-                    </div>
-                    <div class="servicio-content">
-                        <h3>PAQUETES</h3>
-                        <a href="paquetes.html" class="servicio-btn">SABER MÁS →</a>
-                    </div>
-                </div>
-                <!-- Tarjeta Aventura -->
-                <div class="servicio-card">
-                    <img src="uploads/img_1788528783_7003.webp" alt="Experiencias de aventura y agua en el Lago Calima"
-                        class="servicio-bg">
-                    <div class="servicio-overlay"></div>
-                    <div class="servicio-brand-badge">
-                        <img src="assets/LOGO.webp" alt="Conexión Eco Calima" class="brand-badge-logo-img">
-                    </div>
-                    <div class="servicio-content">
-                        <h3>AVENTURA Y AGUA</h3>
-                        <a href="aventura.html" class="servicio-btn">SABER MÁS →</a>
-                    </div>
-                </div>
-            </div>
-        </div>
-    </section>
-
-    <!-- Sección Destinos Populares (Estilo Airbnb Premium integrado a Eco Calima) -->
-    <section id="destinos-populares" class="popular-section airbnb-luxe">
-        <div class="container popular-container">
-            <div class="popular-info">
-                <span class="popular-tagline">EXPLORA LO MEJOR</span>
-                <h2 class="popular-title">Pasadías<br>Destacados</h2>
-                <p class="popular-desc">
-                    Experiencias curadas de un día con anfitriones certificados. Navegación en pontón privado, senderos
-                    a cascadas y miradores icónicos del Lago Calima.
+            <!-- Encabezado Editorial -->
+            <div class="stories-header-luxe">
+                <span class="stories-tagline">
+                    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                        stroke-width="2.3">
+                        <path
+                            d="m12 3-1.9 5.8a2 2 0 0 1-1.3 1.3L3 12l5.8 1.9a2 2 0 0 1 1.3 1.3L12 21l1.9-5.8a2 2 0 0 1 1.3-1.3L21 12l-5.8-1.9a2 2 0 0 1-1.3-1.3L12 3z" />
+                    </svg> EXPLORA POR TIPO DE VIVENCIA · LAGO CALIMA
+                </span>
+                <h2 class="stories-title-luxe">Elige Tu Próxima Aventura</h2>
+                <p class="stories-subtitle-luxe">
+                    Desde pasadías inolvidables en cascadas sagradas y paquetes todo incluido, hasta escapadas
+                    románticas en glamping, cabañas de madera y hoteles boutique.
                 </p>
-                <div class="popular-trust-bar">
-                    <div class="popular-stars-row">
-                        <svg class="star-gold" width="13" height="13" viewBox="0 0 24 24" fill="#dfa135">
-                            <polygon
-                                points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2" />
-                        </svg>
-                        <strong>4.97</strong>
-                        <span class="trust-count">(+350 reseñas)</span>
-                    </div>
-                    <span class="trust-divider">•</span>
-                    <span class="trust-pill">Anfitriones Pro</span>
+                <div class="stories-header-trust-pills">
+                    <span>✦ 5 Formas de Vivir el Lago</span>
+                    <span class="trust-pill-dot">·</span>
+                    <span>🛡️ Tarifa Directa Garantizada</span>
+                    <span class="trust-pill-dot">·</span>
+                    <span>⭐ 4.96/5 Calificación Verificada</span>
                 </div>
-                <a href="pasadias.html" class="popular-view-all">
-                    <span>Ver todos los pasadías</span>
-                    <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none"
-                        stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
-                        <line x1="5" y1="12" x2="19" y2="12"></line>
-                        <polyline points="12 5 19 12 12 19"></polyline>
-                    </svg>
-                </a>
             </div>
-            <div class="popular-grid-wrapper">
-                <div class="popular-swipe-hint" aria-hidden="true">
-                    <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none"
-                        stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
-                        <polyline points="15 18 9 12 15 6"></polyline>
-                    </svg>
-                    <span>Desliza para explorar</span>
-                    <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none"
-                        stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
-                        <polyline points="9 18 15 12 9 6"></polyline>
-                    </svg>
-                </div>
-                <div class="popular-grid">
-                    <!-- Tarjeta 1: Pasadía Paraíso Lago Calima -->
-                    <a href="booking.html?product=pasadia-paraiso-lago-calima" class="popular-card"
-                        aria-label="Ver Pasadía Paraíso Lago Calima">
-                        <div class="popular-card-media"
-                            style="background-image: url('uploads/img_1788529009_2435.webp');"></div>
-                        <div class="popular-card-overlay"></div>
 
-                        <div class="popular-card-content">
-                            <div class="popular-card-meta">
-                                <span class="popular-card-rating">
-                                    <svg width="11" height="11" viewBox="0 0 24 24" fill="#dfa135">
-                                        <polygon
-                                            points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2" />
-                                    </svg>
-                                    <strong>4.98</strong>
-                                    <span class="rating-reviews">(94)</span>
-                                </span>
-                                <span class="meta-dot">·</span>
-                                <span class="popular-card-duration">8 hrs</span>
-                            </div>
-                            <h3 class="popular-card-name">Pasadía Paraíso</h3>
-                            <p class="popular-card-highlights">Pontón privado · Club Campestre · Almuerzo</p>
-                            <div class="popular-card-footer">
-                                <div class="popular-price-box">
-                                    <span class="price-from">Desde</span>
-                                    <div class="price-figures">
-                                        <span class="price-val">$97.000</span>
-                                        <span class="price-curr">COP</span>
-                                    </div>
-                                    <span class="price-unit">/ persona</span>
-                                </div>
-                                <span class="popular-arrow-btn" aria-hidden="true">
-                                    <svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24"
-                                        fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"
-                                        stroke-linejoin="round">
-                                        <polyline points="9 18 15 12 9 6"></polyline>
-                                    </svg>
-                                </span>
-                            </div>
+            <!-- Grid de 5 Vertical Story Cards -->
+            <div class="stories-cards-grid">
+
+                <!-- Card 01: PASADÍAS -->
+                <a href="pasadias.html" class="story-category-card" aria-label="Explorar PASADÍAS en Lago Calima">
+                    <div class="story-card-media">
+                        <img src="uploads/img_1788529641_6406.webp" alt="Pasadías a cascadas y deportes en Lago Calima"
+                            class="story-card-img" loading="lazy">
+                        <div class="story-card-scrim"></div>
+                    </div>
+                    <div class="story-card-top">
+                        <span class="story-num-pill">01</span>
+                        <span class="story-tag-pill badge-gold">DÍA DE SOL</span>
+                    </div>
+                    <div class="story-card-bottom">
+                        <span class="story-card-kicker">CASCADAS &amp; LAGO</span>
+                        <h3 class="story-card-title">PASADÍAS</h3>
+                        <div class="story-card-arrow-box">
+                            <span class="story-arrow-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none"
+                                    stroke="currentColor" stroke-width="2.5">
+                                    <path d="M5 12h14" />
+                                    <path d="m12 5 7 7-7 7" />
+                                </svg></span>
                         </div>
-                    </a>
+                    </div>
+                </a>
 
-                    <!-- Tarjeta 2: Pasadía 10 Cascadas -->
-                    <a href="booking.html?product=custom-1788529455244" class="popular-card"
-                        aria-label="Ver Pasadía 10 Cascadas">
-                        <div class="popular-card-media"
-                            style="background-image: url('uploads/img_1788529641_6406.webp');"></div>
-                        <div class="popular-card-overlay"></div>
-
-                        <div class="popular-card-content">
-                            <div class="popular-card-meta">
-                                <span class="popular-card-rating">
-                                    <svg width="11" height="11" viewBox="0 0 24 24" fill="#dfa135">
-                                        <polygon
-                                            points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2" />
-                                    </svg>
-                                    <strong>4.96</strong>
-                                    <span class="rating-reviews">(128)</span>
-                                </span>
-                                <span class="meta-dot">·</span>
-                                <span class="popular-card-duration">6 hrs</span>
-                            </div>
-                            <h3 class="popular-card-name">Pasadía 10 Cascadas</h3>
-                            <p class="popular-card-highlights">Senderismo · Pozos Naturales · Guía</p>
-                            <div class="popular-card-footer">
-                                <div class="popular-price-box">
-                                    <span class="price-from">Desde</span>
-                                    <div class="price-figures">
-                                        <span class="price-val">$140.000</span>
-                                        <span class="price-curr">COP</span>
-                                    </div>
-                                    <span class="price-unit">/ persona</span>
-                                </div>
-                                <span class="popular-arrow-btn" aria-hidden="true">
-                                    <svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24"
-                                        fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"
-                                        stroke-linejoin="round">
-                                        <polyline points="9 18 15 12 9 6"></polyline>
-                                    </svg>
-                                </span>
-                            </div>
+                <!-- Card 02: PAQUETES -->
+                <a href="paquetes.html" class="story-category-card" aria-label="Explorar PAQUETES en Lago Calima">
+                    <div class="story-card-media">
+                        <img src="uploads/img_1787589328_7092.webp"
+                            alt="Paquetes turísticos con todo incluido en Lago Calima" class="story-card-img"
+                            loading="lazy">
+                        <div class="story-card-scrim"></div>
+                    </div>
+                    <div class="story-card-top">
+                        <span class="story-num-pill">02</span>
+                        <span class="story-tag-pill badge-cyan">TODO INCLUIDO</span>
+                    </div>
+                    <div class="story-card-bottom">
+                        <span class="story-card-kicker">2+ NOCHES · VIVENCIA</span>
+                        <h3 class="story-card-title">PAQUETES</h3>
+                        <div class="story-card-arrow-box">
+                            <span class="story-arrow-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none"
+                                    stroke="currentColor" stroke-width="2.5">
+                                    <path d="M5 12h14" />
+                                    <path d="m12 5 7 7-7 7" />
+                                </svg></span>
                         </div>
-                    </a>
+                    </div>
+                </a>
 
-                    <!-- Tarjeta 3: Pasadía Explorer -->
-                    <a href="booking.html?product=custom-1788529028806" class="popular-card"
-                        aria-label="Ver Pasadía Explorer">
-                        <div class="popular-card-media"
-                            style="background-image: url('uploads/img_1788530579_7563.webp');"></div>
-                        <div class="popular-card-overlay"></div>
-
-                        <div class="popular-card-content">
-                            <div class="popular-card-meta">
-                                <span class="popular-card-rating">
-                                    <svg width="11" height="11" viewBox="0 0 24 24" fill="#dfa135">
-                                        <polygon
-                                            points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2" />
-                                    </svg>
-                                    <strong>4.95</strong>
-                                    <span class="rating-reviews">(87)</span>
-                                </span>
-                                <span class="meta-dot">·</span>
-                                <span class="popular-card-duration">7 hrs</span>
-                            </div>
-                            <h3 class="popular-card-name">Pasadía Explorer</h3>
-                            <p class="popular-card-highlights">Deportes Náuticos · Mirador 360°</p>
-                            <div class="popular-card-footer">
-                                <div class="popular-price-box">
-                                    <span class="price-from">Desde</span>
-                                    <div class="price-figures">
-                                        <span class="price-val">$126.000</span>
-                                        <span class="price-curr">COP</span>
-                                    </div>
-                                    <span class="price-unit">/ persona</span>
-                                </div>
-                                <span class="popular-arrow-btn" aria-hidden="true">
-                                    <svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24"
-                                        fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"
-                                        stroke-linejoin="round">
-                                        <polyline points="9 18 15 12 9 6"></polyline>
-                                    </svg>
-                                </span>
-                            </div>
+                <!-- Card 03: GLAMPING -->
+                <a href="alojamientos.html?subfilter=glamping" class="story-category-card"
+                    aria-label="Explorar GLAMPING en Lago Calima">
+                    <div class="story-card-media">
+                        <img src="assets/partners/mystic-paradise/mystic-domo-celestial.webp?v=2"
+                            alt="Glamping con Jacuzzi frente al Lago Calima" class="story-card-img" loading="lazy">
+                        <div class="story-card-scrim"></div>
+                    </div>
+                    <div class="story-card-top">
+                        <span class="story-num-pill">03</span>
+                        <span class="story-tag-pill badge-gold">PAREJAS</span>
+                    </div>
+                    <div class="story-card-bottom">
+                        <span class="story-card-kicker">ESTADÍA &amp; JACUZZI</span>
+                        <h3 class="story-card-title">GLAMPING</h3>
+                        <div class="story-card-arrow-box">
+                            <span class="story-arrow-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none"
+                                    stroke="currentColor" stroke-width="2.5">
+                                    <path d="M5 12h14" />
+                                    <path d="m12 5 7 7-7 7" />
+                                </svg></span>
                         </div>
-                    </a>
-                </div>
+                    </div>
+                </a>
+
+                <!-- Card 04: CABAÑAS -->
+                <a href="alojamientos.html?subfilter=cabana" class="story-category-card"
+                    aria-label="Explorar CABAÑAS en Lago Calima">
+                    <div class="story-card-media">
+                        <img src="assets/partners/la-huerta/la-huerta-cabana.jpg?v=2"
+                            alt="Cabañas Campestres en Madera y Piedra" class="story-card-img" loading="lazy">
+                        <div class="story-card-scrim"></div>
+                    </div>
+                    <div class="story-card-top">
+                        <span class="story-num-pill">04</span>
+                        <span class="story-tag-pill badge-teal">VISTA LAGO</span>
+                    </div>
+                    <div class="story-card-bottom">
+                        <span class="story-card-kicker">MADERA &amp; BOSQUE</span>
+                        <h3 class="story-card-title">CABAÑAS</h3>
+                        <div class="story-card-arrow-box">
+                            <span class="story-arrow-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none"
+                                    stroke="currentColor" stroke-width="2.5">
+                                    <path d="M5 12h14" />
+                                    <path d="m12 5 7 7-7 7" />
+                                </svg></span>
+                        </div>
+                    </div>
+                </a>
+
+                <!-- Card 05: HOTELES -->
+                <a href="alojamientos.html?subfilter=hotel" class="story-category-card"
+                    aria-label="Explorar HOTELES en Lago Calima">
+                    <div class="story-card-media">
+                        <img src="assets/partners/la-huerta/la-huerta-suite.jpg?v=2"
+                            alt="Hoteles Boutique y Suites de Alta Gama" class="story-card-img" loading="lazy">
+                        <div class="story-card-scrim"></div>
+                    </div>
+                    <div class="story-card-top">
+                        <span class="story-num-pill">05</span>
+                        <span class="story-tag-pill badge-emerald">CONFORT TOTAL</span>
+                    </div>
+                    <div class="story-card-bottom">
+                        <span class="story-card-kicker">SUITES &amp; BUFFET</span>
+                        <h3 class="story-card-title">HOTELES</h3>
+                        <div class="story-card-arrow-box">
+                            <span class="story-arrow-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none"
+                                    stroke="currentColor" stroke-width="2.5">
+                                    <path d="M5 12h14" />
+                                    <path d="m12 5 7 7-7 7" />
+                                </svg></span>
+                        </div>
+                    </div>
+                </a>
+
+            </div>
+
+            <div class="stories-mobile-hint" aria-hidden="true">
+                <span>Desliza para explorar categorías →</span>
             </div>
         </div>
     </section>
@@ -622,7 +633,7 @@
             <div class="explorer-header-luxe">
                 <span class="explorer-tagline">CATÁLOGO EXCLUSIVO</span>
                 <h2 class="explorer-title-luxe">Experiencias Destacadas</h2>
-                <p class="explorer-subtitle-luxe">Explora nuestra selección curada de alojamientos, pasadías y aventuras
+                <p class="explorer-subtitle-luxe">Explora nuestra selección de alojamientos, pasadías y experiencias
                     en el Lago Calima</p>
             </div>
 
@@ -647,7 +658,198 @@
         </div>
     </section>
 
-    <!-- Sección Galería de Experiencias (Estilo Airbnb Luxe) -->
+    <!-- Sección: Alojamientos Exclusivos - The Master Stage & Filmstrip (Oculta temporalmente hasta lanzamiento público) -->
+    <section id="alojamientos" class="lodging-stage-section" aria-label="Alojamientos exclusivos en el Lago Calima"
+        style="display: none;">
+        <div class="container">
+
+            <!-- Encabezado Editorial (Calibrado con Better-Typography & Better-UI) -->
+            <div class="lodging-stage-header">
+                <span class="lodging-stage-kicker">
+                    <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                        stroke-width="2.4">
+                        <path
+                            d="m12 3-1.9 5.8a2 2 0 0 1-1.3 1.3L3 12l5.8 1.9a2 2 0 0 1 1.3 1.3L12 21l1.9-5.8a2 2 0 0 1 1.3-1.3L21 12l-5.8-1.9a2 2 0 0 1-1.3-1.3L12 3z" />
+                    </svg>
+                    ALOJAMIENTOS EXCLUSIVOS · LAGO CALIMA
+                </span>
+                <h2 class="lodging-stage-title">Refugios de Ensueño: <span class="lodging-title-accent">Glamping,
+                        Cabañas &amp; Suites</span></h2>
+                <p class="lodging-stage-subtitle">
+                    Despierta suspendido sobre el espejo del agua o inmerso en la serenidad del bosque de niebla.
+                    Estadías con jacuzzi privado y vistas privilegiadas.
+                </p>
+            </div>
+
+            <!-- Filtros por Categoría (Segmented Island Control) -->
+            <div class="lodging-filter-wrapper">
+                <div class="lodging-filter-bar" role="tablist">
+                    <button type="button" class="lodging-filter-tab active" data-category="all" role="tab"
+                        aria-selected="true">
+                        <span>Todos</span>
+                        <span class="lodging-filter-count" id="count-all">6</span>
+                    </button>
+                    <button type="button" class="lodging-filter-tab" data-category="domos" role="tab"
+                        aria-selected="false">
+                        <span>Glamping &amp; Flotantes</span>
+                        <span class="lodging-filter-count" id="count-domos">3</span>
+                    </button>
+                    <button type="button" class="lodging-filter-tab" data-category="hoteles" role="tab"
+                        aria-selected="false">
+                        <span>Hoteles Boutique</span>
+                        <span class="lodging-filter-count" id="count-hoteles">1</span>
+                    </button>
+                    <button type="button" class="lodging-filter-tab" data-category="cabanas" role="tab"
+                        aria-selected="false">
+                        <span>Cabañas Campestres</span>
+                        <span class="lodging-filter-count" id="count-cabanas">2</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Disposición Bento en L Invertida (Master Stage + Tarjetas Envolventes) -->
+            <div class="lodging-bento-l-grid" id="lodging-bento-container">
+
+                <!-- 1. Escenario Principal (Top-Left del Bento) -->
+                <div class="lodging-master-stage lodging-bento-hero" id="lodging-stage-view">
+                    <img id="stage-main-img" src="assets/partners/mystic-paradise/mystic-flotante-vip.webp?v=2"
+                        alt="Glamping Flotante VIP con Jacuzzi Hidromasaje" class="lodging-stage-bg" loading="lazy">
+                    <div class="lodging-stage-gradient"></div>
+
+                    <!-- Badges Superiores Flotantes (Limpio y Minimalista) -->
+                    <div class="lodging-stage-top-pills">
+                        <span class="lodging-badge-tag" id="stage-badge-tag">GLAMPING FLOTANTE VIP</span>
+
+                        <div class="lodging-badge-rating">
+                            <svg class="lodging-star-icon" width="13" height="13" viewBox="0 0 24 24"
+                                fill="currentColor">
+                                <polygon
+                                    points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2" />
+                            </svg>
+                            <strong id="stage-rating-val">4.98</strong>
+                        </div>
+                    </div>
+
+                    <!-- Información Integrada en Escenario (Despejada y Editorial) -->
+                    <div class="lodging-stage-content-overlay">
+                        <div class="lodging-info-col">
+                            <div class="lodging-info-kicker">
+                                <span id="stage-info-partner">MYSTIC PARADISE</span>
+                                <span class="kicker-sep">·</span>
+                                <span id="stage-location-text">Lago Calima</span>
+                            </div>
+                            <h3 class="lodging-info-title" id="stage-info-title">Glamping Flotante VIP con Jacuzzi
+                                Hidromasaje</h3>
+                        </div>
+
+                        <div class="lodging-action-col">
+                            <div class="lodging-price-group">
+                                <span class="lodging-price-val" id="stage-price-val">$420.000</span>
+                                <span class="lodging-price-unit" id="stage-price-unit">COP / noche</span>
+                            </div>
+                            <a href="booking.html?product=glamping-mystic-paradise-vip" class="btn-lodging-reserve"
+                                id="stage-reserve-btn">
+                                <span>Reservar</span>
+                                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                    stroke-width="2.5">
+                                    <path d="M5 12h14" />
+                                    <path d="m12 5 7 7-7 7" />
+                                </svg>
+                            </a>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Indicador Táctil Exclusivo para Móvil -->
+                <div class="lodging-mobile-rail-header" aria-hidden="true">
+                    <span>Otros Refugios Exclusivos</span>
+                    <span class="swipe-hint">Desliza ➔</span>
+                </div>
+
+                <!-- 2. Brazo Vertical de la L (Desktop) / Riel Deslizable Continuo (Mobile) -->
+                <div class="lodging-bento-side-stack" id="bento-side-stack">
+                    <!-- Cards se renderizan dinámicamente -->
+                </div>
+
+                <!-- 3. Brazo Horizontal de la L (Fila Inferior: 3 Tarjetas con la última mermada) -->
+                <div class="lodging-bento-bottom-row" id="bento-bottom-row">
+                    <!-- Cards se renderizan dinámicamente -->
+                </div>
+
+            </div>
+        </div>
+    </section>
+
+    <!-- Sección 6: Widget de Clima y Viento en Vivo (Oculta temporalmente) -->
+    <section id="pulso-clima" class="live-weather-section" aria-label="Condiciones Meteorológicas en el Lago Calima"
+        style="display: none;">
+        <div class="container">
+            <div class="live-weather-banner">
+                <div class="weather-col-header">
+                    <div class="weather-live-badge">
+                        <span class="weather-dot-ping"></span>
+                        <span>CONDICIONES EN VIVO HOY · LAGO CALIMA</span>
+                    </div>
+                    <h3 class="weather-title">Capital de los Vientos de América</h3>
+                    <p class="weather-desc">
+                        Microclima privilegiado: mañanas de aguas espejadas y tardes de brisa constante ideales para
+                        deportes náuticos.
+                    </p>
+                </div>
+
+                <div class="weather-metrics-grid">
+                    <div class="weather-metric-card">
+                        <div class="weather-metric-icon"><svg width="22" height="22" viewBox="0 0 24 24" fill="none"
+                                stroke="#f59e0b" stroke-width="2.2">
+                                <circle cx="12" cy="12" r="4" />
+                                <path d="M12 2v2" />
+                                <path d="M12 20v2" />
+                                <path d="m4.93 4.93 1.41 1.41" />
+                                <path d="m17.66 17.66 1.41 1.41" />
+                                <path d="M2 12h2" />
+                                <path d="M20 12h2" />
+                                <path d="m6.34 17.66-1.41 1.41" />
+                                <path d="m19.07 4.93-1.41 1.41" />
+                            </svg></div>
+                        <div class="weather-metric-body">
+                            <strong class="metric-val num-tabular">23°C</strong>
+                            <span class="metric-lbl">Temperatura Media</span>
+                            <span class="metric-sub">Clima templado de montaña</span>
+                        </div>
+                    </div>
+
+                    <div class="weather-metric-card">
+                        <div class="weather-metric-icon"><svg width="22" height="22" viewBox="0 0 24 24" fill="none"
+                                stroke="#38bdf8" stroke-width="2.2">
+                                <path d="M17.7 7.7A2.5 2.5 0 1 1 19 12H2" />
+                                <path d="M9.6 4.6A2 2 0 1 1 11 8H2" />
+                                <path d="M12.6 19.4A2 2 0 1 0 14 16H2" />
+                            </svg></div>
+                        <div class="weather-metric-body">
+                            <strong class="metric-val num-tabular">18 Nudos</strong>
+                            <span class="metric-lbl">Velocidad del Viento</span>
+                            <span class="metric-sub">Óptimo navegación &amp; Kitesurf</span>
+                        </div>
+                    </div>
+
+                    <div class="weather-metric-card">
+                        <div class="weather-metric-icon">💧</div>
+                        <div class="weather-metric-body">
+                            <strong class="metric-val">Aguas Vivas</strong>
+                            <span class="metric-lbl">Nivel del Embalse</span>
+                            <span class="metric-sub">Apta natación y navegación</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="weather-guarantee-pill">
+                    <span class="guarantee-icon">🛡️</span>
+                    <span><strong>Garantía de Reprogramación:</strong> En caso de alerta climática severa, tu reserva se
+                        reprograma 100% sin costo.</span>
+                </div>
+            </div>
+        </div>
+    </section><!-- Sección Galería de Experiencias (Estilo Airbnb Luxe) -->
     <section id="galeria" class="gallery-section airbnb-luxe">
         <div class="container">
             <div class="gallery-header-luxe">
@@ -702,7 +904,8 @@
                         <div class="gallery-card-content">
                             <span class="gallery-pill">Aventura Natural</span>
                             <h3 class="gallery-card-title">Cascadas Sagradas</h3>
-                            <p class="gallery-card-desc">Pozos de agua cristalina y senderos escondidos</p>
+                            <p class="gallery-card-desc">10 hermosas cascadas de agua cristalina y senderos escondidos
+                            </p>
                         </div>
                         <div class="gallery-card-cta">
                             <span class="gallery-arrow-btn" aria-hidden="true">
@@ -721,7 +924,7 @@
                         <div class="gallery-card-content">
                             <span class="gallery-pill">Deportes Náuticos</span>
                             <h3 class="gallery-card-title">Paddle Board</h3>
-                            <p class="gallery-card-desc">Travesías serenas matutinas con guía local</p>
+                            <p class="gallery-card-desc">Travesías serenas y contemplativas sobre las aguas del lago</p>
                         </div>
                         <div class="gallery-card-cta">
                             <span class="gallery-arrow-btn" aria-hidden="true">
@@ -740,7 +943,8 @@
                         <div class="gallery-card-content">
                             <span class="gallery-pill">Aventura Acuática</span>
                             <h3 class="gallery-card-title">Kayak Aventura</h3>
-                            <p class="gallery-card-desc">Exploración de bahías e islas sobre el agua</p>
+                            <p class="gallery-card-desc">Navegación panorámica por las ensenadas y aguas calmas del lago
+                            </p>
                         </div>
                         <div class="gallery-card-cta">
                             <span class="gallery-arrow-btn" aria-hidden="true">
@@ -759,7 +963,7 @@
                         <div class="gallery-card-content">
                             <span class="gallery-pill">Navegación Premium</span>
                             <h3 class="gallery-card-title">Atardecer Mágico</h3>
-                            <p class="gallery-card-desc">Paseos en pontón de lujo con música y brindis</p>
+                            <p class="gallery-card-desc">Paseos al atardecer con música y brindis</p>
                         </div>
                         <div class="gallery-card-cta">
                             <span class="gallery-arrow-btn" aria-hidden="true">
@@ -771,6 +975,160 @@
                         </div>
                     </div>
                 </a>
+            </div>
+        </div>
+    </section>
+
+    <!-- Sección 8: Comparativa de Confianza (Reserva Directa vs Plataformas Tradicionales) -->
+    <section id="comparativa-directa" class="trust-comparison-section" aria-labelledby="comparison-section-title">
+        <div class="container">
+            <div class="comparison-header-luxe">
+                <span class="comparison-tagline">TRANSPARENCIA TOTAL &amp; MEJOR PRECIO</span>
+                <h2 class="comparison-title-luxe" id="comparison-section-title">¿Por qué Reservar Directo con Conexión
+                    Eco?</h2>
+                <p class="comparison-subtitle-luxe">
+                    Compara los beneficios de reservar con nuestro equipo nativo frente a las plataformas intermediarias
+                    tradicionales.
+                </p>
+            </div>
+
+            <!-- Tabla Comparativa Luxe -->
+            <div class="comparison-table-wrapper" role="region" tabindex="0" aria-labelledby="comparison-section-title">
+                <table class="comparison-table">
+                    <thead>
+                        <tr>
+                            <th scope="col" class="col-feature">
+                                <span class="th-eyebrow">Comparativa</span>
+                                <span class="th-title">Beneficio o Servicio</span>
+                            </th>
+                            <th scope="col" class="col-direct highlight-brand">
+                                <span class="direct-badge">Recomendado</span>
+                                <span class="th-title">Conexión Eco Calima</span>
+                                <span class="table-sub">Operador Local Oficial · RNT 192842</span>
+                            </th>
+                            <th scope="col" class="col-others">
+                                <span class="th-eyebrow muted">Intermediarios</span>
+                                <span class="th-title">Plataformas Tradicionales</span>
+                                <span class="table-sub">OTAs / Agencias externas</span>
+                            </th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <th scope="row" class="feature-cell">
+                                <strong>Ahorro en Comisiones</strong>
+                                <span>Tarifa directa sin sobrecostos de intermediación</span>
+                            </th>
+                            <td class="direct-cell highlight-brand">
+                                <div class="comp-cell-inner">
+                                    <span class="status-icon" aria-hidden="true"><svg width="16" height="16"
+                                            viewBox="0 0 24 24" fill="none" stroke="#34d399" stroke-width="2.5">
+                                            <polyline points="20 6 9 17 4 12" />
+                                        </svg></span>
+                                    <span><strong>15% a 20% de ahorro directo</strong></span>
+                                </div>
+                            </td>
+                            <td class="others-cell">
+                                <div class="comp-cell-inner">
+                                    <span class="status-icon" aria-hidden="true"><svg width="16" height="16"
+                                            viewBox="0 0 24 24" fill="none" stroke="#f87171" stroke-width="2.5">
+                                            <line x1="18" y1="6" x2="6" y2="18" />
+                                            <line x1="6" y1="6" x2="18" y2="18" />
+                                        </svg></span>
+                                    <span>Recargo de servicio hasta del 22%</span>
+                                </div>
+                            </td>
+                        </tr>
+                        <tr>
+                            <th scope="row" class="feature-cell">
+                                <strong>Póliza de Asistencia Médica</strong>
+                                <span>Cobertura en actividades de tierra y agua</span>
+                            </th>
+                            <td class="direct-cell highlight-brand">
+                                <div class="comp-cell-inner">
+                                    <span class="status-icon" aria-hidden="true"><svg width="16" height="16"
+                                            viewBox="0 0 24 24" fill="none" stroke="#34d399" stroke-width="2.5">
+                                            <polyline points="20 6 9 17 4 12" />
+                                        </svg></span>
+                                    <span><strong>Incluida gratis con RNT 192842</strong></span>
+                                </div>
+                            </td>
+                            <td class="others-cell">
+                                <div class="comp-cell-inner">
+                                    <span class="status-icon" aria-hidden="true"><svg width="16" height="16"
+                                            viewBox="0 0 24 24" fill="none" stroke="#f87171" stroke-width="2.5">
+                                            <line x1="18" y1="6" x2="6" y2="18" />
+                                            <line x1="6" y1="6" x2="18" y2="18" />
+                                        </svg></span>
+                                    <span>No incluida (cobro adicional)</span>
+                                </div>
+                            </td>
+                        </tr>
+                        <tr>
+                            <th scope="row" class="feature-cell">
+                                <strong>Atención Concierge por WhatsApp</strong>
+                                <span>Asistencia humana directa con guías locales en Darién</span>
+                            </th>
+                            <td class="direct-cell highlight-brand">
+                                <div class="comp-cell-inner">
+                                    <span class="status-icon" aria-hidden="true"><svg width="16" height="16"
+                                            viewBox="0 0 24 24" fill="none" stroke="#34d399" stroke-width="2.5">
+                                            <polyline points="20 6 9 17 4 12" />
+                                        </svg></span>
+                                    <span><strong>Atención 1-a-1 antes y durante tu viaje</strong></span>
+                                </div>
+                            </td>
+                            <td class="others-cell">
+                                <div class="comp-cell-inner">
+                                    <span class="status-icon" aria-hidden="true"><svg width="16" height="16"
+                                            viewBox="0 0 24 24" fill="none" stroke="#f87171" stroke-width="2.5">
+                                            <line x1="18" y1="6" x2="6" y2="18" />
+                                            <line x1="6" y1="6" x2="18" y2="18" />
+                                        </svg></span>
+                                    <span>Bots y tickets lentos de soporte</span>
+                                </div>
+                            </td>
+                        </tr>
+                        <tr>
+                            <th scope="row" class="feature-cell">
+                                <strong>Acceso a Santuarios Exclusivos</strong>
+                                <span>Convenios directos con La Huerta Hotel y Mystic Paradise</span>
+                            </th>
+                            <td class="direct-cell highlight-brand">
+                                <div class="comp-cell-inner">
+                                    <span class="status-icon" aria-hidden="true"><svg width="16" height="16"
+                                            viewBox="0 0 24 24" fill="none" stroke="#34d399" stroke-width="2.5">
+                                            <polyline points="20 6 9 17 4 12" />
+                                        </svg></span>
+                                    <span><strong>Cupos y tarifas preferenciales</strong></span>
+                                </div>
+                            </td>
+                            <td class="others-cell">
+                                <div class="comp-cell-inner">
+                                    <span class="status-icon" aria-hidden="true"><svg width="16" height="16"
+                                            viewBox="0 0 24 24" fill="none" stroke="#f87171" stroke-width="2.5">
+                                            <line x1="18" y1="6" x2="6" y2="18" />
+                                            <line x1="6" y1="6" x2="18" y2="18" />
+                                        </svg></span>
+                                    <span>Disponibilidad limitada genérica</span>
+                                </div>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- Botón CTA bajo la tabla -->
+            <div class="comparison-cta-box">
+                <a href="https://wa.me/573168251303?text=Hola%20Conexi%C3%B3n%20Eco%20Calima,%20deseo%20asesor%C3%ADa%20personalizada%20con%20tarifa%20directa"
+                    target="_blank" rel="noopener noreferrer" class="btn-comparison-whatsapp">
+                    <svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                        <path
+                            d="M12.04 2c-5.46 0-9.91 4.45-9.91 9.91 0 1.75.46 3.45 1.32 4.95L2.05 22l5.25-1.38c1.45.79 3.08 1.21 4.74 1.21 5.46 0 9.91-4.45 9.91-9.91 0-2.65-1.03-5.14-2.9-7.01A9.816 9.816 0 0 0 12.04 2zm.01 1.67c2.2 0 4.26.86 5.82 2.42a8.176 8.176 0 0 1 2.41 5.82c0 4.54-3.7 8.24-8.24 8.24-1.45 0-2.86-.38-4.1-1.11l-.29-.17-3.05.8 1.05-2.97-.19-.3a8.18 8.18 0 0 1-1.26-4.47c0-4.54 3.7-8.24 8.24-8.24h-.01zm4.5 11.66c-.25.7-.99 1.29-1.74 1.45-.51.11-1.17.2-3.41-.73-2.86-1.19-4.7-4.1-4.84-4.29-.14-.19-1.16-1.54-1.16-2.94s.73-2.08 1-2.36c.26-.28.58-.35.77-.35.19 0 .39 0 .56.01.18.01.42-.07.66.5.25.6.86 2.09.93 2.24.08.16.13.34.02.55-.1.21-.16.34-.31.52-.16.18-.33.4-.47.54-.16.16-.33.33-.14.65.19.33.85 1.4 1.82 2.26 1.25 1.11 2.3 1.46 2.63 1.62.33.16.52.14.71-.08.2-.22.84-.98 1.07-1.32.22-.34.45-.28.75-.17.3.11 1.9.9 2.23 1.06.33.16.55.25.63.39.08.13.08.77-.17 1.47z" />
+                    </svg>
+                    <span>Hablar con un Asesor Concierge en Calima</span>
+                </a>
+                <p class="comparison-cta-note">Respuesta directa en WhatsApp · Asesoría gratuita sin compromiso</p>
             </div>
         </div>
     </section>
@@ -859,7 +1217,7 @@
                             <path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z" />
                             <circle cx="12" cy="10" r="3" />
                         </svg>
-                        <span>Reservó: Pasadía Explorer en Pontón Privado</span>
+                        <span>Reservó: Pasadía Explorer</span>
                     </div>
                     <p class="comment">"Hicimos el recorrido náutico con paddle y pontón en familia. La puntualidad y
                         las medidas de seguridad fueron impecables. Mis hijos disfrutaron cada minuto navegando el
@@ -994,15 +1352,15 @@
             <!-- Tarjeta de Asistencia Directa / Conversión Airbnb -->
             <div class="faq-support-card">
                 <div class="faq-support-info">
-                    <div class="faq-support-icon">
-                        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-                            stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                    <span class="faq-support-icon" aria-hidden="true">
+                        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                            stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
                             <path
                                 d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z" />
                         </svg>
-                    </div>
+                    </span>
                     <div>
-                        <h4 class="faq-support-title">¿Tienes una duda específica o viajas en grupo?</h4>
+                        <h3 class="faq-support-title">¿Tienes una duda específica o viajas en grupo?</h3>
                         <p class="faq-support-desc">Nuestro equipo de anfitriones locales en Calima te asesora en
                             minutos con información personalizada.</p>
                     </div>
@@ -1011,7 +1369,7 @@
                     class="faq-whatsapp-btn" target="_blank" rel="noopener noreferrer">
                     <span>Hablar por WhatsApp</span>
                     <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"
-                        stroke-linecap="round" stroke-linejoin="round">
+                        stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                         <path d="M5 12h14M12 5l7 7-7 7" />
                     </svg>
                 </a>
@@ -1020,6 +1378,127 @@
     </section>
 
     <!-- Sección Formulario de Reserva/Contacto (Estilo Airbnb Luxe) -->
+    <!-- Sección 9: Guía Logística (Cómo Llegar al Lago Calima) -->
+    <section id="como-llegar" class="how-to-arrive-section" aria-labelledby="arrive-section-title">
+        <div class="container">
+            <div class="arrive-header-luxe">
+                <span class="arrive-tagline">UBICACIÓN &amp; RUTAS DE ACCESO</span>
+                <h2 class="arrive-title-luxe" id="arrive-section-title">¿Cómo Llegar al Lago Calima?</h2>
+                <p class="arrive-subtitle-luxe">
+                    Situado en el corazón del Valle del Cauca, a solo minutos de las principales vías nacionales
+                    pavimentadas.
+                </p>
+            </div>
+
+            <div class="arrive-routes-grid">
+                <!-- Ruta 1: Desde Cali -->
+                <article class="arrive-route-item">
+                    <header class="route-header">
+                        <span class="route-kicker-row">
+                            <svg class="route-inline-icon" width="16" height="16" viewBox="0 0 24 24" fill="none"
+                                stroke="currentColor" stroke-width="2.1" aria-hidden="true">
+                                <path
+                                    d="M19 17h2c.6 0 1-.4 1-1v-3c0-.9-.7-1.7-1.5-1.9C18.7 10.6 16 10 16 10s-1.3-1.4-2.2-2.3c-.5-.4-1.1-.7-1.8-.7H5c-.6 0-1.1.4-1.4.9l-1.4 2.9C2.1 11.1 2 11.5 2 12v4c0 .6.4 1 1 1h2" />
+                                <circle cx="7" cy="17" r="2" />
+                                <path d="M9 17h6" />
+                                <circle cx="17" cy="17" r="2" />
+                            </svg>
+                            <span class="route-kicker">01 · Ruta principal</span>
+                        </span>
+                        <h3 class="route-city">Desde Cali</h3>
+                    </header>
+                    <div class="route-stats-row">
+                        <span class="route-stat-item"><strong>92 km</strong> de distancia</span>
+                        <span class="stat-dot" aria-hidden="true">·</span>
+                        <span class="route-stat-item"><strong>1h 45 min</strong> aprox.</span>
+                    </div>
+                    <p class="route-instructions">
+                        Toma la vía Buga - Media Canoa y sube por la carretera pavimentada hacia Calima El Darién.
+                        Carretera en excelente estado con peajes regulares.
+                    </p>
+                    <a href="https://maps.google.com/?q=Calima+el+Darien+Valle+del+Cauca" target="_blank"
+                        rel="noopener noreferrer" class="btn-route-map">
+                        <span>Ver en Google Maps<span class="visually-hidden"> desde Cali</span></span>
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                            stroke-width="2.2" aria-hidden="true">
+                            <path d="M5 12h14" />
+                            <path d="m12 5 7 7-7 7" />
+                        </svg>
+                    </a>
+                </article>
+
+                <!-- Ruta 2: Desde Buga / Tuluá -->
+                <article class="arrive-route-item">
+                    <header class="route-header">
+                        <span class="route-kicker-row">
+                            <svg class="route-inline-icon" width="16" height="16" viewBox="0 0 24 24" fill="none"
+                                stroke="currentColor" stroke-width="2.1" aria-hidden="true">
+                                <path
+                                    d="M19 17h2c.6 0 1-.4 1-1v-3c0-.9-.7-1.7-1.5-1.9C18.7 10.6 16 10 16 10s-1.3-1.4-2.2-2.3c-.5-.4-1.1-.7-1.8-.7H5c-.6 0-1.1.4-1.4.9l-1.4 2.9C2.1 11.1 2 11.5 2 12v4c0 .6.4 1 1 1h2" />
+                                <circle cx="7" cy="17" r="2" />
+                                <path d="M9 17h6" />
+                                <circle cx="17" cy="17" r="2" />
+                            </svg>
+                            <span class="route-kicker">02 · Ruta rápida</span>
+                        </span>
+                        <h3 class="route-city">Desde Buga</h3>
+                    </header>
+                    <div class="route-stats-row">
+                        <span class="route-stat-item"><strong>45 km</strong> de distancia</span>
+                        <span class="stat-dot" aria-hidden="true">·</span>
+                        <span class="route-stat-item"><strong>45 min</strong> aprox.</span>
+                    </div>
+                    <p class="route-instructions">
+                        Acceso directo por Media Canoa. Ideal si vienes desde el norte del Valle o después de visitar la
+                        Basílica del Señor de los Milagros.
+                    </p>
+                    <a href="https://maps.google.com/?q=Calima+el+Darien+Valle+del+Cauca" target="_blank"
+                        rel="noopener noreferrer" class="btn-route-map">
+                        <span>Ver en Google Maps<span class="visually-hidden"> desde Buga</span></span>
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                            stroke-width="2.2" aria-hidden="true">
+                            <path d="M5 12h14" />
+                            <path d="m12 5 7 7-7 7" />
+                        </svg>
+                    </a>
+                </article>
+
+                <!-- Ruta 3: Desde el Aeropuerto Palmira (CLO) -->
+                <article class="arrive-route-item">
+                    <header class="route-header">
+                        <span class="route-kicker-row">
+                            <svg class="route-inline-icon" width="16" height="16" viewBox="0 0 24 24" fill="none"
+                                stroke="currentColor" stroke-width="2.1" aria-hidden="true">
+                                <path
+                                    d="M17.8 19.2 16 11l3.5-3.5C21 6 21.5 4 21 3c-1-.5-3 0-4.5 1.5L13 8 4.8 6.2c-.5-.1-.9.1-1.1.5l-.3.5c-.2.5-.1 1 .3 1.3L9 12l-2 3H4l-1 1 3 2 2 3 1-1v-3l3-2 3.5 5.3c.3.4.8.5 1.3.3l.5-.2c.4-.3.6-.7.5-1.2z" />
+                            </svg>
+                            <span class="route-kicker">03 · Conexión aérea</span>
+                        </span>
+                        <h3 class="route-city">Aeropuerto (CLO)</h3>
+                    </header>
+                    <div class="route-stats-row">
+                        <span class="route-stat-item"><strong>85 km</strong> de distancia</span>
+                        <span class="stat-dot" aria-hidden="true">·</span>
+                        <span class="route-stat-item"><strong>1h 30 min</strong> aprox.</span>
+                    </div>
+                    <p class="route-instructions">
+                        Aeropuerto Alfonso Bonilla Aragón (Palmira/Cali). ¿Requieres transporte privado puerta a puerta?
+                        Contamos con servicio de van ejecutiva.
+                    </p>
+                    <a href="https://wa.me/573168251303?text=Hola%20Conexi%C3%B3n%20Eco%20Calima,%20solicito%20cotizaci%C3%B3n%20de%20transporte%20desde%20el%20Aeropuerto"
+                        target="_blank" rel="noopener noreferrer" class="btn-route-map">
+                        <span>Solicitar Transfer Privado</span>
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                            stroke-width="2.2" aria-hidden="true">
+                            <path d="M5 12h14" />
+                            <path d="m12 5 7 7-7 7" />
+                        </svg>
+                    </a>
+                </article>
+            </div>
+        </div>
+    </section>
+
     <section id="contacto" class="contact-section airbnb-luxe">
         <div class="container">
             <div class="contact-grid">
@@ -1031,24 +1510,24 @@
                     <p class="contact-lead">Diseñamos tu itinerario o pasadía ideal con anfitriones nativos del Lago
                         Calima. Sin intermediarios ni comisiones ocultas.</p>
 
-                    <!-- Tarjeta de Anfitrión Local Calima Verificado -->
+                    <!-- Anfitrión Local Verificado (sin cajas anidadas) -->
                     <div class="host-badge-card">
                         <div class="host-status-row">
-                            <span class="host-online-dot"></span>
+                            <span class="host-online-dot" aria-hidden="true"></span>
                             <span class="host-status-text">Anfitriones en línea · Respuesta promedio en 15 min</span>
                         </div>
                         <div class="host-profile">
-                            <div class="host-avatar-box">
-                                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-                                    stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                                    <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" />
-                                    <circle cx="12" cy="7" r="4" />
-                                </svg>
-                                <span class="host-check-badge">✓</span>
-                            </div>
                             <div class="host-details">
-                                <h4 class="host-name">Equipo Conexión Eco Calima</h4>
-                                <p class="host-role">Anfitriones Locales & Guías Nativos del Darién</p>
+                                <h3 class="host-name">
+                                    <span>Equipo Conexión Eco Calima</span>
+                                    <svg class="host-verified-icon" width="15" height="15" viewBox="0 0 24 24"
+                                        fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"
+                                        stroke-linejoin="round" aria-hidden="true">
+                                        <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14" />
+                                        <polyline points="22 4 12 14.01 9 11.01" />
+                                    </svg>
+                                </h3>
+                                <p class="host-role">Anfitriones Locales &amp; Guías Nativos del Darién</p>
                             </div>
                         </div>
                     </div>
@@ -1057,20 +1536,20 @@
                     <div class="contact-channels">
                         <a href="https://wa.me/573158191414?text=Hola%20Eco%20Calima,%20deseo%20asesoria%20comercial%20para%20un%20plan"
                             target="_blank" rel="noopener noreferrer" class="channel-card">
-                            <div class="channel-icon-box wa-icon">
-                                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-                                    stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                            <span class="channel-icon-box wa-icon" aria-hidden="true">
+                                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                    stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
                                     <path
                                         d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z" />
                                 </svg>
-                            </div>
+                            </span>
                             <div class="channel-info">
-                                <span class="channel-label">Asesoría Comercial & Reservas</span>
+                                <span class="channel-label">Asesoría Comercial &amp; Reservas</span>
                                 <span class="channel-value">+57 315 819 1414</span>
                             </div>
-                            <span class="channel-arrow">
-                                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-                                    stroke-width="2.5">
+                            <span class="channel-arrow" aria-hidden="true">
+                                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                    stroke-width="2.2">
                                     <path d="M5 12h14M12 5l7 7-7 7" />
                                 </svg>
                             </span>
@@ -1078,37 +1557,37 @@
 
                         <a href="https://wa.me/573183508602?text=Hola%20Eco%20Calima,%20deseo%20informacion%20para%20un%20grupo%20o%20empresa"
                             target="_blank" rel="noopener noreferrer" class="channel-card">
-                            <div class="channel-icon-box corp-icon">
-                                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-                                    stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                            <span class="channel-icon-box corp-icon" aria-hidden="true">
+                                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                    stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
                                     <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2" />
                                     <circle cx="9" cy="7" r="4" />
                                     <path d="M23 21v-2a4 4 0 0 0-3-3.87" />
                                     <path d="M16 3.13a4 4 0 0 1 0 7.75" />
                                 </svg>
-                            </div>
+                            </span>
                             <div class="channel-info">
-                                <span class="channel-label">Grupos Grandes & Corporativo</span>
+                                <span class="channel-label">Grupos Grandes &amp; Corporativo</span>
                                 <span class="channel-value">+57 318 350 8602</span>
                             </div>
-                            <span class="channel-arrow">
-                                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-                                    stroke-width="2.5">
+                            <span class="channel-arrow" aria-hidden="true">
+                                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                    stroke-width="2.2">
                                     <path d="M5 12h14M12 5l7 7-7 7" />
                                 </svg>
                             </span>
                         </a>
 
                         <div class="channel-location-card">
-                            <div class="channel-icon-box loc-icon">
-                                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                            <span class="channel-icon-box loc-icon" aria-hidden="true">
+                                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"
                                     stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                                     <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z" />
                                     <circle cx="12" cy="10" r="3" />
                                 </svg>
-                            </div>
+                            </span>
                             <div class="channel-info">
-                                <span class="channel-label">Punto de Encuentro & Oficina Local</span>
+                                <span class="channel-label">Punto de Encuentro &amp; Oficina Local</span>
                                 <span class="channel-location-text">Carrera 7 # 8-20, Piso 2, Calima el Darién,
                                     Valle</span>
                             </div>
@@ -1122,7 +1601,7 @@
                                 stroke-width="2.5">
                                 <polyline points="20 6 9 17 4 12" />
                             </svg>
-                            <span>Guías Certificados</span>
+                            <span>Intérpretes Locales</span>
                         </div>
                         <div class="trust-chip-item">
                             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor"
@@ -1540,53 +2019,146 @@
     <!-- Footer -->
     <footer class="main-footer">
         <div class="container footer-content">
+            <!-- Columna 1: Marca & Respaldo Oficial -->
             <div class="footer-brand">
                 <img src="assets/LOGO.webp" alt="Logo de Conexión Eco Calima | Agencia Operadora de Viajes"
-                    class="footer-logo">
-                <p>Conectamos tu corazón con la magia de la naturaleza en el hermoso Lago Calima.</p>
+                    class="footer-logo" loading="lazy">
+                <p class="footer-brand-desc">Conectamos tu corazón con la magia de la naturaleza en el hermoso Lago
+                    Calima. Turismo regenerativo, seguro y consciente.</p>
+
+                <div class="footer-trust-badge">
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#dfa135" stroke-width="2.2"
+                        stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
+                        <polyline points="9 12 11 14 15 10" />
+                    </svg>
+                    <span>R.N.T. No. 192842 · Operador Oficial Registrado</span>
+                </div>
+
+                <div class="footer-social-links">
+                    <a href="https://www.instagram.com/conexionecocalima" target="_blank" rel="noopener noreferrer"
+                        class="footer-social-btn" aria-label="Instagram">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                            stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <rect x="2" y="2" width="20" height="20" rx="5" ry="5"></rect>
+                            <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"></path>
+                            <line x1="17.5" y1="6.5" x2="17.51" y2="6.5"></line>
+                        </svg>
+                    </a>
+                    <a href="https://www.facebook.com/conexionecocalima" target="_blank" rel="noopener noreferrer"
+                        class="footer-social-btn" aria-label="Facebook">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                            stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z"></path>
+                        </svg>
+                    </a>
+                    <a href="https://api.whatsapp.com/send?phone=573168251303" target="_blank" rel="noopener noreferrer"
+                        class="footer-social-btn" aria-label="WhatsApp">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                            stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path
+                                d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z">
+                            </path>
+                        </svg>
+                    </a>
+                </div>
             </div>
+
+            <!-- Columna 2: Experiencias & Catálogo -->
             <div class="footer-links">
-                <h3>Enlaces Rápidos</h3>
+                <span class="footer-col-tag">Catálogo</span>
+                <h3>Experiencias</h3>
                 <ul>
-                    <li><a href="#inicio">Inicio</a></li>
-                    <li><a href="#pilares">¿Por qué nosotros?</a></li>
-                    <li><a href="#pasadias">Pasadías</a></li>
-                    <li><a href="#paquetes-2-dias">Paquetes</a></li>
-                    <li><a href="#faqs">FAQs</a></li>
-                    <li><a href="#contacto">Contacto</a></li>
+                    <li><a href="pasadias.html">Pasadías Ecológicos</a></li>
+                    <li><a href="paquetes.html">Paquetes Todo Incluido</a></li>
+                    <li><a href="alojamientos.html">Glamping & Cabañas</a></li>
+                    <li><a href="aventura.html">Aventura & Náutica</a></li>
+                    <li><a href="#explorar">Catálogo Destacado</a></li>
                 </ul>
             </div>
+
+            <!-- Columna 3: Legal & Sostenibilidad -->
+            <div class="footer-links">
+                <span class="footer-col-tag">Confianza</span>
+                <h3>Transparencia</h3>
+                <ul>
+                    <li><a href="#" class="footer-legal-link" data-tab="legal-terminos">Términos y Condiciones</a></li>
+                    <li><a href="#" class="footer-legal-link" data-tab="legal-datos">Política de Privacidad</a></li>
+                    <li><a href="#" class="footer-legal-link" data-tab="legal-menores">Protección Infantil (Ley 679)</a>
+                    </li>
+                    <li><a href="#" class="footer-legal-link" data-tab="legal-sostenibilidad">Turismo Sostenible</a>
+                    </li>
+                    <li><a href="#faqs">Preguntas Frecuentes</a></li>
+                </ul>
+            </div>
+
+            <!-- Columna 4: Contacto & Atención Directa -->
             <div class="footer-contact">
+                <span class="footer-col-tag">Asistencia</span>
                 <h3>Contacto</h3>
-                <p class="footer-contact-item">
-                    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none"
-                        stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <a href="https://maps.google.com/?q=Calima+el+Darien" target="_blank" rel="noopener noreferrer"
+                    class="footer-contact-item">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                        stroke-linecap="round" stroke-linejoin="round">
                         <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z" />
                         <circle cx="12" cy="10" r="3" />
                     </svg>
-                    <span>Carrera 7 # 8-20, Segundo Piso, Calima el Darién</span>
-                </p>
-                <p class="footer-contact-item">
-                    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none"
-                        stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <span>Cra. 7 # 8-20, Piso 2, Calima Darién</span>
+                </a>
+                <a href="tel:+573158191414" class="footer-contact-item">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                        stroke-linecap="round" stroke-linejoin="round">
                         <rect x="5" y="2" width="14" height="20" rx="2" ry="2" />
                         <line x1="12" y1="18" x2="12.01" y2="18" />
                     </svg>
-                    <span>Comercial: +57 315 819 1414<br>Corporativa: +57 318 350 8602</span>
-                </p>
-                <p class="footer-contact-item">
-                    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none"
-                        stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <span>Comercial: +57 315 819 1414</span>
+                </a>
+                <a href="tel:+573183508602" class="footer-contact-item">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                        stroke-linecap="round" stroke-linejoin="round">
+                        <path
+                            d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z" />
+                    </svg>
+                    <span>Corporativa: +57 318 350 8602</span>
+                </a>
+                <a href="mailto:reservas@conexioneco.com" class="footer-contact-item">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                        stroke-linecap="round" stroke-linejoin="round">
                         <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z" />
                         <polyline points="22,6 12,13 2,6" />
                     </svg>
                     <span>reservas@conexioneco.com</span>
-                </p>
+                </a>
+                <div class="footer-live-badge">
+                    <span class="footer-ping-dot"></span>
+                    <span>Atención Hoy: 8:00 AM – 8:00 PM</span>
+                </div>
             </div>
         </div>
-        <div class="footer-bottom">
-            <p>&copy; 2026 Conexión Eco. Todos los derechos reservados. <a href="#" class="footer-legal-link">Términos,
-                    Privacidad y Sostenibilidad</a></p>
+
+        <!-- Sub-footer con Medios de Pago y Copyright -->
+        <div class="footer-bottom-luxe">
+            <div class="container footer-bottom-inner">
+                <p class="footer-copyright">
+                    &copy; 2026 <strong>Conexión Eco Calima</strong>. Todos los derechos reservados. Operador Turístico
+                    Oficial R.N.T. 192842.
+                </p>
+                <div class="footer-payments-strip">
+                    <span class="payments-label">Pagos Seguros:</span>
+                    <div class="payment-badges-row">
+                        <span class="pay-chip" title="Bancolombia"><img src="assets/logos/bancolombia_dark.svg"
+                                alt="Bancolombia" class="footer-pay-icon" loading="lazy"></span>
+                        <span class="pay-chip" title="Nequi"><img src="assets/logos/nequi_dark.svg" alt="Nequi"
+                                class="footer-pay-icon" loading="lazy"></span>
+                        <span class="pay-chip" title="Daviplata"><img src="assets/logos/daviplata_dark.svg"
+                                alt="Daviplata" class="footer-pay-icon" loading="lazy"></span>
+                        <span class="pay-chip" title="Visa"><img src="assets/logos/visa_dark.svg" alt="Visa"
+                                class="footer-pay-icon" loading="lazy"></span>
+                        <span class="pay-chip" title="Mastercard"><img src="assets/logos/mastercard.svg"
+                                alt="Mastercard" class="footer-pay-icon" loading="lazy"></span>
+                    </div>
+                </div>
+            </div>
         </div>
     </footer>
 
@@ -1626,7 +2198,13 @@
                 </div>
                 <div class="legal-tab-content" id="legal-menores">
                     <h3>Protección de Menores contra la Explotación Sexual (Ley 679 de 2001)</h3>
-                    <p class="warning-box">⚠️ <strong>ADVERTENCIA OBLIGATORIA:</strong> En desarrollo de lo dispuesto en
+                    <p class="warning-box"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#f59e0b"
+                            stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"
+                            style="display:inline-block; vertical-align:text-bottom; margin-right:6px;">
+                            <path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z" />
+                            <line x1="12" y1="9" x2="12" y2="13" />
+                            <line x1="12" y1="17" x2="12.01" y2="17" />
+                        </svg><strong>ADVERTENCIA OBLIGATORIA:</strong> En desarrollo de lo dispuesto en
                         el artículo 17 de la Ley 679 de 2001 y la Ley 1336 de 2009, Conexión Eco Calima advierte al
                         turista que la explotación y el abuso sexual de niños, niñas y adolescentes en el territorio
                         nacional son sancionados penal y administrativamente, conforme a las leyes vigentes.</p>
@@ -1910,7 +2488,350 @@
     <script src="assets/js/lang-switcher.js"></script>
     <script src="//translate.google.com/translate_a/element.js?cb=googleTranslateInit"></script>
     <script src="assets/js/booking-data.js"></script>
-    <script src="assets/js/script.js"></script>
+    <script src="assets/js/script.js?v=10.8"></script>
+    <script>
+        // --- Controlador Maestro: Fast-Finder & Modos de Audiencia ---
+        function initMasterSections() {
+            // 1. Configurar fecha mínima de hoy en el buscador
+            const dateInput = document.getElementById('finder-date');
+            if (dateInput) {
+                const today = new Date().toISOString().split('T')[0];
+                dateInput.min = today;
+                dateInput.value = today;
+            }
+
+            // 2. Controlador de Tabs de Modos de Viaje
+            const tabBtns = document.querySelectorAll('.style-tab-pill-btn');
+            const panels = document.querySelectorAll('.style-showcase-panel');
+
+            tabBtns.forEach(btn => {
+                btn.addEventListener('click', () => {
+                    const mode = btn.getAttribute('data-mode');
+
+                    tabBtns.forEach(b => {
+                        b.classList.remove('active');
+                        b.setAttribute('aria-selected', 'false');
+                    });
+                    btn.classList.add('active');
+                    btn.setAttribute('aria-selected', 'true');
+
+                    panels.forEach(p => {
+                        if (p.id === 'panel-' + mode) {
+                            p.classList.add('active');
+                        } else {
+                            p.classList.remove('active');
+                        }
+                    });
+                });
+            });
+        }
+
+
+
+        if (document.readyState === 'loading') {
+            document.addEventListener('DOMContentLoaded', initMasterSections);
+        } else {
+            initMasterSections();
+        }
+    </script>
+
+    <script>
+        // ==========================================================================
+        // MASTER STAGE & FILMSTRIP INTERACTIVE CONTROLLER (Alojamientos Eco Calima)
+        // ==========================================================================
+        (function initLodgingMasterStage() {
+            const LODGINGS = [
+                {
+                    id: 'mystic-domo-vip',
+                    category: 'domos',
+                    tag: 'GLAMPING FLOTANTE VIP',
+                    partner: 'MYSTIC PARADISE GLAMPING',
+                    location: 'Lago Calima · Darién',
+                    title: 'Glamping Flotante VIP con Jacuzzi Hidromasaje',
+                    desc: 'Despierta suspendido sobre el espejo del lago con hidromasaje privado a 38°C, malla catamarán de 360° y desayuno campestre servido en tu terraza.',
+                    rating: '4.98',
+                    reviews: '(84 reseñas)',
+                    price: '$420.000',
+                    unit: 'COP / noche pareja',
+                    image: 'assets/partners/mystic-paradise/mystic-flotante-vip.webp',
+                    perks: ['Jacuzzi 38°C', 'Malla Catamarán', 'Desayuno Campestre', 'Cine Picnic'],
+                    url: 'booking.html?product=glamping-mystic-paradise-vip'
+                },
+                {
+                    id: 'mystic-domo-celestial',
+                    category: 'domos',
+                    tag: 'GLAMPING MIRADOR PANORÁMICO',
+                    partner: 'MYSTIC PARADISE GLAMPING',
+                    location: 'Colina Alta · Lago Calima',
+                    title: 'Glamping Celestial Mirador de Estrellas',
+                    desc: 'Glamping geodésico en altura con telescopio astronómico privado, jacuzzi climatizado al aire libre y fogatero íntimo bajo la vía láctea.',
+                    rating: '4.95',
+                    reviews: '(61 reseñas)',
+                    price: '$380.000',
+                    unit: 'COP / noche pareja',
+                    image: 'assets/partners/mystic-paradise/mystic-domo-celestial.webp',
+                    perks: ['Telescopio Astronómico', 'Jacuzzi Exterior', 'Fogatero Íntimo', 'Desayuno Incluido'],
+                    url: 'booking.html?product=glamping-mystic-celestial'
+                },
+                {
+                    id: 'mystic-suite-romance',
+                    category: 'domos',
+                    tag: 'ESCAPADA ROMÁNTICA',
+                    partner: 'MYSTIC PARADISE GLAMPING',
+                    location: 'Muelle Mystic · Lago Calima',
+                    title: 'Suite Glamping Noche Romántica VIP',
+                    desc: 'La velada romántica definitiva con botella de vino reserva, cena servida a la luz de las velas y jacuzzi con pétalos e hidromasaje.',
+                    rating: '5.0',
+                    reviews: '(98 reseñas)',
+                    price: '$590.000',
+                    unit: 'COP / noche pareja',
+                    image: 'assets/partners/mystic-paradise/mystic-domo-vip.webp',
+                    perks: ['Botella Reserva', 'Cena Gourmet a Velas', 'Decoración Romántica', 'Jacuzzi con Pétalos'],
+                    url: 'booking.html?product=paquete-mystic-noche-romantica'
+                },
+                {
+                    id: 'la-huerta-superior',
+                    category: 'hoteles',
+                    tag: 'HOTEL BOUTIQUE',
+                    partner: 'LA HUERTA HOTEL & SPA',
+                    location: 'Reserva Yotoco · Lago Calima',
+                    title: 'Habitación Superior Campestre',
+                    desc: 'Arquitectura bioclimática en maderas nobles con balcón privado al bosque de niebla, baño de bosque y gastronomía orgánica farm-to-table.',
+                    rating: '4.96',
+                    reviews: '(58 reseñas)',
+                    price: '$320.000',
+                    unit: 'COP / noche',
+                    image: 'assets/partners/la-huerta/la-huerta-superior.jpg',
+                    perks: ['Jardín Privado', 'Cocina de Huerta', 'Piscina Campestre', 'Baño de Bosque'],
+                    url: 'booking.html?product=hotel-la-huerta-habitacion-superior'
+                },
+                {
+                    id: 'la-huerta-cabana',
+                    category: 'cabanas',
+                    tag: 'CABAÑA FAMILIAR',
+                    partner: 'LA HUERTA HOTEL & SPA',
+                    location: 'Valle Calima · Yotoco',
+                    title: 'Cabaña Campestre El Huerto (Hasta 6 Pers)',
+                    desc: 'Cabaña campestre privada para familias y amigos con deck exterior, asador BBQ, cocina equipada y acceso total a piscinas.',
+                    rating: '4.97',
+                    reviews: '(42 reseñas)',
+                    price: '$650.000',
+                    unit: 'COP / noche grupo',
+                    image: 'assets/partners/la-huerta/la-huerta-cabana.jpg',
+                    perks: ['Deck con Asador BBQ', 'Cocina Equipada', 'Acceso a Piscina', 'Fogata Familiar'],
+                    url: 'booking.html?product=hotel-la-huerta-cabana-familiar'
+                },
+                {
+                    id: 'mystic-camping-vip',
+                    category: 'cabanas',
+                    tag: 'ECO-CAMPING VIP',
+                    partner: 'MYSTIC PARADISE GLAMPING',
+                    location: 'Orilla del Lago · Darién',
+                    title: 'Camping Boutique Frente al Lago',
+                    desc: 'Camping de estándar boutique con plataforma techada de madera, muelle náutico directo al agua, duchas calientes y fogata comunitaria.',
+                    rating: '4.91',
+                    reviews: '(73 reseñas)',
+                    price: '$190.000',
+                    unit: 'COP / noche',
+                    image: 'assets/partners/mystic-paradise/mystic-camping.jpg',
+                    perks: ['Plataforma Techada', 'Muelle Privado', 'Duchas Calientes', 'Zona de Fogatas'],
+                    url: 'booking.html?product=glamping-mystic-camping-vip'
+                }
+            ];
+
+            let currentCategory = 'all';
+            let currentLodgingId = LODGINGS[0].id;
+
+            function renderStage(lodging) {
+                const stageImg = document.getElementById('stage-main-img');
+                const badgeTag = document.getElementById('stage-badge-tag');
+                const ratingVal = document.getElementById('stage-rating-val');
+                const reviewsVal = document.getElementById('stage-reviews-val');
+                const partner = document.getElementById('stage-info-partner');
+                const title = document.getElementById('stage-info-title');
+                const desc = document.getElementById('stage-info-desc');
+                const locationText = document.getElementById('stage-location-text');
+                const perksRow = document.getElementById('stage-info-perks');
+                const priceVal = document.getElementById('stage-price-val');
+                const priceUnit = document.getElementById('stage-price-unit');
+                const reserveBtn = document.getElementById('stage-reserve-btn');
+                const galleryLink = document.getElementById('stage-gallery-link');
+
+                if (!stageImg) return;
+
+                // Smooth transition
+                stageImg.style.opacity = '0.35';
+                stageImg.style.transform = 'scale(1.02)';
+
+                setTimeout(() => {
+                    stageImg.src = lodging.image;
+                    stageImg.alt = lodging.title;
+                    if (badgeTag) badgeTag.textContent = lodging.tag;
+                    if (ratingVal) ratingVal.textContent = lodging.rating;
+                    if (reviewsVal) reviewsVal.textContent = lodging.reviews;
+                    if (partner) partner.textContent = lodging.partner;
+                    if (locationText) locationText.textContent = lodging.location;
+                    if (title) title.textContent = lodging.title;
+                    if (desc) desc.textContent = lodging.desc;
+                    if (priceVal) priceVal.textContent = lodging.price;
+                    if (priceUnit) priceUnit.textContent = lodging.unit;
+                    if (reserveBtn) reserveBtn.href = lodging.url;
+                    if (galleryLink) galleryLink.href = lodging.url;
+                    if (perksRow && lodging.perks) {
+                        perksRow.innerHTML = lodging.perks.map(p => '<span class="lodging-perk-item">' + p + '</span>').join('<span class="perk-dot">·</span>');
+                    }
+
+                    stageImg.style.opacity = '1';
+                    stageImg.style.transform = 'scale(1)';
+                }, 150);
+            }
+
+            function renderBentoGrid() {
+                const sideStack = document.getElementById('bento-side-stack');
+                const bottomRow = document.getElementById('bento-bottom-row');
+                if (!sideStack || !bottomRow) return;
+
+                const filtered = currentCategory === 'all'
+                    ? LODGINGS
+                    : LODGINGS.filter(l => l.category === currentCategory);
+
+                // Los que no están en el Hero se distribuyen en el brazo lateral (2) y el brazo inferior (3)
+                const otherLodgings = filtered.filter(l => l.id !== currentLodgingId);
+
+                // Si la categoría tiene pocos elementos, aseguramos que el Hero siempre tenga contenido
+                if (otherLodgings.length === 0 && filtered.length > 0) {
+                    sideStack.innerHTML = '';
+                    bottomRow.innerHTML = '';
+                    return;
+                }
+
+                const isMobile = window.innerWidth <= 720;
+
+                if (isMobile) {
+                    // En móvil: renderizamos todos los demás hospedajes en un solo riel horizontal continuo táctil
+                    sideStack.innerHTML = otherLodgings.map(lodging => {
+                        return '<div class="lodging-bento-card-side" data-id="' + lodging.id + '" role="button" tabindex="0" aria-label="' + lodging.title + '">' +
+                            '<img src="' + lodging.image + '" alt="' + lodging.title + '" loading="lazy">' +
+                            '<div class="bento-card-scrim"></div>' +
+                            '<div class="bento-card-top-row">' +
+                            '<span class="bento-card-tag">' + lodging.tag + '</span>' +
+                            '<span class="bento-card-rating"><svg width="11" height="11" viewBox="0 0 24 24" fill="currentColor"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg> ' + lodging.rating + '</span>' +
+                            '</div>' +
+                            '<div class="bento-card-content">' +
+                            '<div class="bento-card-title">' + lodging.title + '</div>' +
+                            '<div class="bento-card-footer">' +
+                            '<span class="bento-card-price">' + lodging.price + '</span>' +
+                            '<span class="bento-card-unit">' + lodging.unit + '</span>' +
+                            '</div>' +
+                            '</div>' +
+                            '</div>';
+                    }).join('');
+                    bottomRow.innerHTML = '';
+                } else {
+                    // En desktop: distribución Bento en L (2 laterales + 3 inferiores con la última mermada)
+                    const sideItems = otherLodgings.slice(0, 2);
+                    const bottomItems = otherLodgings.slice(2);
+
+                    sideStack.innerHTML = sideItems.map(lodging => {
+                        return '<div class="lodging-bento-card-side" data-id="' + lodging.id + '" role="button" tabindex="0" aria-label="' + lodging.title + '">' +
+                            '<img src="' + lodging.image + '" alt="' + lodging.title + '" loading="lazy">' +
+                            '<div class="bento-card-scrim"></div>' +
+                            '<div class="bento-card-top-row">' +
+                            '<span class="bento-card-tag">' + lodging.tag + '</span>' +
+                            '<span class="bento-card-rating"><svg width="11" height="11" viewBox="0 0 24 24" fill="currentColor"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg> ' + lodging.rating + '</span>' +
+                            '</div>' +
+                            '<div class="bento-card-content">' +
+                            '<div class="bento-card-title">' + lodging.title + '</div>' +
+                            '<div class="bento-card-footer">' +
+                            '<span class="bento-card-price">' + lodging.price + '</span>' +
+                            '<span class="bento-card-unit">' + lodging.unit + '</span>' +
+                            '</div>' +
+                            '</div>' +
+                            '</div>';
+                    }).join('');
+
+                    bottomRow.innerHTML = bottomItems.map((lodging, idx) => {
+                        const isLast = (idx === bottomItems.length - 1 && bottomItems.length >= 3) ? 'lodging-bento-card-compact' : '';
+                        return '<div class="lodging-bento-card-bottom ' + isLast + '" data-id="' + lodging.id + '" role="button" tabindex="0" aria-label="' + lodging.title + '">' +
+                            '<img src="' + lodging.image + '" alt="' + lodging.title + '" loading="lazy">' +
+                            '<div class="bento-card-scrim"></div>' +
+                            '<div class="bento-card-top-row">' +
+                            '<span class="bento-card-tag">' + lodging.tag + '</span>' +
+                            '<span class="bento-card-rating"><svg width="11" height="11" viewBox="0 0 24 24" fill="currentColor"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg> ' + lodging.rating + '</span>' +
+                            '</div>' +
+                            '<div class="bento-card-content">' +
+                            '<div class="bento-card-title">' + lodging.title + '</div>' +
+                            '<div class="bento-card-footer">' +
+                            '<span class="bento-card-price">' + lodging.price + '</span>' +
+                            '<span class="bento-card-unit">' + lodging.unit + '</span>' +
+                            '</div>' +
+                            '</div>' +
+                            '</div>';
+                    }).join('');
+                }
+
+                // Click listeners para cambiar el alojamiento activo
+                document.querySelectorAll('.lodging-bento-card-side, .lodging-bento-card-bottom').forEach(card => {
+                    card.addEventListener('click', () => {
+                        const id = card.dataset.id;
+                        const lodging = LODGINGS.find(l => l.id === id);
+                        if (lodging) {
+                            currentLodgingId = id;
+                            renderStage(lodging);
+                            renderBentoGrid();
+                            const stageView = document.getElementById('lodging-stage-view');
+                            if (stageView) stageView.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+                        }
+                    });
+                    card.addEventListener('keydown', (e) => {
+                        if (e.key === 'Enter' || e.key === ' ') {
+                            e.preventDefault();
+                            card.click();
+                        }
+                    });
+                });
+            }
+
+            function initEvents() {
+                document.querySelectorAll('.lodging-filter-tab').forEach(tab => {
+                    tab.addEventListener('click', () => {
+                        document.querySelectorAll('.lodging-filter-tab').forEach(t => {
+                            t.classList.remove('active');
+                            t.setAttribute('aria-selected', 'false');
+                        });
+                        tab.classList.add('active');
+                        tab.setAttribute('aria-selected', 'true');
+                        currentCategory = tab.dataset.category;
+
+                        const filtered = currentCategory === 'all'
+                            ? LODGINGS
+                            : LODGINGS.filter(l => l.category === currentCategory);
+
+                        if (filtered.length > 0 && !filtered.some(l => l.id === currentLodgingId)) {
+                            currentLodgingId = filtered[0].id;
+                            renderStage(filtered[0]);
+                        }
+                        renderBentoGrid();
+                    });
+                });
+
+                let resizeTimer;
+                window.addEventListener('resize', () => {
+                    clearTimeout(resizeTimer);
+                    resizeTimer = setTimeout(renderBentoGrid, 150);
+                });
+
+                renderBentoGrid();
+            }
+
+            if (document.readyState === 'loading') {
+                document.addEventListener('DOMContentLoaded', initEvents);
+            } else {
+                initEvents();
+            }
+        })();
+    </script>
+
 </body>
 
 </html>

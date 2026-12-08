@@ -1,0 +1,85 @@
+# Conexión Eco Calima - Reglas Apache (SEO, Redirecciones 301, Seguridad y Rendimiento)
+Options -Indexes
+
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+    RewriteBase /
+
+    # 1. Canónica HTTPS en producción (omitir si se prueba en localhost / IP local)
+    RewriteCond %{HTTP_HOST} ^(www\.)?conexioneco\.com$ [NC]
+    RewriteCond %{HTTPS} !=on
+    RewriteRule ^ https://conexioneco.com%{REQUEST_URI} [R=301,L]
+
+    RewriteCond %{HTTP_HOST} ^www\.conexioneco\.com$ [NC]
+    RewriteRule ^ https://conexioneco.com%{REQUEST_URI} [R=301,L]
+
+    # 2. Mapa de redirecciones permanentes 301 desde URLs antiguas de WordPress
+    # Conserva señales SEO y enlaces entrantes hacia las categorías actuales
+    RewriteRule ^hospedaje-en-el-lago-calima/?$ /alojamientos.html [R=301,L,NC]
+    RewriteRule ^alojamientos/?$ /alojamientos.html [R=301,L,NC]
+    RewriteRule ^glamping-lago-calima/?$ /alojamientos.html [R=301,L,NC]
+    RewriteRule ^pasadias/?$ /pasadias.html [R=301,L,NC]
+    RewriteRule ^pasadias-en-calima/?$ /pasadias.html [R=301,L,NC]
+    RewriteRule ^pasadias-en-el-lago-calima/?$ /pasadias.html [R=301,L,NC]
+    RewriteRule ^paquetes/?$ /paquetes.html [R=301,L,NC]
+    RewriteRule ^paquetes-multiexperiencia/?$ /paquetes.html [R=301,L,NC]
+    RewriteRule ^paquetes-todo-incluido/?$ /paquetes.html [R=301,L,NC]
+    RewriteRule ^deportes-nauticos/?$ /aventura.html [R=301,L,NC]
+    RewriteRule ^deportes-acuaticos/?$ /aventura.html [R=301,L,NC]
+    RewriteRule ^aventura/?$ /aventura.html [R=301,L,NC]
+    RewriteRule ^inicio/?$ /index.html [R=301,L,NC]
+    RewriteRule ^experiencias/?$ /index.html#explorar [R=301,L,NE,NC]
+    RewriteRule ^preguntas-frecuentes/?$ /index.html#faqs [R=301,L,NE,NC]
+    RewriteRule ^contacto/?$ /index.html#contacto [R=301,L,NE,NC]
+
+    # NOTA DE MIGRACIÓN: Añade aquí 1-a-1 cualquier ficha individual antigua de WordPress
+    # que aparezca en Google Search Console (Páginas indexadas -> No encontradas 404):
+    # RewriteRule ^tours/slug-antiguo-wordpress/?$ /booking.html?product=ID_PRODUCTO [R=301,L,NC]
+
+    # 3. Renderizado SSR SEO para fichas individuales (?product=...)
+    # Mantiene la URL pública /booking.html?product=<id> sin redireccionar al usuario
+    RewriteCond %{QUERY_STRING} (^|&)product=([^&]+) [NC]
+    RewriteRule ^booking\.html$ booking.php [L,QSA]
+
+    # 4. Bloquear acceso web directo a carpetas privadas y configuración sensible
+    RewriteRule ^database(/.*)?$ - [F,L,NC]
+    RewriteRule ^backend/config\.php$ - [F,L,NC]
+</IfModule>
+
+# Protección adicional de archivos sensibles (backup SQL, configuraciones, logs)
+<FilesMatch "\.(sql|log|bak|env|ini|sh|md)$">
+    <IfModule mod_authz_core.c>
+        Require all denied
+    </IfModule>
+    <IfModule !mod_authz_core.c>
+        Order allow,deny
+        Deny from all
+    </IfModule>
+</FilesMatch>
+
+# Cabeceras SEO para páginas de sistema / administración
+<FilesMatch "^(admin|checkout)\.html$">
+    <IfModule mod_headers.c>
+        Header set X-Robots-Tag "noindex, nofollow"
+    </IfModule>
+</FilesMatch>
+
+# Compresión GZIP para texto, API JSON, SVG y sitemap
+<IfModule mod_deflate.c>
+    AddOutputFilterByType DEFLATE text/html text/plain text/xml text/css
+    AddOutputFilterByType DEFLATE application/javascript application/json application/xml image/svg+xml
+</IfModule>
+
+# Caché en navegador para activos multimedia pesados y Core Web Vitals móvil
+<IfModule mod_expires.c>
+    ExpiresActive On
+    ExpiresByType image/webp "access plus 6 months"
+    ExpiresByType image/jpeg "access plus 6 months"
+    ExpiresByType image/png "access plus 6 months"
+    ExpiresByType image/svg+xml "access plus 6 months"
+    ExpiresByType video/mp4 "access plus 6 months"
+    ExpiresByType video/webm "access plus 6 months"
+    ExpiresByType text/css "access plus 1 month"
+    ExpiresByType application/javascript "access plus 1 month"
+    ExpiresByType text/html "access plus 0 seconds"
+</IfModule>
